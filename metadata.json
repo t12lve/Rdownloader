@@ -1,0 +1,6 @@
+{
+  "name": "RDownloader",
+  "description": "Gestionnaire de téléchargements multiplateforme pensé pour Rust natif (Windows, Linux, macOS) avec collecteur de liens intelligent, règles Packagizer et export du projet Cargo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
