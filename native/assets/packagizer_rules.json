@@ -29,7 +29,7 @@
   },
   {
     "id": "rule_github_dev",
-    "name": "Releases GitHub & Rust Toolchain",
+    "name": "Releases GitHub & Blood Toolchain",
     "enabled": true,
     "match_domain": "github.com,rust-lang.org",
     "match_extension": "",

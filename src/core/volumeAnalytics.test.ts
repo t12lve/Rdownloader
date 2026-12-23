@@ -84,7 +84,7 @@ test('getAvailableYears returns descending unique years from seed logs', () => {
 test('buildShareLinks generates encoded share URLs for all 7 networks with real metrics', () => {
   const logs = createSeedVolumeLogs();
   const wrapped = buildAnnualWrapped(logs, 2026);
-  const links = buildShareLinks(wrapped, 'https://rdownloader.app');
+  const links = buildShareLinks(wrapped, 'https://t12lve.github.io/Rdownloader/');
 
   assert.equal(links.length, 7);
   const byId = Object.fromEntries(links.map((l) => [l.id, l.url]));
@@ -110,7 +110,7 @@ test('exportVolumeLogsCsv and exportVolumeLogsJson produce structured exports', 
     entriesCount: number;
     logs: VolumeLogEntry[];
   };
-  assert.equal(json.generator, 'RDownloader');
+  assert.equal(json.generator, 'BloodDownloader');
   assert.equal(json.entriesCount, 3);
   assert.equal(json.logs.length, 3);
 });

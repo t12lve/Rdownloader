@@ -1,18 +1,18 @@
-; RDownloader — Fast & Lightweight Native Windows Installer (NSIS 3+)
-; Target: C:\Program Files\RDownloader + Classic Windows Uninstaller + Embedded Logo (.ico)
+; BloodDownloader — Fast & Lightweight Native Windows Installer (NSIS 3+)
+; Target: C:\Program Files\BloodDownloader + Classic Windows Uninstaller + Embedded Logo (.ico)
 Unicode True
 !include "MUI2.nsh"
 !include "x64.nsh"
 
-!define APP_NAME "RDownloader"
-!define APP_VERSION "2.0.0"
-!define APP_PUBLISHER "RDownloader Contributors"
-!define APP_EXE "rdownloader.exe"
-!define APP_ICON "rdownloader.ico"
-!define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\RDownloader"
+!define APP_NAME "BloodDownloader"
+!define APP_VERSION "2.1.0"
+!define APP_PUBLISHER "BloodDownloader Contributors"
+!define APP_EXE "blooddownloader.exe"
+!define APP_ICON "blooddownloader.ico"
+!define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\BloodDownloader"
 
 Name "${APP_NAME} ${APP_VERSION}"
-OutFile "..\dist-installer\RDownloader-Setup-x64.exe"
+OutFile "..\dist-installer\BloodDownloader-Setup-x64.exe"
 InstallDir "$PROGRAMFILES64\${APP_NAME}"
 InstallDirRegKey HKLM "${UNINSTALL_KEY}" "InstallLocation"
 RequestExecutionLevel admin
@@ -21,12 +21,12 @@ SetCompressorDictSize 32
 ShowInstDetails show
 ShowUninstDetails show
 
-; Embed RDownloader Logo in Installer, Uninstaller & Window Header
+; Embed BloodDownloader Logo in Installer, Uninstaller & Window Header
 !define MUI_ICON "${APP_ICON}"
 !define MUI_UNICON "${APP_ICON}"
 !define MUI_ABORTWARNING
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${APP_EXE}"
-!define MUI_FINISHPAGE_RUN_TEXT "Lancer RDownloader maintenant"
+!define MUI_FINISHPAGE_RUN_TEXT "Lancer BloodDownloader maintenant"
 
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
@@ -39,19 +39,19 @@ ShowUninstDetails show
 !insertmacro MUI_LANGUAGE "French"
 !insertmacro MUI_LANGUAGE "English"
 
-Section "RDownloader (Natif Rust x64)" SecMain
+Section "BloodDownloader (Natif Blood x64)" SecMain
   SectionIn RO
   SetOutPath "$INSTDIR"
 
-  ; Core native binary + multi-resolution logo icon
-  File "..\target\x86_64-pc-windows-msvc\release\${APP_EXE}"
+  ; Core native binary + multi-resolution ruby crest icon
+  File "..\native\${APP_EXE}"
   File "${APP_ICON}"
-  File "rdownloader-logo.svg"
+  File "blooddownloader-logo.svg"
 
   ; Generate classic Windows Uninstaller in Program Files
   WriteUninstaller "$INSTDIR\Uninstall.exe"
 
-  ; Start Menu & Desktop shortcuts with RDownloader Logo
+  ; Start Menu & Desktop shortcuts with BloodDownloader Logo
   CreateDirectory "$SMPROGRAMS\${APP_NAME}"
   CreateShortCut "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\${APP_ICON}" 0
   CreateShortCut "$SMPROGRAMS\${APP_NAME}\Désinstaller ${APP_NAME}.lnk" "$INSTDIR\Uninstall.exe" "" "$INSTDIR\${APP_ICON}" 0
@@ -67,18 +67,18 @@ Section "RDownloader (Natif Rust x64)" SecMain
   WriteRegStr HKLM "${UNINSTALL_KEY}" "QuietUninstallString" '"$INSTDIR\Uninstall.exe" /S'
   WriteRegDWORD HKLM "${UNINSTALL_KEY}" "NoModify" 1
   WriteRegDWORD HKLM "${UNINSTALL_KEY}" "NoRepair" 1
-  WriteRegDWORD HKLM "${UNINSTALL_KEY}" "EstimatedSize" 9800
+  WriteRegDWORD HKLM "${UNINSTALL_KEY}" "EstimatedSize" 4800
 
   ; JDownloader-compatible file associations (.dlc, .ccf, .rsdf, .crawljob, .meta4, .metalink)
-  WriteRegStr HKCR "RDownloader.Container" "" "Conteneur de liens RDownloader"
-  WriteRegStr HKCR "RDownloader.Container\DefaultIcon" "" "$INSTDIR\${APP_ICON},0"
-  WriteRegStr HKCR "RDownloader.Container\shell\open\command" "" '"$INSTDIR\${APP_EXE}" --open-container "%1"'
-  WriteRegStr HKCR ".dlc" "" "RDownloader.Container"
-  WriteRegStr HKCR ".ccf" "" "RDownloader.Container"
-  WriteRegStr HKCR ".rsdf" "" "RDownloader.Container"
-  WriteRegStr HKCR ".crawljob" "" "RDownloader.Container"
-  WriteRegStr HKCR ".meta4" "" "RDownloader.Container"
-  WriteRegStr HKCR ".metalink" "" "RDownloader.Container"
+  WriteRegStr HKCR "BloodDownloader.Container" "" "Conteneur de liens BloodDownloader"
+  WriteRegStr HKCR "BloodDownloader.Container\DefaultIcon" "" "$INSTDIR\${APP_ICON},0"
+  WriteRegStr HKCR "BloodDownloader.Container\shell\open\command" "" '"$INSTDIR\${APP_EXE}" --open-container "%1"'
+  WriteRegStr HKCR ".dlc" "" "BloodDownloader.Container"
+  WriteRegStr HKCR ".ccf" "" "BloodDownloader.Container"
+  WriteRegStr HKCR ".rsdf" "" "BloodDownloader.Container"
+  WriteRegStr HKCR ".crawljob" "" "BloodDownloader.Container"
+  WriteRegStr HKCR ".meta4" "" "BloodDownloader.Container"
+  WriteRegStr HKCR ".metalink" "" "BloodDownloader.Container"
 
   System::Call 'shell32.dll::SHChangeNotify(i 0x08000000, i 0, i 0, i 0)'
 SectionEnd
@@ -93,13 +93,13 @@ Section "Uninstall"
   ; Remove installed files & directory from Program Files
   Delete "$INSTDIR\${APP_EXE}"
   Delete "$INSTDIR\${APP_ICON}"
-  Delete "$INSTDIR\rdownloader-logo.svg"
+  Delete "$INSTDIR\blooddownloader-logo.svg"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"
 
   ; Clean Windows Add/Remove Programs & File Associations
   DeleteRegKey HKLM "${UNINSTALL_KEY}"
-  DeleteRegKey HKCR "RDownloader.Container"
+  DeleteRegKey HKCR "BloodDownloader.Container"
   DeleteRegKey HKCR ".dlc"
   DeleteRegKey HKCR ".ccf"
   DeleteRegKey HKCR ".rsdf"

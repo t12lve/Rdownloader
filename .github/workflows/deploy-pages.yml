@@ -48,7 +48,7 @@ jobs:
           rm -rf pages-site
           mkdir -p pages-site
           cp -a docs/. pages-site/
-          npx vite build --base=/Rdownloader/app/ --outDir=pages-site/app
+          npx vite build --base=./ --outDir=pages-site/app
 
       - uses: actions/configure-pages@v6
         with:

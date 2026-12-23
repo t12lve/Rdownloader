@@ -1,4 +1,4 @@
-namespace rdownloader
+namespace blooddownloader
 
 test "hosters registry loads all 149 hosters and resolves subdomains" {
     provide { std.sys.Host } {
@@ -181,14 +181,14 @@ test "MCP JSON-RPC server handles initialize, tools/list, resources/read, and to
     let r1 = handle_mcp_request("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\"}", mut reg, pkgz)
     assert r1 is .Some(_)
     let r1_str = r1 ?? ""
-    assert r1_str.contains("rdownloader-blood-mcp")
+    assert r1_str.contains("blooddownloader-mcp")
 
     let r2 = handle_mcp_request("{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}", mut reg, pkgz) ?? ""
-    assert r2.contains("rdownloader_analyze_links")
-    assert r2.contains("rdownloader_test_packagizer")
+    assert r2.contains("blooddownloader_analyze_links")
+    assert r2.contains("blooddownloader_test_packagizer")
 
     let r3 = handle_mcp_request(
-        "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"rdownloader_test_packagizer\",\"arguments\":{\"url\":\"https://releases.ubuntu.com/26.04/ubuntu.iso\"}}}",
+        "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"blooddownloader_test_packagizer\",\"arguments\":{\"url\":\"https://releases.ubuntu.com/26.04/ubuntu.iso\"}}}",
         mut reg,
         pkgz,
     ) ?? ""
@@ -196,7 +196,7 @@ test "MCP JSON-RPC server handles initialize, tools/list, resources/read, and to
     assert r3.contains("verify_sha256")
 
     let r4 = handle_mcp_request(
-        "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"resources/read\",\"params\":{\"uri\":\"rdownloader://hosters/registry\"}}",
+        "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"resources/read\",\"params\":{\"uri\":\"blooddownloader://hosters/registry\"}}",
         mut reg,
         pkgz,
     ) ?? ""

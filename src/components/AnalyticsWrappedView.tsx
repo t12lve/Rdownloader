@@ -44,7 +44,7 @@ type AnalyticsTab = 'wrapped' | 'share' | 'logs';
 
 const THEME_OPTIONS: Array<{ id: WrappedCardTheme; label: string; swatch: string }> = [
   { id: 'obsidian', label: 'Obsidienne', swatch: '#0B0F17' },
-  { id: 'arctic', label: 'Arctique', swatch: '#F8FAFC' },
+  { id: 'arctic', label: 'Arctique', swatch: '#F4F1EE' },
   { id: 'copper', label: 'Cuivre', swatch: '#231612' },
 ];
 
@@ -145,7 +145,7 @@ export const AnalyticsWrappedView: React.FC<AnalyticsWrappedViewProps> = ({
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    onNotify(`Image RDownloader Wrapped ${summary.year} téléchargée`);
+    onNotify(`Image BloodDownloader Wrapped ${summary.year} téléchargée`);
   };
 
   const handleCopyCardImage = async () => {
@@ -177,7 +177,7 @@ export const AnalyticsWrappedView: React.FC<AnalyticsWrappedViewProps> = ({
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         const payload: ShareData = {
-          title: `RDownloader Wrapped ${summary.year}`,
+          title: `BloodDownloader Wrapped ${summary.year}`,
           text: customCaption,
           url: shareUrl,
         };
@@ -267,7 +267,7 @@ export const AnalyticsWrappedView: React.FC<AnalyticsWrappedViewProps> = ({
     },
     {
       index: '04',
-      kicker: 'Votre profil RDownloader',
+      kicker: 'Votre profil BloodDownloader',
       headline: summary.personaTitle,
       subline: summary.personaSubtitle,
       detail: `Votre carte visuelle ${summary.year} est prête à être téléchargée ou partagée sur X, Bluesky, LinkedIn et Reddit.`,
@@ -279,14 +279,14 @@ export const AnalyticsWrappedView: React.FC<AnalyticsWrappedViewProps> = ({
     hoveredMonth !== null ? summary.monthly[hoveredMonth] : summary.peakMonth;
 
   return (
-    <div className="h-full overflow-auto bg-[#F3F5F8] dark:bg-[#090C12] p-5">
+    <div className="h-full overflow-auto bg-[#F8F6F4] dark:bg-[#09090D] p-5">
       <div className="max-w-6xl space-y-5">
         {/* Top Controls Bar: Tabs + Year Switcher + Quick Export */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div
             role="tablist"
             aria-label="Sections Logs et Récap annuel"
-            className="flex flex-wrap sm:inline-flex items-center gap-0.5 p-1 rounded-lg bg-slate-200/75 dark:bg-[#111621] border border-slate-200/80 dark:border-white/[0.08] max-w-full"
+            className="flex flex-wrap sm:inline-flex items-center gap-0.5 p-1 rounded-lg bg-slate-200/75 dark:bg-[#11121A] border border-slate-200/80 dark:border-white/[0.08] max-w-full"
           >
             {(
               [
@@ -317,7 +317,7 @@ export const AnalyticsWrappedView: React.FC<AnalyticsWrappedViewProps> = ({
             <div
               role="group"
               aria-label="Choisir l'année du récapitulatif"
-              className="inline-flex items-center p-0.5 rounded-lg bg-white dark:bg-[#111621] border border-slate-200/90 dark:border-white/[0.08]"
+              className="inline-flex items-center p-0.5 rounded-lg bg-white dark:bg-[#11121A] border border-slate-200/90 dark:border-white/[0.08]"
             >
               {availableYears.map((yr) => (
                 <button
@@ -331,7 +331,7 @@ export const AnalyticsWrappedView: React.FC<AnalyticsWrappedViewProps> = ({
                   aria-pressed={selectedYear === yr}
                   className={`px-3 py-1.5 font-mono text-xs font-semibold tabular-nums rounded-md transition-colors whitespace-nowrap ${
                     selectedYear === yr
-                      ? 'bg-[#D9531E] text-white'
+                      ? 'bg-[#C41930] text-white'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -370,7 +370,7 @@ export const AnalyticsWrappedView: React.FC<AnalyticsWrappedViewProps> = ({
                   >
                     <span
                       className={`block h-full rounded-full transition-all duration-300 ${
-                        idx <= storyStep ? 'bg-[#E85D22] w-full' : 'w-0'
+                        idx <= storyStep ? 'bg-[#C41930] w-full' : 'w-0'
                       }`}
                     />
                   </button>
@@ -379,7 +379,7 @@ export const AnalyticsWrappedView: React.FC<AnalyticsWrappedViewProps> = ({
 
               <div className="p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
                 <div className="lg:col-span-8 space-y-3">
-                  <div className="flex items-center gap-2 text-xs text-orange-400 font-mono">
+                  <div className="flex items-center gap-2 text-xs text-rose-400 font-mono">
                     <span>{activeChapter.index} / 04</span>
                     <span aria-hidden="true">·</span>
                     <span>{activeChapter.kicker}</span>
@@ -440,7 +440,7 @@ export const AnalyticsWrappedView: React.FC<AnalyticsWrappedViewProps> = ({
                   </div>
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="text-slate-400">Volume {summary.year}</span>
-                    <span className="font-mono text-sm font-semibold tabular-nums text-orange-400">
+                    <span className="font-mono text-sm font-semibold tabular-nums text-rose-400">
                       {formatBytes(summary.totalBytes)}
                     </span>
                   </div>
@@ -473,7 +473,7 @@ export const AnalyticsWrappedView: React.FC<AnalyticsWrappedViewProps> = ({
               <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
                 <div>
                   <h3 className="text-[15px] font-semibold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-                    <BarChart3 className="w-4 h-4 text-[#D9531E]" />
+                    <BarChart3 className="w-4 h-4 text-[#C41930]" />
                     Volume mensuel téléchargé en {summary.year}
                   </h3>
                   <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
@@ -486,7 +486,7 @@ export const AnalyticsWrappedView: React.FC<AnalyticsWrappedViewProps> = ({
                     <p className="font-semibold text-slate-900 dark:text-white">
                       {inspectedMonth.label} {summary.year}
                     </p>
-                    <p className="font-mono tabular-nums text-[#C24515] dark:text-orange-400 font-semibold">
+                    <p className="font-mono tabular-nums text-[#9E1426] dark:text-rose-400 font-semibold">
                       {formatBytes(inspectedMonth.bytes)} · {inspectedMonth.files}{' '}
                       {inspectedMonth.files > 1 ? 'fichiers' : 'fichier'} ({inspectedMonth.sharePct}%)
                     </p>
@@ -528,20 +528,20 @@ export const AnalyticsWrappedView: React.FC<AnalyticsWrappedViewProps> = ({
                         <div
                           className={`w-full rounded-t-md transition-all duration-200 ${
                             isPeak
-                              ? 'bg-[#D9531E] dark:bg-[#E85D22]'
+                              ? 'bg-[#C41930] dark:bg-[#C41930]'
                               : isTop3
-                                ? 'bg-orange-400 dark:bg-orange-400/85'
+                                ? 'bg-rose-400 dark:bg-rose-400/85'
                                 : m.bytes > 0
                                   ? 'bg-slate-300 dark:bg-slate-700 group-hover:bg-slate-400 dark:group-hover:bg-slate-600'
                                   : 'bg-slate-200/70 dark:bg-white/[0.06]'
-                          } ${isFocused ? 'ring-2 ring-[#D9531E] ring-offset-1 dark:ring-offset-[#111621]' : ''}`}
+                          } ${isFocused ? 'ring-2 ring-[#C41930] ring-offset-1 dark:ring-offset-[#11121A]' : ''}`}
                           style={{ height: `${pct.toFixed(1)}%` }}
                         />
                       </div>
                       <span
                         className={`font-mono text-[11px] ${
                           isPeak
-                            ? 'font-bold text-[#C24515] dark:text-orange-400'
+                            ? 'font-bold text-[#9E1426] dark:text-rose-400'
                             : 'text-slate-600 dark:text-slate-400'
                         }`}
                       >
@@ -558,7 +558,7 @@ export const AnalyticsWrappedView: React.FC<AnalyticsWrappedViewProps> = ({
               {/* Top 3 Peak Months */}
               <section className="rd-surface rounded-xl p-5">
                 <h3 className="text-[15px] font-semibold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-[#D9531E]" />
+                  <Calendar className="w-4 h-4 text-[#C41930]" />
                   Mois les plus volumineux ({summary.year})
                 </h3>
                 <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 mb-4">
@@ -578,7 +578,7 @@ export const AnalyticsWrappedView: React.FC<AnalyticsWrappedViewProps> = ({
                             <span
                               className={`font-mono font-bold tabular-nums ${
                                 idx === 0
-                                  ? 'text-[#D9531E] dark:text-orange-400'
+                                  ? 'text-[#C41930] dark:text-rose-400'
                                   : 'text-slate-500 dark:text-slate-400'
                               }`}
                             >
@@ -601,7 +601,7 @@ export const AnalyticsWrappedView: React.FC<AnalyticsWrappedViewProps> = ({
                         <div className="h-1.5 rounded-full bg-slate-200/80 dark:bg-white/[0.07] overflow-hidden">
                           <div
                             className={`h-full rounded-full ${
-                              idx === 0 ? 'bg-[#D9531E]' : 'bg-orange-400/80'
+                              idx === 0 ? 'bg-[#C41930]' : 'bg-rose-400/80'
                             }`}
                             style={{
                               width: `${Math.min(100, (m.bytes / maxMonthBytes) * 100).toFixed(1)}%`,
@@ -676,7 +676,7 @@ export const AnalyticsWrappedView: React.FC<AnalyticsWrappedViewProps> = ({
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="text-[15px] font-semibold text-slate-900 dark:text-white tracking-tight">
-                    Image dédiée RDownloader Wrapped {summary.year}
+                    Image dédiée BloodDownloader Wrapped {summary.year}
                   </h2>
                   <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                     {WRAPPED_CARD_FORMATS[cardFormat].ratioLabel} — générée à partir de vos logs réels.
@@ -688,7 +688,7 @@ export const AnalyticsWrappedView: React.FC<AnalyticsWrappedViewProps> = ({
                   <div
                     role="group"
                     aria-label="Format de l'image générée"
-                    className="inline-flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-[#0D111A] border border-slate-200/80 dark:border-white/[0.08]"
+                    className="inline-flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-[#0E0F16] border border-slate-200/80 dark:border-white/[0.08]"
                   >
                     {(Object.keys(WRAPPED_CARD_FORMATS) as WrappedCardFormat[]).map((fmt) => (
                       <button
@@ -711,7 +711,7 @@ export const AnalyticsWrappedView: React.FC<AnalyticsWrappedViewProps> = ({
                   <div
                     role="group"
                     aria-label="Thème visuel de l'image"
-                    className="inline-flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-[#0D111A] border border-slate-200/80 dark:border-white/[0.08]"
+                    className="inline-flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-[#0E0F16] border border-slate-200/80 dark:border-white/[0.08]"
                   >
                     {THEME_OPTIONS.map((th) => (
                       <button
@@ -738,11 +738,11 @@ export const AnalyticsWrappedView: React.FC<AnalyticsWrappedViewProps> = ({
               </div>
 
               {/* Live Rendered Image Frame */}
-              <div className="rounded-lg border border-slate-200/90 dark:border-white/[0.08] bg-slate-100 dark:bg-[#090C12] p-3 flex items-center justify-center min-h-[280px]">
+              <div className="rounded-lg border border-slate-200/90 dark:border-white/[0.08] bg-slate-100 dark:bg-[#09090D] p-3 flex items-center justify-center min-h-[280px]">
                 {cardDataUrl ? (
                   <img
                     src={cardDataUrl}
-                    alt={`Carte RDownloader Wrapped ${summary.year} — ${formatBytes(summary.totalBytes)} téléchargés`}
+                    alt={`Carte BloodDownloader Wrapped ${summary.year} — ${formatBytes(summary.totalBytes)} téléchargés`}
                     className={`rounded-md shadow-lg border border-black/10 dark:border-white/10 ${
                       cardFormat === 'story'
                         ? 'max-h-[460px] w-auto'
@@ -814,7 +814,7 @@ export const AnalyticsWrappedView: React.FC<AnalyticsWrappedViewProps> = ({
                   <button
                     type="button"
                     onClick={() => handleCopyText(customCaption, 'caption')}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#C24515] dark:text-orange-400 hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#9E1426] dark:text-rose-400 hover:underline"
                   >
                     {copiedKey === 'caption' ? (
                       <>
@@ -834,7 +834,7 @@ export const AnalyticsWrappedView: React.FC<AnalyticsWrappedViewProps> = ({
                   rows={4}
                   value={customCaption}
                   onChange={(e) => setCustomCaption(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-white/10 bg-[#F8FAFC] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#D9531E] leading-relaxed"
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-white/10 bg-[#F4F1EE] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#C41930] leading-relaxed"
                 />
               </div>
 
@@ -850,7 +850,7 @@ export const AnalyticsWrappedView: React.FC<AnalyticsWrappedViewProps> = ({
                       href={net.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#161C29] text-xs font-medium text-slate-800 dark:text-slate-100 hover:border-[#D9531E]/60 hover:bg-orange-50/40 dark:hover:bg-orange-500/10 transition-colors"
+                      className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#181924] text-xs font-medium text-slate-800 dark:text-slate-100 hover:border-[#C41930]/60 hover:bg-rose-50/40 dark:hover:bg-rose-500/10 transition-colors"
                     >
                       <span>{net.label}</span>
                       <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 dark:text-slate-400 shrink-0" />
@@ -870,7 +870,7 @@ export const AnalyticsWrappedView: React.FC<AnalyticsWrappedViewProps> = ({
                 <div
                   role="group"
                   aria-label="Filtrer les logs par année"
-                  className="inline-flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-[#0D111A] border border-slate-200/80 dark:border-white/[0.08]"
+                  className="inline-flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-[#0E0F16] border border-slate-200/80 dark:border-white/[0.08]"
                 >
                   <button
                     type="button"
@@ -904,7 +904,7 @@ export const AnalyticsWrappedView: React.FC<AnalyticsWrappedViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handleExportLogs('csv')}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#161C29] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.06] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#181924] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.06] transition-colors whitespace-nowrap"
                 >
                   <FileDown className="w-3.5 h-3.5" />
                   Exporter CSV
@@ -912,7 +912,7 @@ export const AnalyticsWrappedView: React.FC<AnalyticsWrappedViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handleExportLogs('json')}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#161C29] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.06] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#181924] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.06] transition-colors whitespace-nowrap"
                 >
                   <FileDown className="w-3.5 h-3.5" />
                   Exporter JSON
@@ -928,7 +928,7 @@ export const AnalyticsWrappedView: React.FC<AnalyticsWrappedViewProps> = ({
                   onChange={(e) => setLogSearch(e.target.value)}
                   placeholder="Filtrer fichier, hébergeur, format..."
                   aria-label="Filtrer les logs de volume"
-                  className="w-full h-8 ps-8.5 pe-7 text-xs rounded-lg border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#D9531E]"
+                  className="w-full h-8 ps-8.5 pe-7 text-xs rounded-lg border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#C41930]"
                 />
                 {logSearch && (
                   <button
@@ -946,7 +946,7 @@ export const AnalyticsWrappedView: React.FC<AnalyticsWrappedViewProps> = ({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200/80 dark:border-white/[0.08] bg-slate-50/80 dark:bg-[#0D111A] text-slate-600 dark:text-slate-400">
+                  <tr className="border-b border-slate-200/80 dark:border-white/[0.08] bg-slate-50/80 dark:bg-[#0E0F16] text-slate-600 dark:text-slate-400">
                     <th className="py-2.5 px-4 font-medium">Date</th>
                     <th className="py-2.5 px-4 font-medium">Fichier téléchargé</th>
                     <th className="py-2.5 px-4 font-medium">Hébergeur</th>

@@ -1,13 +1,13 @@
-namespace rdownloader
+namespace blooddownloader
 
-priv const APP_VERSION: str = "2.0.0"
+priv const APP_VERSION: str = "2.1.0"
 
 priv fn print_help() needs { std.sys.Stdio } fails { std.sys.IoError } {
     let text = """
-RDownloader v2.0.0 — Gestionnaire de téléchargements natif en Blood
+BloodDownloader v2.1.0 — Gestionnaire de téléchargements natif en Blood
 
 USAGE:
-  rdownloader <commande> [options]
+  blooddownloader <commande> [options]
 
 COMMANDES:
   analyze [--json | --crawljob | --meta4] [--no-merge] [texte|fichier...]
@@ -45,7 +45,7 @@ COMMANDES:
 
 priv fn render_analysis_text(report: AnalysisReport) -> str {
     let b = std.text.Builder.new()
-    b.push_line("RDownloader LinkGrabber — ${report.raw_urls} URLs lues | ${report.packages.len()} paquet(s) | ${report.mirrors_merged} miroir(s) fusionné(s) | ${report.exact_duplicates_removed} doublon(s) | ${report.ignored_by_rules} ignoré(s)")
+    b.push_line("BloodDownloader LinkGrabber — ${report.raw_urls} URLs lues | ${report.packages.len()} paquet(s) | ${report.mirrors_merged} miroir(s) fusionné(s) | ${report.exact_duplicates_removed} doublon(s) | ${report.ignored_by_rules} ignoré(s)")
     b.push_line("")
     for pkg in report.packages {
         let dest = if pkg.destination_subfolder.is_empty() { "Téléchargements/" } else { "${pkg.destination_subfolder}/" }
@@ -162,7 +162,7 @@ priv fn cmd_hosters(args: Vec<str>) -> u8 needs { std.sys.Stdio, std.sys.Fs } fa
     let registry = load_hoster_registry()
     let matched = search_hosters(registry, query, 50)
     let b = std.text.Builder.new()
-    b.push_line("RDownloader — Catalogue d'hébergeurs (${matched.len()} affichés / ${registry.plugins.len()} au total)")
+    b.push_line("BloodDownloader — Catalogue d'hébergeurs (${matched.len()} affichés / ${registry.plugins.len()} au total)")
     for h in matched {
         let doms = std.text.join(h.domains, ", ")
         b.push_line("  • ${h.name} [${h.category}] — ${h.max_chunks} segments — ${doms}")
@@ -174,7 +174,7 @@ priv fn cmd_hosters(args: Vec<str>) -> u8 needs { std.sys.Stdio, std.sys.Fs } fa
 priv fn cmd_languages() -> u8 needs { std.sys.Stdio } fails { std.sys.IoError } {
     let langs = supported_languages()
     let b = std.text.Builder.new()
-    b.push_line("RDownloader — ${langs.len()} langues prises en charge :")
+    b.push_line("BloodDownloader — ${langs.len()} langues prises en charge :")
     for lang in langs {
         let dir_label = if is_rtl_language(lang.code) { "RTL" } else { "LTR" }
         b.push_line("  • ${lang.code}  ${lang.native_name} [${dir_label}]")
@@ -192,7 +192,7 @@ priv fn cmd_benchmark(args: Vec<str>) -> u8 needs { std.sys.Stdio, std.sys.Fs, s
 
 priv fn cmd_wrapped(args: Vec<str>) -> u8 needs { std.sys.Stdio, std.sys.Fs } fails { std.sys.IoError } {
     if args.len() < 3 {
-        std.sys.Stdio.eprintln("Usage : rdownloader wrapped <année> <journal.jsonl>")
+        std.sys.Stdio.eprintln("Usage : blooddownloader wrapped <année> <journal.jsonl>")
         return 1u8
     }
     let year = std.num.parse_i64(args[1]) ?? 2026
@@ -245,7 +245,7 @@ priv fn cmd_download(args: Vec<str>) -> u8 needs { http.Client, std.sys.Fs, std.
     }
 
     if urls.is_empty() {
-        std.sys.Stdio.eprintln("Usage : rdownloader download [--out FICHIER] [--chunks N] [--log JOURNAL.jsonl] <url> [miroir2...]")
+        std.sys.Stdio.eprintln("Usage : blooddownloader download [--out FICHIER] [--chunks N] [--log JOURNAL.jsonl] <url> [miroir2...]")
         return 1u8
     }
     let registry = load_hoster_registry()
@@ -302,7 +302,7 @@ pub fn main() -> u8 {
             } else {
                 let first = args[0]
                 if first == "--version" || first == "-V" {
-                    std.sys.Stdio.write_out("RDownloader ${APP_VERSION} (native Blood)\n")?
+                    std.sys.Stdio.write_out("BloodDownloader ${APP_VERSION} (native Blood)\n")?
                     0u8
                 } else if first == "--help" || first == "-h" {
                     print_help()?

@@ -1,4 +1,4 @@
-namespace rdownloader
+namespace blooddownloader
 
 @derive(std.Json, std.Eq)
 pub struct LanguageMeta {
@@ -7,7 +7,7 @@ pub struct LanguageMeta {
     pub dir: str,
 }
 
-/// Returns all 20 world languages supported by RDownloader, including RTL scripts (Arabic & Urdu).
+/// Returns all 20 world languages supported by BloodDownloader, including RTL scripts (Arabic & Urdu).
 pub fn supported_languages() -> Vec<LanguageMeta> {
     [
         LanguageMeta { code: "fr", native_name: "Français", dir: "ltr" },

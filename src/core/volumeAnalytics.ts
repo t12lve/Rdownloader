@@ -282,7 +282,7 @@ export function buildShareCaption(summary: AnnualWrappedSummary): string {
       ? ` · Pointe à ${formatSpeed(summary.peakSpeedBytesPerSec)}`
       : '';
 
-  return `Mon RDownloader Wrapped ${summary.year} : ${totalLabel} téléchargés (${summary.totalFiles} transferts). ${peakMonthText}${topHosterText}${peakSpeedText}. #RDownloader #RDownloaderWrapped`;
+  return `Mon BloodDownloader Wrapped ${summary.year} : ${totalLabel} téléchargés (${summary.totalFiles} transferts). ${peakMonthText}${topHosterText}${peakSpeedText}. #BloodDownloader #BloodDownloaderWrapped`;
 }
 
 export function buildShareLinks(
@@ -295,7 +295,7 @@ export function buildShareLinks(
   const encText = encodeURIComponent(text);
   const encUrl = encodeURIComponent(safeUrl);
   const encCombined = encodeURIComponent(`${text}\n${safeUrl}`);
-  const encTitle = encodeURIComponent(`Mon RDownloader Wrapped ${summary.year} — ${formatBytes(summary.totalBytes)}`);
+  const encTitle = encodeURIComponent(`Mon BloodDownloader Wrapped ${summary.year} — ${formatBytes(summary.totalBytes)}`);
 
   return [
     {
@@ -350,7 +350,7 @@ export function exportVolumeLogsCsv(logs: VolumeLogEntry[]): string {
 export function exportVolumeLogsJson(logs: VolumeLogEntry[]): string {
   return JSON.stringify(
     {
-      generator: 'RDownloader',
+      generator: 'BloodDownloader',
       exportedAt: new Date().toISOString(),
       entriesCount: logs.length,
       totalBytes: logs.reduce((acc, l) => acc + l.bytes, 0),

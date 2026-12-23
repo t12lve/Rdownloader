@@ -102,7 +102,7 @@ strip = true
     {
       path: 'build.rs',
       language: 'rust',
-      summary: 'Intègre automatiquement installer/rdownloader.ico dans l’exécutable rdownloader.exe Windows',
+      summary: 'Intègre automatiquement installer/blooddownloader.ico dans l’exécutable blooddownloader.exe Windows',
       content: buildRustWinresBuildRs(),
     },
     {
@@ -129,7 +129,7 @@ use tracing_subscriber::FmtSubscriber;
 fn main() -> eframe::Result<()> {
     let args: Vec<String> = std::env::args().collect();
 
-    // Mode connecteur MCP natif (stdio JSON-RPC 2.0) : rdownloader --mcp
+    // Mode connecteur MCP natif (stdio JSON-RPC 2.0) : blooddownloader --mcp
     if args.iter().any(|a| a == "--mcp") {
         let rt = Runtime::new().expect("Runtime Tokio requis pour le serveur MCP");
         rt.block_on(mcp::server::run_stdio_server());
@@ -158,16 +158,16 @@ fn main() -> eframe::Result<()> {
 
     let native_options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title("RDownloader — Gestionnaire de téléchargements natif")
+            .with_title("BloodDownloader — Gestionnaire de téléchargements natif")
             .with_inner_size([1360.0, 860.0])
             .with_min_inner_size([960.0, 620.0]),
         ..Default::default()
     };
 
     eframe::run_native(
-        "RDownloader",
+        "BloodDownloader",
         native_options,
-        Box::new(move |cc| Ok(Box::new(ui::app::RDownloaderApp::new(cc, runtime)))),
+        Box::new(move |cc| Ok(Box::new(ui::app::BloodDownloaderApp::new(cc, runtime)))),
     )
 }
 
@@ -239,7 +239,7 @@ mod tests {
     {
       path: 'src/mcp/server.rs',
       language: 'rust',
-      summary: 'Serveur MCP natif JSON-RPC 2.0 sur stdio (rdownloader --mcp)',
+      summary: 'Serveur MCP natif JSON-RPC 2.0 sur stdio (blooddownloader --mcp)',
       content: `use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use tokio::io::{self, AsyncBufReadExt, AsyncWriteExt, BufReader};
@@ -288,7 +288,7 @@ pub async fn run_stdio_server() {
                 id: req.id,
                 result: Some(json!({
                     "protocolVersion": "2025-03-26",
-                    "serverInfo": { "name": "rdownloader-mcp", "version": "1.0.0" },
+                    "serverInfo": { "name": "blooddownloader-mcp", "version": "1.0.0" },
                     "capabilities": { "tools": {}, "resources": {} }
                 })),
                 error: None,
@@ -298,10 +298,10 @@ pub async fn run_stdio_server() {
                 id: req.id,
                 result: Some(json!({
                     "tools": [
-                        { "name": "rdownloader_analyze_links", "description": "Analyse et regroupe intelligemment des URLs" },
-                        { "name": "rdownloader_list_hosters", "description": "Interroge le registre complet des hébergeurs" },
-                        { "name": "rdownloader_import_hosters", "description": "Importe de nouveaux domaines hébergeurs" },
-                        { "name": "rdownloader_test_packagizer", "description": "Évalue une URL contre les règles Packagizer" }
+                        { "name": "blooddownloader_analyze_links", "description": "Analyse et regroupe intelligemment des URLs" },
+                        { "name": "blooddownloader_list_hosters", "description": "Interroge le registre complet des hébergeurs" },
+                        { "name": "blooddownloader_import_hosters", "description": "Importe de nouveaux domaines hébergeurs" },
+                        { "name": "blooddownloader_test_packagizer", "description": "Évalue une URL contre les règles Packagizer" }
                     ]
                 })),
                 error: None,
@@ -312,7 +312,7 @@ pub async fn run_stdio_server() {
                 result: Some(json!({
                     "resources": [
                         {
-                            "uri": "rdownloader://hosters/registry",
+                            "uri": "blooddownloader://hosters/registry",
                             "name": "Registre complet des hébergeurs",
                             "mimeType": "application/json"
                         }
@@ -322,7 +322,7 @@ pub async fn run_stdio_server() {
             },
             "resources/read" => {
                 let uri = req.params["uri"].as_str().unwrap_or("");
-                if uri == "rdownloader://hosters/registry" {
+                if uri == "blooddownloader://hosters/registry" {
                     let payload = json!({
                         "total": registry.all().len(),
                         "hosters": registry.all()
@@ -352,7 +352,7 @@ pub async fn run_stdio_server() {
                 let name = req.params["name"].as_str().unwrap_or("");
                 let args = &req.params["arguments"];
                 let payload = match name {
-                    "rdownloader_analyze_links" => {
+                    "blooddownloader_analyze_links" => {
                         let text = args["text"].as_str().unwrap_or("");
                         let rep = analyze_text(text, &registry, &packagizer, true);
                         json!({
@@ -362,7 +362,7 @@ pub async fn run_stdio_server() {
                             "duplicates_removed": rep.exact_duplicates_removed
                         })
                     }
-                    "rdownloader_list_hosters" => {
+                    "blooddownloader_list_hosters" => {
                         let q = args["query"].as_str().unwrap_or("").to_lowercase();
                         let matched: Vec<_> = registry
                             .all()
@@ -372,7 +372,7 @@ pub async fn run_stdio_server() {
                             .collect();
                         json!({ "total": registry.all().len(), "hosters": matched })
                     }
-                    "rdownloader_import_hosters" => {
+                    "blooddownloader_import_hosters" => {
                         let domains: Vec<String> = args["domains"]
                             .as_array()
                             .map(|arr| arr.iter().filter_map(|v| v.as_str().map(String::from)).collect())
@@ -380,7 +380,7 @@ pub async fn run_stdio_server() {
                         let added = registry.import_domains(&domains, "Hébergeurs de fichiers");
                         json!({ "imported": added, "total": registry.all().len() })
                     }
-                    "rdownloader_test_packagizer" => {
+                    "blooddownloader_test_packagizer" => {
                         let url = args["url"].as_str().unwrap_or("");
                         let filename = url
                             .rsplit('/')
@@ -1094,7 +1094,7 @@ pub struct BenchmarkReport {
 /// et sonde HTTP pour recommander automatiquement le profil Discret, Moyen ou Max.
 pub async fn run_hardware_benchmark(target_dir: &Path, probe_url: &str) -> Result<BenchmarkReport, String> {
     fs::create_dir_all(target_dir).await.map_err(|e| e.to_string())?;
-    let bench_file = target_dir.join(".rdownloader_bench.tmp");
+    let bench_file = target_dir.join(".blooddownloader_bench.tmp");
 
     // 1. Test écriture séquentielle 32 Mo + fsync matériel
     let block = vec![0xA5u8; 4 * 1024 * 1024];
@@ -1139,7 +1139,7 @@ pub async fn run_hardware_benchmark(target_dir: &Path, probe_url: &str) -> Resul
     };
 
     // 3. Test latence et débit réseau
-    let client = Client::builder().user_agent("RDownloader/1.0").build().map_err(|e| e.to_string())?;
+    let client = Client::builder().user_agent("BloodDownloader/1.0").build().map_err(|e| e.to_string())?;
     let t_net = Instant::now();
     let resp = client.get(probe_url).send().await.map_err(|e| e.to_string())?;
     let latency_ms = t_net.elapsed().as_millis() as u64;
@@ -1287,7 +1287,7 @@ impl PowerGuard {
         if let Ok(child) = Command::new("systemd-inhibit")
             .args([
                 "--what=idle:sleep",
-                "--who=RDownloader",
+                "--who=BloodDownloader",
                 "--why=Téléchargements actifs en cours",
                 "sleep",
                 "infinity",
@@ -1367,7 +1367,7 @@ pub fn load_container_file(path: &Path) -> Result<ParsedContainer, String> {
     {
       path: 'src/engine/analytics.rs',
       language: 'rust',
-      summary: 'Journalisation JSONL du volume téléchargé & calcul du récap annuel RDownloader Wrapped (top mois)',
+      summary: 'Journalisation JSONL du volume téléchargé & calcul du récap annuel BloodDownloader Wrapped (top mois)',
       content: `use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::Path;
@@ -1464,7 +1464,7 @@ enum Tab {
     Hosters,
 }
 
-pub struct RDownloaderApp {
+pub struct BloodDownloaderApp {
     _runtime: Arc<Runtime>,
     tab: Tab,
     registry: HosterRegistry,
@@ -1475,7 +1475,7 @@ pub struct RDownloaderApp {
     merge_mirrors: bool,
 }
 
-impl RDownloaderApp {
+impl BloodDownloaderApp {
     pub fn new(_cc: &eframe::CreationContext<'_>, runtime: Arc<Runtime>) -> Self {
         Self {
             _runtime: runtime,
@@ -1490,11 +1490,11 @@ impl RDownloaderApp {
     }
 }
 
-impl eframe::App for RDownloaderApp {
+impl eframe::App for BloodDownloaderApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         egui::SidePanel::left("sidebar").exact_width(220.0).show(ctx, |ui| {
             ui.add_space(12.0);
-            ui.heading("RDownloader");
+            ui.heading("BloodDownloader");
             ui.separator();
             ui.selectable_value(&mut self.tab, Tab::Downloads, "Téléchargements");
             ui.selectable_value(&mut self.tab, Tab::LinkGrabber, "Collecteur intelligent");
@@ -1669,16 +1669,16 @@ impl I18n {
       ),
     },
     {
-      path: 'assets/rdownloader-logo.svg',
+      path: 'assets/blooddownloader-logo.svg',
       language: 'svg',
-      summary: 'Logo vectoriel officiel RDownloader (utilisé pour .ico Windows, .icns macOS & .png Linux)',
+      summary: 'Logo vectoriel officiel BloodDownloader (utilisé pour .ico Windows, .icns macOS & .png Linux)',
       content: RDOWNLOADER_LOGO_SVG,
     },
     {
       path: '.github/workflows/release.yml',
       language: 'yaml',
       summary: 'Pipeline CI/CD compilant les binaires natifs Windows (.exe), Linux (.AppImage) et macOS (.dmg)',
-      content: `name: Build RDownloader (Windows, Linux, macOS)
+      content: `name: Build BloodDownloader (Windows, Linux, macOS)
 
 on:
   push:
@@ -1693,7 +1693,7 @@ jobs:
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             artifact: rdownloader-windows-x64.exe
-            bin: target/x86_64-pc-windows-msvc/release/rdownloader.exe
+            bin: target/x86_64-pc-windows-msvc/release/blooddownloader.exe
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
             artifact: rdownloader-linux-x64
@@ -1724,27 +1724,27 @@ jobs:
       content: buildNsisInstallerScript(RDOWNLOADER_VERSION),
     },
     {
-      path: 'installer/RDownloader-Setup.ps1',
+      path: 'installer/BloodDownloader-Setup.ps1',
       language: 'powershell',
       summary: 'Installeur natif PowerShell sans dépendance (Program Files + raccourcis logo + désinstalleur Windows)',
       content: buildWindowsPowerShellInstaller(RDOWNLOADER_VERSION),
     },
     {
-      path: 'installer/RDownloader-Setup.cmd',
+      path: 'installer/BloodDownloader-Setup.cmd',
       language: 'powershell',
-      summary: 'Lanceur double-clic Windows avec élévation UAC pour RDownloader-Setup.ps1',
+      summary: 'Lanceur double-clic Windows avec élévation UAC pour BloodDownloader-Setup.ps1',
       content: buildWindowsCmdLauncher(),
     },
     {
       path: 'installer/build-installer.ps1',
       language: 'powershell',
-      summary: 'Compile Cargo Release et génère RDownloader-Setup-x64.exe en une commande Windows',
+      summary: 'Compile Cargo Release et génère BloodDownloader-Setup-x64.exe en une commande Windows',
       content: buildWindowsBuildScript(RDOWNLOADER_VERSION),
     },
     {
       path: '.github/workflows/release-installer.yml',
       language: 'yaml',
-      summary: 'GitHub Actions : compile rdownloader.exe et l’installeur NSIS x64 sur windows-latest',
+      summary: 'GitHub Actions : compile blooddownloader.exe et l’installeur NSIS x64 sur windows-latest',
       content: buildGitHubActionsReleaseYml(),
     },
     {
@@ -1756,14 +1756,14 @@ jobs:
     {
       path: 'docs/index.html',
       language: 'html',
-      summary: 'Landing page produit RDownloader prête pour GitHub Pages (capture réelle, comparatif et téléchargements multi-OS)',
+      summary: 'Landing page produit BloodDownloader prête pour GitHub Pages (capture réelle, comparatif et téléchargements multi-OS)',
       content: buildGitHubPagesHtml(RDOWNLOADER_VERSION),
     },
     {
       path: 'README.md',
       language: 'markdown',
       summary: 'Guide de compilation natif Rust pour Windows, Linux et macOS',
-      content: `# RDownloader (Rust Natif)
+      content: `# BloodDownloader (Rust Natif)
 
 Gestionnaire de téléchargements natif inspiré de JDownloader, écrit en Rust pur pour **Windows**, **Linux** et **macOS**.
 
@@ -1772,13 +1772,13 @@ Gestionnaire de téléchargements natif inspiré de JDownloader, écrit en Rust 
 - **Catalogue complet de ${hosters.length} hébergeurs** embarqué dans \`assets/hosters_registry.json\` + import dynamique de nouveaux domaines.
 - **Moteur Packagizer** : routage automatique vers des sous-dossiers, priorités, vérification SHA-256 et filtrage des fichiers indésirables.
 - **Téléchargement asynchrone multi-segments (HTTP Range)** avec bascule automatique sur miroir en cas d'échec.
-- **Installeur Windows rapide & léger** (\`installer/rdownloader.nsi\` & \`installer/RDownloader-Setup.cmd\`) : installation dans \`C:\\Program Files\\RDownloader\`, icône multi-résolution \`rdownloader.ico\` et désinstalleur Windows classique.
+- **Installeur Windows rapide & léger** (\`installer/rdownloader.nsi\` & \`installer/BloodDownloader-Setup.cmd\`) : installation dans \`C:\\Program Files\\BloodDownloader\`, icône multi-résolution \`blooddownloader.ico\` et désinstalleur Windows classique.
 - **Landing page GitHub Pages** (\`docs/index.html\`) + workflow \`.github/workflows/deploy-pages.yml\`.
 
 ## Compilation native & Installeur Windows
 
 \`\`\`powershell
-# Compiler rdownloader.exe + générer l'installeur NSIS (dist-installer/RDownloader-Setup-x64.exe)
+# Compiler blooddownloader.exe + générer l'installeur NSIS (dist-installer/BloodDownloader-Setup-x64.exe)
 .\\installer\\build-installer.ps1
 \`\`\`
 
@@ -1804,10 +1804,10 @@ export async function downloadRustProjectZip(
     root.file(file.path, file.content);
   }
   // Embed real compiled multi-resolution Windows .ico (16..256px) and SVG logo assets
-  root.file('installer/rdownloader.ico', base64ToUint8Array(RDOWNLOADER_ICO_BASE64));
-  root.file('installer/rdownloader-logo.svg', RDOWNLOADER_LOGO_SVG);
+  root.file('installer/blooddownloader.ico', base64ToUint8Array(RDOWNLOADER_ICO_BASE64));
+  root.file('installer/blooddownloader-logo.svg', RDOWNLOADER_LOGO_SVG);
   root.file('docs/favicon.ico', base64ToUint8Array(RDOWNLOADER_ICO_BASE64));
-  root.file('docs/rdownloader-logo.svg', RDOWNLOADER_LOGO_SVG);
+  root.file('docs/blooddownloader-logo.svg', RDOWNLOADER_LOGO_SVG);
   root.file('docs/.nojekyll', '');
 
   const blob = await zip.generateAsync({ type: 'blob' });

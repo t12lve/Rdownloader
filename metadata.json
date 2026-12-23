@@ -1,6 +1,6 @@
 {
-  "name": "RDownloader",
-  "description": "Gestionnaire de téléchargements multiplateforme pensé pour Rust natif (Windows, Linux, macOS) avec collecteur de liens intelligent, règles Packagizer et export du projet Cargo.",
+  "name": "BloodDownloader",
+  "description": "Gestionnaire de téléchargements natif écrit en Blood (Windows, Linux, macOS) avec collecteur de liens intelligent, 149 hébergeurs, règles Packagizer et serveur MCP.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

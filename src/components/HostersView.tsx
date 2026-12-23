@@ -110,7 +110,7 @@ export const HostersView: React.FC<HostersViewProps> = ({
   return (
     <div className="flex flex-col h-full min-h-0">
       {/* Compact Header Summary */}
-      <div className="px-5 lg:px-6 py-4 border-b border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#111621]">
+      <div className="px-5 lg:px-6 py-4 border-b border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#11121A]">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="font-display text-[15px] font-semibold tracking-tight text-slate-900 dark:text-white">
@@ -139,7 +139,7 @@ export const HostersView: React.FC<HostersViewProps> = ({
             <button
               type="button"
               onClick={handleExportJson}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#161C29] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.07] transition-colors whitespace-nowrap shrink-0 shadow-2xs"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#181924] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.07] transition-colors whitespace-nowrap shrink-0 shadow-2xs"
             >
               <Download className="w-3.5 h-3.5" />
               {t.hsExportJsonBtn}
@@ -147,7 +147,7 @@ export const HostersView: React.FC<HostersViewProps> = ({
             <button
               type="button"
               onClick={() => onSetAllEnabled(stats.enabledCount < hosters.length)}
-              className="px-3 py-2 text-xs font-medium rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#161C29] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.07] transition-colors whitespace-nowrap shrink-0 shadow-2xs"
+              className="px-3 py-2 text-xs font-medium rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#181924] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.07] transition-colors whitespace-nowrap shrink-0 shadow-2xs"
             >
               {stats.enabledCount < hosters.length ? t.hsEnableAll : t.hsDisableAll}
             </button>
@@ -156,7 +156,7 @@ export const HostersView: React.FC<HostersViewProps> = ({
               onClick={onResetHosters}
               title="Réinitialiser la liste par défaut"
               aria-label="Réinitialiser le catalogue d'hébergeurs"
-              className="p-2 rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#161C29] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/[0.07] transition-colors"
+              className="p-2 rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#181924] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/[0.07] transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
@@ -177,7 +177,7 @@ export const HostersView: React.FC<HostersViewProps> = ({
                 aria-label="Catégorie des hébergeurs importés"
                 value={importCategory}
                 onChange={(e) => setImportCategory(e.target.value as HosterCategory)}
-                className="h-8.5 px-2.5 text-xs rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-[#F8FAFC] dark:bg-[#0D111A] text-slate-800 dark:text-slate-100"
+                className="h-8.5 px-2.5 text-xs rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-[#F4F1EE] dark:bg-[#0E0F16] text-slate-800 dark:text-slate-100"
               >
                 {HOSTER_CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -192,7 +192,7 @@ export const HostersView: React.FC<HostersViewProps> = ({
               value={importText}
               onChange={(e) => setImportText(e.target.value)}
               placeholder="mon-hebergeur.io&#10;https://cdn.example-mirror.org/files/&#10;FastShareCom.java"
-              className="w-full px-3.5 py-2.5 font-mono text-xs rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-[#F8FAFC] dark:bg-[#090C12] text-slate-900 dark:text-slate-100"
+              className="w-full px-3.5 py-2.5 font-mono text-xs rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-[#F4F1EE] dark:bg-[#09090D] text-slate-900 dark:text-slate-100"
             />
             {importStatus && (
               <p
@@ -227,7 +227,7 @@ export const HostersView: React.FC<HostersViewProps> = ({
       </div>
 
       {/* Category Filter Strip + Search */}
-      <div className="px-5 lg:px-6 py-3 border-b border-slate-200/90 dark:border-white/[0.08] bg-[#F3F5F8] dark:bg-[#0D111A] flex flex-wrap items-center justify-between gap-3">
+      <div className="px-5 lg:px-6 py-3 border-b border-slate-200/90 dark:border-white/[0.08] bg-[#F8F6F4] dark:bg-[#0E0F16] flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-1 overflow-x-auto pb-0.5 max-w-full">
           <button
             type="button"
@@ -264,13 +264,13 @@ export const HostersView: React.FC<HostersViewProps> = ({
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Rechercher hôte ou domaine..."
             aria-label="Rechercher un hébergeur ou un domaine"
-            className="w-full h-9 ps-8.5 pe-3 text-xs rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#161C29] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 hover:border-slate-300 dark:hover:border-white/[0.18] transition-colors"
+            className="w-full h-9 ps-8.5 pe-3 text-xs rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#181924] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 hover:border-slate-300 dark:hover:border-white/[0.18] transition-colors"
           />
         </div>
       </div>
 
       {/* Dense Hosters Table */}
-      <div className="flex-1 overflow-auto bg-white dark:bg-[#111621]">
+      <div className="flex-1 overflow-auto bg-white dark:bg-[#11121A]">
         {filteredHosters.length === 0 ? (
           <div className="py-16 text-center px-6">
             <Globe className="w-8 h-8 text-slate-400 mx-auto mb-2.5" />
@@ -283,7 +283,7 @@ export const HostersView: React.FC<HostersViewProps> = ({
           </div>
         ) : (
           <table className="w-full border-collapse text-left text-xs min-w-[760px]">
-            <thead className="sticky top-0 z-10 bg-[#F8FAFC] dark:bg-[#0D111A] border-b border-slate-200/90 dark:border-white/[0.08] text-slate-600 dark:text-slate-400">
+            <thead className="sticky top-0 z-10 bg-[#F4F1EE] dark:bg-[#0E0F16] border-b border-slate-200/90 dark:border-white/[0.08] text-slate-600 dark:text-slate-400">
               <tr>
                 <th className="py-2.5 ps-5 pe-3 font-medium w-16">Actif</th>
                 <th className="py-2.5 px-3 font-medium w-48">Hébergeur</th>
@@ -307,7 +307,7 @@ export const HostersView: React.FC<HostersViewProps> = ({
                       checked={h.enabled}
                       onChange={() => onToggleHoster(h.id)}
                       aria-label={`Activer l'hébergeur ${h.name}`}
-                      className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 accent-[#D9531E]"
+                      className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 accent-[#C41930]"
                     />
                   </td>
                   <td className="py-2.5 px-3 text-[13px] font-medium text-slate-900 dark:text-white">

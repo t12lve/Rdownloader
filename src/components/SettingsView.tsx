@@ -97,7 +97,7 @@ const SwitchRow: React.FC<SwitchRowProps> = ({
       onClick={() => onChange(!checked)}
       className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors duration-150 mt-0.5 ${
         checked
-          ? 'bg-[#D9531E] border-[#D9531E]'
+          ? 'bg-[#C41930] border-[#C41930]'
           : 'bg-slate-200 dark:bg-[#242E42] border-slate-300/80 dark:border-white/[0.12]'
       }`}
     >
@@ -212,7 +212,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   };
 
   return (
-    <div className="h-full overflow-auto bg-[#F3F5F8] dark:bg-[#090C12] p-5 lg:p-6">
+    <div className="h-full overflow-auto bg-[#F8F6F4] dark:bg-[#09090D] p-5 lg:p-6">
       <div className="max-w-4xl space-y-6 text-xs">
         {/* Network, Performance Profiles & Hardware Benchmark */}
         <section className="rd-surface rounded-xl p-5 lg:p-6 space-y-5">
@@ -250,19 +250,19 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <div
               role="status"
               aria-live="polite"
-              className="rounded-xl border border-slate-200/90 dark:border-white/[0.08] bg-[#F8FAFC] dark:bg-[#090C12] p-4 space-y-2.5"
+              className="rounded-xl border border-slate-200/90 dark:border-white/[0.08] bg-[#F4F1EE] dark:bg-[#09090D] p-4 space-y-2.5"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[13px] font-medium text-slate-800 dark:text-slate-200">
                   {benchProgress.label}
                 </span>
-                <span className="font-mono tabular-nums text-[#D9531E] dark:text-orange-400 font-semibold">
+                <span className="font-mono tabular-nums text-[#C41930] dark:text-rose-400 font-semibold">
                   {benchProgress.percent}%
                 </span>
               </div>
               <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-white/[0.1] overflow-hidden">
                 <div
-                  className="h-full bg-[#D9531E] rounded-full transition-all duration-200"
+                  className="h-full bg-[#C41930] rounded-full transition-all duration-200"
                   style={{ width: `${benchProgress.percent}%` }}
                 />
               </div>
@@ -271,7 +271,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
           {/* Benchmark Results & Recommendation */}
           {!runningBench && benchmarkMetrics && recommendation && (
-            <div className="rounded-xl border border-slate-200/90 dark:border-white/[0.08] bg-[#F8FAFC] dark:bg-[#0D111A] overflow-hidden">
+            <div className="rounded-xl border border-slate-200/90 dark:border-white/[0.08] bg-[#F4F1EE] dark:bg-[#0E0F16] overflow-hidden">
               <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-white/[0.07]">
                 <div className="p-4">
                   <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
@@ -301,7 +301,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
                 <div className="p-4 flex flex-col justify-between gap-2.5">
                   <div>
-                    <div className="flex items-center gap-1.5 text-[#D9531E] dark:text-orange-400 font-medium">
+                    <div className="flex items-center gap-1.5 text-[#C41930] dark:text-rose-400 font-medium">
                       <Sparkles className="w-3.5 h-3.5" />
                       <span>Profil recommandé</span>
                     </div>
@@ -366,8 +366,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     onClick={() => handleApplyProfile(id)}
                     className={`p-4 rounded-xl border text-left transition-all duration-150 flex flex-col justify-between gap-3 ${
                       isActive
-                        ? 'border-[#D9531E] bg-orange-50/75 dark:bg-orange-500/12 ring-1 ring-inset ring-[#D9531E]/25'
-                        : 'border-slate-200/90 dark:border-white/[0.08] bg-[#F8FAFC] dark:bg-[#0D111A] hover:border-slate-300 dark:hover:border-white/[0.18]'
+                        ? 'border-[#C41930] bg-rose-50/75 dark:bg-rose-500/12 ring-1 ring-inset ring-[#C41930]/25'
+                        : 'border-slate-200/90 dark:border-white/[0.08] bg-[#F4F1EE] dark:bg-[#0E0F16] hover:border-slate-300 dark:hover:border-white/[0.18]'
                     }`}
                   >
                     <div className="space-y-1.5">
@@ -376,27 +376,27 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                           <Icon
                             className={`w-4 h-4 shrink-0 ${
                               isActive
-                                ? 'text-[#D9531E] dark:text-orange-400'
+                                ? 'text-[#C41930] dark:text-rose-400'
                                 : 'text-slate-500 dark:text-slate-400'
                             }`}
                           />
                           <span
                             className={`font-display font-semibold text-sm ${
                               isActive
-                                ? 'text-[#C24515] dark:text-orange-300'
+                                ? 'text-[#9E1426] dark:text-rose-300'
                                 : 'text-slate-900 dark:text-white'
                             }`}
                           >
                             {spec.label}
                           </span>
                           {isSuggested && (
-                            <span className="text-[11px] font-medium text-[#D9531E] dark:text-orange-400">
+                            <span className="text-[11px] font-medium text-[#C41930] dark:text-rose-400">
                               · Recommandé
                             </span>
                           )}
                         </div>
                         {isActive && (
-                          <Check className="w-4 h-4 text-[#D9531E] dark:text-orange-400 shrink-0" />
+                          <Check className="w-4 h-4 text-[#C41930] dark:text-rose-400 shrink-0" />
                         )}
                       </div>
                       <p className="text-xs text-slate-600 dark:text-slate-400 leading-snug">
@@ -478,7 +478,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 onChange={(e) =>
                   onUpdateSettings({ speedLimitKBps: Math.max(0, Number(e.target.value) || 0) })
                 }
-                className="w-full h-9 px-3 font-mono text-xs tabular-nums rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-[#F8FAFC] dark:bg-[#0D111A] text-slate-900 dark:text-white hover:border-slate-300 dark:hover:border-white/[0.18] transition-colors"
+                className="w-full h-9 px-3 font-mono text-xs tabular-nums rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-[#F4F1EE] dark:bg-[#0E0F16] text-slate-900 dark:text-white hover:border-slate-300 dark:hover:border-white/[0.18] transition-colors"
               />
             </div>
           </div>
@@ -497,7 +497,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
             <div className="flex items-center gap-3 text-xs text-slate-600 dark:text-slate-300">
               <span className="inline-flex items-center gap-1.5">
-                <Coffee className="w-3.5 h-3.5 text-[#D9531E] dark:text-orange-400" />
+                <Coffee className="w-3.5 h-3.5 text-[#C41930] dark:text-rose-400" />
                 {getWakeLockStatusLabel(wakeLockStatus)}
               </span>
             </div>
@@ -526,7 +526,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               id="toggle-clipboard-monitor"
               checked={settings.clipboardMonitoring}
               title="Surveillance active du presse-papiers (indicateur dans la barre d'outils)"
-              description="Détecte les URLs collées dans RDownloader (et le presse-papiers système arboard en Rust natif) pour les envoyer vers le Collecteur intelligent."
+              description="Détecte les URLs collées dans BloodDownloader (et le presse-papiers système arboard en Rust natif) pour les envoyer vers le Collecteur intelligent."
               meta={
                 settings.clipboardMonitoring
                   ? `Actif · ${clipboardCaptures} lien(s) capturé(s) sur cette session`
@@ -545,7 +545,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 Compatibilité & association de fichiers JDownloader
               </h2>
               <p className="text-[13px] text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
-                Ouvrez directement vos conteneurs .dlc, .crawljob, .ccf, .rsdf, .jdc et .meta4 dans RDownloader et associez-les à votre système ({osLabels[settings.platform]}).
+                Ouvrez directement vos conteneurs .dlc, .crawljob, .ccf, .rsdf, .jdc et .meta4 dans BloodDownloader et associez-les à votre système ({osLabels[settings.platform]}).
               </p>
             </div>
             <button
@@ -569,8 +569,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   onClick={() => handleToggleExtension(spec.ext)}
                   className={`p-3 rounded-xl border text-left transition-all duration-150 ${
                     selected
-                      ? 'border-[#D9531E]/80 bg-orange-50/65 dark:bg-orange-500/10'
-                      : 'border-slate-200/90 dark:border-white/[0.08] bg-[#F8FAFC] dark:bg-[#0D111A] hover:border-slate-300 dark:hover:border-white/[0.16]'
+                      ? 'border-[#C41930]/80 bg-rose-50/65 dark:bg-rose-500/10'
+                      : 'border-slate-200/90 dark:border-white/[0.08] bg-[#F4F1EE] dark:bg-[#0E0F16] hover:border-slate-300 dark:hover:border-white/[0.16]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -580,7 +580,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     <span
                       className={`text-[11px] font-medium ${
                         selected
-                          ? 'text-[#C24515] dark:text-orange-300'
+                          ? 'text-[#9E1426] dark:text-rose-300'
                           : 'text-slate-500 dark:text-slate-400'
                       }`}
                     >
@@ -602,7 +602,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <button
               type="button"
               onClick={() => setShowAssocPreview((v) => !v)}
-              className="inline-flex items-center gap-1.5 font-medium text-[#D9531E] dark:text-orange-400 hover:underline whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 font-medium text-[#C41930] dark:text-rose-400 hover:underline whitespace-nowrap"
             >
               <FileCode2 className="w-3.5 h-3.5" />
               {showAssocPreview
@@ -632,7 +632,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <div
             role="tablist"
             aria-label="Système cible"
-            className="inline-flex flex-wrap items-center p-1 rounded-xl bg-slate-100 dark:bg-[#0D111A] border border-slate-200/80 dark:border-white/[0.08] gap-1"
+            className="inline-flex flex-wrap items-center p-1 rounded-xl bg-slate-100 dark:bg-[#0E0F16] border border-slate-200/80 dark:border-white/[0.08] gap-1"
           >
             {(
               [
@@ -671,7 +671,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               type="text"
               value={settings.baseDownloadDir}
               onChange={(e) => onUpdateSettings({ baseDownloadDir: e.target.value })}
-              className="w-full h-10 px-3.5 font-mono text-xs rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-[#F8FAFC] dark:bg-[#0D111A] text-slate-900 dark:text-white hover:border-slate-300 dark:hover:border-white/[0.18] transition-colors"
+              className="w-full h-10 px-3.5 font-mono text-xs rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-[#F4F1EE] dark:bg-[#0E0F16] text-slate-900 dark:text-white hover:border-slate-300 dark:hover:border-white/[0.18] transition-colors"
             />
           </div>
         </section>
@@ -692,7 +692,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               onClick={() =>
                 onUpdateSettings({ theme: settings.theme === 'dark' ? 'light' : 'dark' })
               }
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#161C29] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.07] transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#181924] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.07] transition-colors whitespace-nowrap"
             >
               {settings.theme === 'dark' ? (
                 <>
@@ -718,8 +718,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   onClick={() => onUpdateSettings({ language: lang.code as LanguageCode })}
                   className={`px-3 py-2.5 rounded-lg border text-left transition-all duration-150 ${
                     active
-                      ? 'border-[#D9531E] bg-orange-50/75 dark:bg-orange-500/12 text-[#C24515] dark:text-orange-300 font-semibold'
-                      : 'border-slate-200/90 dark:border-white/[0.08] bg-[#F8FAFC] dark:bg-[#0D111A] text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-white/[0.18]'
+                      ? 'border-[#C41930] bg-rose-50/75 dark:bg-rose-500/12 text-[#9E1426] dark:text-rose-300 font-semibold'
+                      : 'border-slate-200/90 dark:border-white/[0.08] bg-[#F4F1EE] dark:bg-[#0E0F16] text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-white/[0.18]'
                   }`}
                 >
                   <div className="truncate text-[12.5px]">{lang.nativeName}</div>
@@ -736,7 +736,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         {/* Intelligent Link Management Toggles */}
         <section className="rd-surface rounded-xl p-5 lg:p-6 space-y-2">
           <div className="flex items-center gap-2 mb-1">
-            <ClipboardCheck className="w-4 h-4 text-[#D9531E] dark:text-orange-400" />
+            <ClipboardCheck className="w-4 h-4 text-[#C41930] dark:text-rose-400" />
             <h2 className="font-display text-[15px] font-semibold tracking-tight text-slate-900 dark:text-white">
               {t.stAutomationTitle}
             </h2>
@@ -777,7 +777,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <section className="rd-surface rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
             <Globe className="w-4 h-4" />
-            <span>RDownloader · Windows, Linux & macOS</span>
+            <span>BloodDownloader · Windows, Linux & macOS</span>
           </div>
           <button
             type="button"

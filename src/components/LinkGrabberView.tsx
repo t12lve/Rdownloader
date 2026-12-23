@@ -130,7 +130,7 @@ export const LinkGrabberView: React.FC<LinkGrabberViewProps> = ({
   return (
     <div className="flex flex-col h-full min-h-0 overflow-auto">
       {/* Input & Smart Analysis Zone */}
-      <section className="p-5 lg:p-6 border-b border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#111621]">
+      <section className="p-5 lg:p-6 border-b border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#11121A]">
         <div className="max-w-6xl space-y-4">
           <div className="flex flex-wrap lg:flex-nowrap items-start justify-between gap-3">
             <div>
@@ -156,7 +156,7 @@ export const LinkGrabberView: React.FC<LinkGrabberViewProps> = ({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#161C29] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.07] hover:border-slate-300 dark:hover:border-white/[0.18] transition-colors whitespace-nowrap shrink-0 shadow-2xs"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#181924] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.07] hover:border-slate-300 dark:hover:border-white/[0.18] transition-colors whitespace-nowrap shrink-0 shadow-2xs"
               >
                 <Upload className="w-3.5 h-3.5" />
                 Importer .dlc / .crawljob
@@ -164,7 +164,7 @@ export const LinkGrabberView: React.FC<LinkGrabberViewProps> = ({
               <button
                 type="button"
                 onClick={handlePasteFromClipboard}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#161C29] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.07] hover:border-slate-300 dark:hover:border-white/[0.18] transition-colors whitespace-nowrap shrink-0 shadow-2xs"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#181924] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.07] hover:border-slate-300 dark:hover:border-white/[0.18] transition-colors whitespace-nowrap shrink-0 shadow-2xs"
               >
                 <ClipboardPaste className="w-3.5 h-3.5" />
                 {t.lgPasteClipboard}
@@ -191,7 +191,7 @@ export const LinkGrabberView: React.FC<LinkGrabberViewProps> = ({
             </label>
             <div
               className={`rounded-xl transition-all ${
-                dragActive ? 'ring-2 ring-[#D9531E] ring-offset-2 dark:ring-offset-[#111621]' : ''
+                dragActive ? 'ring-2 ring-[#C41930] ring-offset-2 dark:ring-offset-[#11121A]' : ''
               }`}
             >
               <textarea
@@ -203,23 +203,23 @@ export const LinkGrabberView: React.FC<LinkGrabberViewProps> = ({
                   if (errorMsg) setErrorMsg(null);
                 }}
                 placeholder="Collez des URLs ou glissez-déposez un fichier .dlc, .crawljob, .ccf, .rsdf, .jdc ou .meta4 ici..."
-                className="w-full rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-[#F8FAFC] dark:bg-[#090C12] px-4 py-3 font-mono text-[12.5px] leading-relaxed text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-slate-300 dark:hover:border-white/[0.18] focus:bg-white dark:focus:bg-[#0D111A] transition-colors"
+                className="w-full rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-[#F4F1EE] dark:bg-[#09090D] px-4 py-3 font-mono text-[12.5px] leading-relaxed text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-slate-300 dark:hover:border-white/[0.18] focus:bg-white dark:focus:bg-[#0E0F16] transition-colors"
               />
             </div>
 
             {containerInfo && containerInfo.extractedUrls.length > 0 && (
               <div
                 role="status"
-                className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700 dark:text-slate-200 bg-orange-50/75 dark:bg-orange-500/10 border border-orange-200/80 dark:border-orange-500/25 rounded-lg px-3.5 py-2.5"
+                className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700 dark:text-slate-200 bg-rose-50/75 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/25 rounded-lg px-3.5 py-2.5"
               >
                 <div className="flex items-center gap-2 min-w-0">
-                  <FileArchive className="w-4 h-4 text-[#D9531E] dark:text-orange-400 shrink-0" />
+                  <FileArchive className="w-4 h-4 text-[#C41930] dark:text-rose-400 shrink-0" />
                   <span className="font-mono font-medium truncate">{containerInfo.sourceFilename}</span>
                   <span className="text-slate-500 dark:text-slate-400">
                     · {containerInfo.notes.join(' · ')}
                   </span>
                 </div>
-                <span className="font-mono font-semibold text-[#C24515] dark:text-orange-300 tabular-nums whitespace-nowrap">
+                <span className="font-mono font-semibold text-[#9E1426] dark:text-rose-300 tabular-nums whitespace-nowrap">
                   {containerInfo.extractedUrls.length} URL(s) extraites
                 </span>
               </div>
@@ -249,7 +249,7 @@ export const LinkGrabberView: React.FC<LinkGrabberViewProps> = ({
                     key={sample.id}
                     type="button"
                     onClick={() => handleLoadSample(sample.content)}
-                    className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-white/[0.1] bg-[#F8FAFC] dark:bg-[#161C29] text-slate-700 dark:text-slate-200 hover:border-[#D9531E] dark:hover:border-orange-400/70 hover:text-[#C24515] dark:hover:text-orange-300 transition-colors whitespace-nowrap"
+                    className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-white/[0.1] bg-[#F4F1EE] dark:bg-[#181924] text-slate-700 dark:text-slate-200 hover:border-[#C41930] dark:hover:border-rose-400/70 hover:text-[#9E1426] dark:hover:text-rose-300 transition-colors whitespace-nowrap"
                   >
                     {sample.label}
                   </button>
@@ -257,14 +257,14 @@ export const LinkGrabberView: React.FC<LinkGrabberViewProps> = ({
                 <button
                   type="button"
                   onClick={() => processContainerFile('cinema_luts_4k.crawljob', SAMPLE_CRAWLJOB_CONTENT)}
-                  className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-white/[0.1] bg-[#F8FAFC] dark:bg-[#161C29] text-slate-700 dark:text-slate-200 hover:border-[#D9531E] dark:hover:border-orange-400/70 hover:text-[#C24515] dark:hover:text-orange-300 transition-colors whitespace-nowrap"
+                  className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-white/[0.1] bg-[#F4F1EE] dark:bg-[#181924] text-slate-700 dark:text-slate-200 hover:border-[#C41930] dark:hover:border-rose-400/70 hover:text-[#9E1426] dark:hover:text-rose-300 transition-colors whitespace-nowrap"
                 >
                   Exemple .crawljob
                 </button>
                 <button
                   type="button"
                   onClick={() => processContainerFile('fedora-42.meta4', SAMPLE_META4_CONTENT)}
-                  className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-white/[0.1] bg-[#F8FAFC] dark:bg-[#161C29] text-slate-700 dark:text-slate-200 hover:border-[#D9531E] dark:hover:border-orange-400/70 hover:text-[#C24515] dark:hover:text-orange-300 transition-colors whitespace-nowrap"
+                  className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-white/[0.1] bg-[#F4F1EE] dark:bg-[#181924] text-slate-700 dark:text-slate-200 hover:border-[#C41930] dark:hover:border-rose-400/70 hover:text-[#9E1426] dark:hover:text-rose-300 transition-colors whitespace-nowrap"
                 >
                   Exemple .meta4
                 </button>
@@ -298,10 +298,10 @@ export const LinkGrabberView: React.FC<LinkGrabberViewProps> = ({
       </section>
 
       {/* Analysis Results & Staged Packages */}
-      <section className="flex-1 bg-[#F3F5F8] dark:bg-[#090C12] p-5 lg:p-6">
+      <section className="flex-1 bg-[#F8F6F4] dark:bg-[#09090D] p-5 lg:p-6">
         {!report ? (
           <div className="max-w-xl mx-auto text-center py-14">
-            <div className="w-12 h-12 rounded-xl bg-white dark:bg-[#111621] border border-slate-200/80 dark:border-white/[0.08] flex items-center justify-center mx-auto mb-3.5 shadow-2xs">
+            <div className="w-12 h-12 rounded-xl bg-white dark:bg-[#11121A] border border-slate-200/80 dark:border-white/[0.08] flex items-center justify-center mx-auto mb-3.5 shadow-2xs">
               <GitMerge className="w-5 h-5 text-slate-400 dark:text-slate-400" />
             </div>
             <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-white">
@@ -325,7 +325,7 @@ export const LinkGrabberView: React.FC<LinkGrabberViewProps> = ({
                 </span>
                 <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">·</span>
                 <span>
-                  <strong className="font-mono text-[#D9531E] dark:text-orange-400">{report.mirrorsMerged}</strong> miroir(s) fusionné(s)
+                  <strong className="font-mono text-[#C41930] dark:text-rose-400">{report.mirrorsMerged}</strong> miroir(s) fusionné(s)
                 </span>
                 <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">·</span>
                 <span>
@@ -358,7 +358,7 @@ export const LinkGrabberView: React.FC<LinkGrabberViewProps> = ({
                   type="button"
                   disabled={selectedFilesCount === 0}
                   onClick={() => onSendToDownloads(false)}
-                  className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-white/[0.1] bg-white dark:bg-[#161C29] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.07] disabled:opacity-45 transition-colors whitespace-nowrap"
+                  className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-white/[0.1] bg-white dark:bg-[#181924] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.07] disabled:opacity-45 transition-colors whitespace-nowrap"
                 >
                   {t.lgAddPaused}
                 </button>
@@ -378,7 +378,7 @@ export const LinkGrabberView: React.FC<LinkGrabberViewProps> = ({
             <div className="rd-surface rounded-xl overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left min-w-[720px]">
-                  <thead className="bg-[#F8FAFC] dark:bg-[#0D111A] border-b border-slate-200/90 dark:border-white/[0.08]">
+                  <thead className="bg-[#F4F1EE] dark:bg-[#0E0F16] border-b border-slate-200/90 dark:border-white/[0.08]">
                     <tr className="text-xs font-medium text-slate-600 dark:text-slate-400">
                       <th className="py-2.5 ps-4 pe-3 font-medium">Paquet / Fichier détecté</th>
                       <th className="py-2.5 px-3 font-medium w-44">Hébergeur & Miroirs</th>
@@ -393,7 +393,7 @@ export const LinkGrabberView: React.FC<LinkGrabberViewProps> = ({
                       const allSelected = pkg.items.every((i) => i.selected);
                       return (
                         <React.Fragment key={pkg.id}>
-                          <tr className="bg-slate-50/90 dark:bg-[#161C29]/90">
+                          <tr className="bg-slate-50/90 dark:bg-[#181924]/90">
                             <td className="py-3 ps-4 pe-3">
                               <div className="flex items-center gap-2">
                                 <input
@@ -401,7 +401,7 @@ export const LinkGrabberView: React.FC<LinkGrabberViewProps> = ({
                                   checked={allSelected}
                                   onChange={() => onTogglePackageSelected(pkg.id)}
                                   aria-label={`Sélectionner le paquet ${pkg.name}`}
-                                  className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 accent-[#D9531E]"
+                                  className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 accent-[#C41930]"
                                 />
                                 <button
                                   type="button"
@@ -421,7 +421,7 @@ export const LinkGrabberView: React.FC<LinkGrabberViewProps> = ({
                                   value={pkg.name}
                                   onChange={(e) => onRenamePackage(pkg.id, e.target.value)}
                                   aria-label={`Nom du paquet ${pkg.name}`}
-                                  className="font-semibold text-[13.5px] text-slate-900 dark:text-white bg-transparent border-b border-transparent hover:border-slate-300 dark:hover:border-slate-600 focus:border-[#D9531E] px-1 py-0.5 min-w-[180px]"
+                                  className="font-semibold text-[13.5px] text-slate-900 dark:text-white bg-transparent border-b border-transparent hover:border-slate-300 dark:hover:border-slate-600 focus:border-[#C41930] px-1 py-0.5 min-w-[180px]"
                                 />
                                 <span className="text-slate-600 dark:text-slate-400 whitespace-nowrap">
                                   {pkg.items.length} fichier{pkg.items.length > 1 ? 's' : ''}
@@ -455,7 +455,7 @@ export const LinkGrabberView: React.FC<LinkGrabberViewProps> = ({
                                       type="checkbox"
                                       checked={item.selected}
                                       onChange={() => onToggleItemSelected(pkg.id, item.id)}
-                                      className="mt-0.5 w-4 h-4 rounded border-slate-300 dark:border-slate-600 accent-[#D9531E]"
+                                      className="mt-0.5 w-4 h-4 rounded border-slate-300 dark:border-slate-600 accent-[#C41930]"
                                     />
                                     <div className="min-w-0">
                                       <div className="text-[13px] font-medium text-slate-900 dark:text-slate-100 truncate">
@@ -472,7 +472,7 @@ export const LinkGrabberView: React.FC<LinkGrabberViewProps> = ({
                                 <td className="py-2.5 px-3 text-slate-700 dark:text-slate-200">
                                   <div className="font-medium">{item.hosterName}</div>
                                   {item.mirrors.length > 1 && (
-                                    <div className="text-[11.5px] text-[#D9531E] dark:text-orange-400 flex items-center gap-1 mt-0.5">
+                                    <div className="text-[11.5px] text-[#C41930] dark:text-rose-400 flex items-center gap-1 mt-0.5">
                                       <Layers className="w-3 h-3 shrink-0" />
                                       +{item.mirrors.length - 1} miroir ({item.mirrors.slice(1).map((m) => m.hosterName).join(', ')})
                                     </div>
@@ -519,7 +519,7 @@ export const LinkGrabberView: React.FC<LinkGrabberViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onRestoreIgnored(ign.id)}
-                        className="text-xs font-medium text-[#D9531E] dark:text-orange-400 hover:underline whitespace-nowrap shrink-0"
+                        className="text-xs font-medium text-[#C41930] dark:text-rose-400 hover:underline whitespace-nowrap shrink-0"
                       >
                         Restaurer dans la liste
                       </button>

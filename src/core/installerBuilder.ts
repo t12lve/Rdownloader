@@ -1,8 +1,10 @@
 import JSZip from 'jszip';
-import { RDOWNLOADER_LOGO_SVG } from '../components/RDownloaderLogo';
-import { RDOWNLOADER_ICO_BASE64 } from './installerIconData';
+import { BLOODDOWNLOADER_LOGO_SVG } from '../components/RDownloaderLogo';
+import { BLOODDOWNLOADER_ICO_BASE64 } from './installerIconData';
 
-export const RDOWNLOADER_VERSION = '2.0.0';
+export const BLOODDOWNLOADER_VERSION = '2.1.0';
+/** Backward-compatible alias */
+export const RDOWNLOADER_VERSION = BLOODDOWNLOADER_VERSION;
 
 export function base64ToUint8Array(base64: string): Uint8Array {
   if (typeof Buffer !== 'undefined') {
@@ -18,25 +20,25 @@ export function base64ToUint8Array(base64: string): Uint8Array {
 
 /**
  * Fast & ultra-lightweight NSIS solid-LZMA Windows Installer script.
- * Installs into C:\Program Files\RDownloader, embeds rdownloader.ico,
+ * Installs into C:\Program Files\BloodDownloader, embeds blooddownloader.ico,
  * registers classic Windows Uninstaller + file associations (.dlc, .crawljob, .meta4).
  */
-export function buildNsisInstallerScript(version = RDOWNLOADER_VERSION): string {
-  return `; RDownloader — Fast & Lightweight Native Windows Installer (NSIS 3+)
-; Target: C:\\Program Files\\RDownloader + Classic Windows Uninstaller + Embedded Logo (.ico)
+export function buildNsisInstallerScript(version = BLOODDOWNLOADER_VERSION): string {
+  return `; BloodDownloader — Fast & Lightweight Native Windows Installer (NSIS 3+)
+; Target: C:\\Program Files\\BloodDownloader + Classic Windows Uninstaller + Embedded Logo (.ico)
 Unicode True
 !include "MUI2.nsh"
 !include "x64.nsh"
 
-!define APP_NAME "RDownloader"
+!define APP_NAME "BloodDownloader"
 !define APP_VERSION "${version}"
-!define APP_PUBLISHER "RDownloader Contributors"
-!define APP_EXE "rdownloader.exe"
-!define APP_ICON "rdownloader.ico"
-!define UNINSTALL_KEY "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\RDownloader"
+!define APP_PUBLISHER "BloodDownloader Contributors"
+!define APP_EXE "blooddownloader.exe"
+!define APP_ICON "blooddownloader.ico"
+!define UNINSTALL_KEY "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\BloodDownloader"
 
 Name "\${APP_NAME} \${APP_VERSION}"
-OutFile "..\\dist-installer\\RDownloader-Setup-x64.exe"
+OutFile "..\\dist-installer\\BloodDownloader-Setup-x64.exe"
 InstallDir "$PROGRAMFILES64\\\${APP_NAME}"
 InstallDirRegKey HKLM "\${UNINSTALL_KEY}" "InstallLocation"
 RequestExecutionLevel admin
@@ -45,12 +47,12 @@ SetCompressorDictSize 32
 ShowInstDetails show
 ShowUninstDetails show
 
-; Embed RDownloader Logo in Installer, Uninstaller & Window Header
+; Embed BloodDownloader Logo in Installer, Uninstaller & Window Header
 !define MUI_ICON "\${APP_ICON}"
 !define MUI_UNICON "\${APP_ICON}"
 !define MUI_ABORTWARNING
 !define MUI_FINISHPAGE_RUN "$INSTDIR\\\${APP_EXE}"
-!define MUI_FINISHPAGE_RUN_TEXT "Lancer RDownloader maintenant"
+!define MUI_FINISHPAGE_RUN_TEXT "Lancer BloodDownloader maintenant"
 
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
@@ -63,19 +65,19 @@ ShowUninstDetails show
 !insertmacro MUI_LANGUAGE "French"
 !insertmacro MUI_LANGUAGE "English"
 
-Section "RDownloader (Natif Rust x64)" SecMain
+Section "BloodDownloader (Natif Blood x64)" SecMain
   SectionIn RO
   SetOutPath "$INSTDIR"
 
-  ; Core native binary + multi-resolution logo icon
-  File "..\\target\\x86_64-pc-windows-msvc\\release\\\${APP_EXE}"
+  ; Core native binary + multi-resolution ruby crest icon
+  File "..\\native\\\${APP_EXE}"
   File "\${APP_ICON}"
-  File "rdownloader-logo.svg"
+  File "blooddownloader-logo.svg"
 
   ; Generate classic Windows Uninstaller in Program Files
   WriteUninstaller "$INSTDIR\\Uninstall.exe"
 
-  ; Start Menu & Desktop shortcuts with RDownloader Logo
+  ; Start Menu & Desktop shortcuts with BloodDownloader Logo
   CreateDirectory "$SMPROGRAMS\\\${APP_NAME}"
   CreateShortCut "$SMPROGRAMS\\\${APP_NAME}\\\${APP_NAME}.lnk" "$INSTDIR\\\${APP_EXE}" "" "$INSTDIR\\\${APP_ICON}" 0
   CreateShortCut "$SMPROGRAMS\\\${APP_NAME}\\Désinstaller \${APP_NAME}.lnk" "$INSTDIR\\Uninstall.exe" "" "$INSTDIR\\\${APP_ICON}" 0
@@ -91,18 +93,18 @@ Section "RDownloader (Natif Rust x64)" SecMain
   WriteRegStr HKLM "\${UNINSTALL_KEY}" "QuietUninstallString" '"$INSTDIR\\Uninstall.exe" /S'
   WriteRegDWORD HKLM "\${UNINSTALL_KEY}" "NoModify" 1
   WriteRegDWORD HKLM "\${UNINSTALL_KEY}" "NoRepair" 1
-  WriteRegDWORD HKLM "\${UNINSTALL_KEY}" "EstimatedSize" 9800
+  WriteRegDWORD HKLM "\${UNINSTALL_KEY}" "EstimatedSize" 4800
 
   ; JDownloader-compatible file associations (.dlc, .ccf, .rsdf, .crawljob, .meta4, .metalink)
-  WriteRegStr HKCR "RDownloader.Container" "" "Conteneur de liens RDownloader"
-  WriteRegStr HKCR "RDownloader.Container\\DefaultIcon" "" "$INSTDIR\\\${APP_ICON},0"
-  WriteRegStr HKCR "RDownloader.Container\\shell\\open\\command" "" '"$INSTDIR\\\${APP_EXE}" --open-container "%1"'
-  WriteRegStr HKCR ".dlc" "" "RDownloader.Container"
-  WriteRegStr HKCR ".ccf" "" "RDownloader.Container"
-  WriteRegStr HKCR ".rsdf" "" "RDownloader.Container"
-  WriteRegStr HKCR ".crawljob" "" "RDownloader.Container"
-  WriteRegStr HKCR ".meta4" "" "RDownloader.Container"
-  WriteRegStr HKCR ".metalink" "" "RDownloader.Container"
+  WriteRegStr HKCR "BloodDownloader.Container" "" "Conteneur de liens BloodDownloader"
+  WriteRegStr HKCR "BloodDownloader.Container\\DefaultIcon" "" "$INSTDIR\\\${APP_ICON},0"
+  WriteRegStr HKCR "BloodDownloader.Container\\shell\\open\\command" "" '"$INSTDIR\\\${APP_EXE}" --open-container "%1"'
+  WriteRegStr HKCR ".dlc" "" "BloodDownloader.Container"
+  WriteRegStr HKCR ".ccf" "" "BloodDownloader.Container"
+  WriteRegStr HKCR ".rsdf" "" "BloodDownloader.Container"
+  WriteRegStr HKCR ".crawljob" "" "BloodDownloader.Container"
+  WriteRegStr HKCR ".meta4" "" "BloodDownloader.Container"
+  WriteRegStr HKCR ".metalink" "" "BloodDownloader.Container"
 
   System::Call 'shell32.dll::SHChangeNotify(i 0x08000000, i 0, i 0, i 0)'
 SectionEnd
@@ -117,13 +119,13 @@ Section "Uninstall"
   ; Remove installed files & directory from Program Files
   Delete "$INSTDIR\\\${APP_EXE}"
   Delete "$INSTDIR\\\${APP_ICON}"
-  Delete "$INSTDIR\\rdownloader-logo.svg"
+  Delete "$INSTDIR\\blooddownloader-logo.svg"
   Delete "$INSTDIR\\Uninstall.exe"
   RMDir "$INSTDIR"
 
   ; Clean Windows Add/Remove Programs & File Associations
   DeleteRegKey HKLM "\${UNINSTALL_KEY}"
-  DeleteRegKey HKCR "RDownloader.Container"
+  DeleteRegKey HKCR "BloodDownloader.Container"
   DeleteRegKey HKCR ".dlc"
   DeleteRegKey HKCR ".ccf"
   DeleteRegKey HKCR ".rsdf"
@@ -138,20 +140,20 @@ SectionEnd
 
 /**
  * Zero-dependency Windows PowerShell fast installer & classic uninstaller.
- * Installs directly into C:\Program Files\RDownloader with rdownloader.ico,
+ * Installs directly into C:\Program Files\BloodDownloader with blooddownloader.ico,
  * Start Menu + Desktop shortcuts, and Apps & Features uninstall entry.
  */
-export function buildWindowsPowerShellInstaller(version = RDOWNLOADER_VERSION): string {
-  return `# RDownloader ${version} — Installeur Rapide & Léger Windows (Program Files + Uninstaller classique)
+export function buildWindowsPowerShellInstaller(version = BLOODDOWNLOADER_VERSION): string {
+  return `# BloodDownloader ${version} — Installeur Rapide & Léger Windows (Program Files + Uninstaller classique)
 param(
   [switch]$Uninstall,
   [switch]$Silent
 )
 
 $ErrorActionPreference = "Stop"
-$AppName = "RDownloader"
+$AppName = "BloodDownloader"
 $AppVersion = "${version}"
-$Publisher = "RDownloader Contributors"
+$Publisher = "BloodDownloader Contributors"
 $InstallDir = Join-Path $env:ProgramFiles $AppName
 $UninstRegPath = "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\$AppName"
 $StartMenuDir = Join-Path $env:ProgramData "Microsoft\\Windows\\Start Menu\\Programs\\$AppName"
@@ -178,7 +180,7 @@ function Invoke-Uninstall {
   foreach ($ext in @(".dlc", ".ccf", ".rsdf", ".crawljob", ".meta4", ".metalink")) {
     Remove-Item "Registry::HKEY_CLASSES_ROOT\\$ext" -Recurse -Force -ErrorAction SilentlyContinue
   }
-  Remove-Item "Registry::HKEY_CLASSES_ROOT\\RDownloader.Container" -Recurse -Force -ErrorAction SilentlyContinue
+  Remove-Item "Registry::HKEY_CLASSES_ROOT\\BloodDownloader.Container" -Recurse -Force -ErrorAction SilentlyContinue
   if (Test-Path $InstallDir) {
     Start-Process cmd.exe -ArgumentList "/c timeout /t 1 /nobreak >nul & rmdir /s /q \`"$InstallDir\`"" -WindowStyle Hidden
   }
@@ -196,40 +198,40 @@ Write-Host "Installation de $AppName $AppVersion dans $InstallDir..." -Foregroun
 New-Item -ItemType Directory -Path $InstallDir -Force | Out-Null
 $SourceDir = Split-Path -Parent $PSCommandPath
 
-# Copy icon & SVG logo
-Copy-Item (Join-Path $SourceDir "rdownloader.ico") (Join-Path $InstallDir "rdownloader.ico") -Force
-if (Test-Path (Join-Path $SourceDir "rdownloader-logo.svg")) {
-  Copy-Item (Join-Path $SourceDir "rdownloader-logo.svg") (Join-Path $InstallDir "rdownloader-logo.svg") -Force
+# Copy multi-resolution icon & SVG emblem
+Copy-Item (Join-Path $SourceDir "blooddownloader.ico") (Join-Path $InstallDir "blooddownloader.ico") -Force
+if (Test-Path (Join-Path $SourceDir "blooddownloader-logo.svg")) {
+  Copy-Item (Join-Path $SourceDir "blooddownloader-logo.svg") (Join-Path $InstallDir "blooddownloader-logo.svg") -Force
 }
 
 # Copy native binary if built locally, otherwise install lightweight launcher
-$BinTarget = Join-Path $InstallDir "rdownloader.exe"
-$LocalBin = Join-Path $SourceDir "rdownloader.exe"
+$BinTarget = Join-Path $InstallDir "blooddownloader.exe"
+$LocalBin = Join-Path $SourceDir "blooddownloader.exe"
 if (Test-Path $LocalBin) {
   Copy-Item $LocalBin $BinTarget -Force
   $LaunchTarget = $BinTarget
 } else {
-  $LauncherCmd = Join-Path $InstallDir "RDownloader.cmd"
+  $LauncherCmd = Join-Path $InstallDir "BloodDownloader.cmd"
   Set-Content -Path $LauncherCmd -Encoding ASCII -Value "@echo off\`r\`nstart \`"\`" \`"https://t12lve.github.io/Rdownloader/app/\`"\`r\`n"
   $LaunchTarget = $LauncherCmd
 }
 
-# Install classic uninstaller inside Program Files\\RDownloader
+# Install classic uninstaller inside Program Files\\BloodDownloader
 $UninstallPs1 = Join-Path $InstallDir "Uninstall.ps1"
 $UninstallCmd = Join-Path $InstallDir "Uninstall.cmd"
 Copy-Item $PSCommandPath $UninstallPs1 -Force
 Set-Content -Path $UninstallCmd -Encoding ASCII -Value "@echo off\`r\`npowershell.exe -NoProfile -ExecutionPolicy Bypass -File \`"%~dp0Uninstall.ps1\`" -Uninstall\`r\`n"
 
-# Create Start Menu & Desktop shortcuts with RDownloader Logo (.ico)
+# Create Start Menu & Desktop shortcuts with BloodDownloader Logo (.ico)
 New-Item -ItemType Directory -Path $StartMenuDir -Force | Out-Null
 $WshShell = New-Object -ComObject WScript.Shell
-$IconPath = Join-Path $InstallDir "rdownloader.ico"
+$IconPath = Join-Path $InstallDir "blooddownloader.ico"
 
 $ScApp = $WshShell.CreateShortcut((Join-Path $StartMenuDir "$AppName.lnk"))
 $ScApp.TargetPath = $LaunchTarget
 $ScApp.WorkingDirectory = $InstallDir
 $ScApp.IconLocation = "$IconPath,0"
-$ScApp.Description = "RDownloader — Gestionnaire de téléchargements natif Rust"
+$ScApp.Description = "BloodDownloader — Gestionnaire de téléchargements natif en Blood"
 $ScApp.Save()
 
 $ScUninst = $WshShell.CreateShortcut((Join-Path $StartMenuDir "Désinstaller $AppName.lnk"))
@@ -255,20 +257,20 @@ Set-ItemProperty -Path $UninstRegPath -Name "UninstallString" -Value "\`"$Uninst
 Set-ItemProperty -Path $UninstRegPath -Name "QuietUninstallString" -Value "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \`"$UninstallPs1\`" -Uninstall -Silent"
 Set-ItemProperty -Path $UninstRegPath -Name "NoModify" -Value 1 -Type DWord
 Set-ItemProperty -Path $UninstRegPath -Name "NoRepair" -Value 1 -Type DWord
-Set-ItemProperty -Path $UninstRegPath -Name "EstimatedSize" -Value 9800 -Type DWord
+Set-ItemProperty -Path $UninstRegPath -Name "EstimatedSize" -Value 4800 -Type DWord
 
 # File associations (.dlc, .ccf, .rsdf, .crawljob, .meta4, .metalink)
-New-Item -Path "Registry::HKEY_CLASSES_ROOT\\RDownloader.Container\\DefaultIcon" -Force | Out-Null
-Set-ItemProperty -Path "Registry::HKEY_CLASSES_ROOT\\RDownloader.Container" -Name "(Default)" -Value "Conteneur RDownloader"
-Set-ItemProperty -Path "Registry::HKEY_CLASSES_ROOT\\RDownloader.Container\\DefaultIcon" -Name "(Default)" -Value "$IconPath,0"
-New-Item -Path "Registry::HKEY_CLASSES_ROOT\\RDownloader.Container\\shell\\open\\command" -Force | Out-Null
-Set-ItemProperty -Path "Registry::HKEY_CLASSES_ROOT\\RDownloader.Container\\shell\\open\\command" -Name "(Default)" -Value "\`"$LaunchTarget\`" --open-container \`"%1\`""
+New-Item -Path "Registry::HKEY_CLASSES_ROOT\\BloodDownloader.Container\\DefaultIcon" -Force | Out-Null
+Set-ItemProperty -Path "Registry::HKEY_CLASSES_ROOT\\BloodDownloader.Container" -Name "(Default)" -Value "Conteneur BloodDownloader"
+Set-ItemProperty -Path "Registry::HKEY_CLASSES_ROOT\\BloodDownloader.Container\\DefaultIcon" -Name "(Default)" -Value "$IconPath,0"
+New-Item -Path "Registry::HKEY_CLASSES_ROOT\\BloodDownloader.Container\\shell\\open\\command" -Force | Out-Null
+Set-ItemProperty -Path "Registry::HKEY_CLASSES_ROOT\\BloodDownloader.Container\\shell\\open\\command" -Name "(Default)" -Value "\`"$LaunchTarget\`" --open-container \`"%1\`""
 foreach ($ext in @(".dlc", ".ccf", ".rsdf", ".crawljob", ".meta4", ".metalink")) {
   New-Item -Path "Registry::HKEY_CLASSES_ROOT\\$ext" -Force | Out-Null
-  Set-ItemProperty -Path "Registry::HKEY_CLASSES_ROOT\\$ext" -Name "(Default)" -Value "RDownloader.Container"
+  Set-ItemProperty -Path "Registry::HKEY_CLASSES_ROOT\\$ext" -Name "(Default)" -Value "BloodDownloader.Container"
 }
 
-Write-Host "RDownloader $AppVersion installé dans $InstallDir (désinstalleur enregistré dans Windows)." -ForegroundColor Green
+Write-Host "BloodDownloader $AppVersion installé dans $InstallDir (désinstalleur enregistré dans Windows)." -ForegroundColor Green
 if (-not $Silent) {
   Read-Host "Appuyez sur Entrée pour terminer"
 }
@@ -277,53 +279,55 @@ if (-not $Silent) {
 
 export function buildWindowsCmdLauncher(): string {
   return `@echo off
-title RDownloader — Installation rapide (Program Files)
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0RDownloader-Setup.ps1" %*
+title BloodDownloader — Installation rapide (Program Files)
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0BloodDownloader-Setup.ps1" %*
 `;
 }
 
-export function buildWindowsBuildScript(version = RDOWNLOADER_VERSION): string {
-  return `# Compile RDownloader en binaire Rust natif + installeur NSIS léger (< 4 Mo)
+export function buildWindowsBuildScript(version = BLOODDOWNLOADER_VERSION): string {
+  return `# Compile BloodDownloader en binaire natif Blood + installeur NSIS léger
 $ErrorActionPreference = "Stop"
 
-Write-Host "[1/3] Compilation Cargo Release (x86_64-pc-windows-msvc)..." -ForegroundColor Cyan
-cargo build --release --target x86_64-pc-windows-msvc
+Write-Host "[1/3] Compilation Blood native..." -ForegroundColor Cyan
+Push-Location native
+blood build -o blooddownloader.exe
+Pop-Location
 
 New-Item -ItemType Directory -Path "dist-installer" -Force | Out-Null
 
 if (Get-Command makensis -ErrorAction SilentlyContinue) {
-  Write-Host "[2/3] Empaquetage NSIS LZMA solide avec rdownloader.ico..." -ForegroundColor Cyan
-  makensis installer\\rdownloader.nsi
-  Write-Host "[3/3] Installeur prêt : dist-installer\\RDownloader-Setup-x64.exe (v${version})" -ForegroundColor Green
+  Write-Host "[2/3] Empaquetage NSIS LZMA solide avec blooddownloader.ico..." -ForegroundColor Cyan
+  makensis installer\\blooddownloader.nsi
+  Write-Host "[3/3] Installeur prêt : dist-installer\\BloodDownloader-Setup-x64.exe (v${version})" -ForegroundColor Green
 } else {
-  Write-Host "NSIS non détecté : génération de l'installeur natif PowerShell dans dist-installer\\RDownloader-Setup-Windows..." -ForegroundColor Yellow
-  $Out = "dist-installer\\RDownloader-Setup-Windows"
+  Write-Host "NSIS non détecté : génération de l'installeur natif PowerShell dans dist-installer\\BloodDownloader-Setup-Windows..." -ForegroundColor Yellow
+  $Out = "dist-installer\\BloodDownloader-Setup-Windows"
   New-Item -ItemType Directory -Path $Out -Force | Out-Null
-  Copy-Item "target\\x86_64-pc-windows-msvc\\release\\rdownloader.exe" $Out -Force
-  Copy-Item "installer\\rdownloader.ico" $Out -Force
-  Copy-Item "installer\\rdownloader-logo.svg" $Out -Force
-  Copy-Item "installer\\RDownloader-Setup.cmd" $Out -Force
-  Copy-Item "installer\\RDownloader-Setup.ps1" $Out -Force
-  Compress-Archive -Path "$Out\\*" -DestinationPath "dist-installer\\RDownloader-Setup-x64-v${version}.zip" -Force
-  Write-Host "[3/3] Archive prête : dist-installer\\RDownloader-Setup-x64-v${version}.zip" -ForegroundColor Green
+  Copy-Item "native\\blooddownloader.exe" $Out -Force
+  Copy-Item "installer\\blooddownloader.ico" $Out -Force
+  Copy-Item "installer\\blooddownloader-logo.svg" $Out -Force
+  Copy-Item "installer\\BloodDownloader-Setup.cmd" $Out -Force
+  Copy-Item "installer\\BloodDownloader-Setup.ps1" $Out -Force
+  Compress-Archive -Path "$Out\\*" -DestinationPath "dist-installer\\BloodDownloader-Setup-x64-v${version}.zip" -Force
+  Write-Host "[3/3] Archive prête : dist-installer\\BloodDownloader-Setup-x64-v${version}.zip" -ForegroundColor Green
 }
 `;
 }
 
 export function buildRustWinresBuildRs(): string {
-  return `// Embeds installer/rdownloader.ico directly into rdownloader.exe on Windows
+  return `// Embeds installer/blooddownloader.ico directly into blooddownloader.exe on Windows
 fn main() {
     #[cfg(windows)]
     {
-        let icon_path = if std::path::Path::new("installer/rdownloader.ico").exists() {
-            "installer/rdownloader.ico"
+        let icon_path = if std::path::Path::new("installer/blooddownloader.ico").exists() {
+            "installer/blooddownloader.ico"
         } else {
-            "../installer/rdownloader.ico"
+            "../installer/blooddownloader.ico"
         };
         let mut res = winres::WindowsResource::new();
         res.set_icon(icon_path);
-        res.set("ProductName", "RDownloader");
-        res.set("FileDescription", "RDownloader — Gestionnaire de téléchargements natif Rust");
+        res.set("ProductName", "BloodDownloader");
+        res.set("FileDescription", "BloodDownloader — Gestionnaire de téléchargements natif en Blood");
         res.set("LegalCopyright", "MIT OR Apache-2.0");
         let _ = res.compile();
     }
@@ -367,24 +371,24 @@ jobs:
           blood --version
           blood pkg fetch
           blood check
-          blood lint analytics.blood benchmark.blood containers.blood downloader.blood hosters.blood i18n.blood main.blood mcp.blood packagizer.blood smart_parser.blood util.blood rdownloader_tests.blood
+          blood lint analytics.blood benchmark.blood blooddownloader_tests.blood containers.blood downloader.blood hosters.blood i18n.blood main.blood mcp.blood packagizer.blood smart_parser.blood util.blood
           blood test
-          blood build -o rdownloader
-          ./rdownloader --version
-          printf '{"jsonrpc":"2.0","id":1,"method":"initialize"}\\n' | ./rdownloader --mcp | grep -q "rdownloader-blood-mcp"
+          blood build -o blooddownloader
+          ./blooddownloader --version
+          printf '{"jsonrpc":"2.0","id":1,"method":"initialize"}\\n' | ./blooddownloader --mcp | grep -q "blooddownloader-mcp"
 
       - name: Package native Blood Linux tarball
         run: |
-          mkdir -p dist-installer/rdownloader-blood-linux-x64
-          cp native/rdownloader dist-installer/rdownloader-blood-linux-x64/rdownloader
-          cp -r native/assets dist-installer/rdownloader-blood-linux-x64/assets
-          tar -czf dist-installer/rdownloader-blood-linux-x64.tar.gz -C dist-installer rdownloader-blood-linux-x64
+          mkdir -p dist-installer/blooddownloader-linux-x64
+          cp native/blooddownloader dist-installer/blooddownloader-linux-x64/blooddownloader
+          cp -r native/assets dist-installer/blooddownloader-linux-x64/assets
+          tar -czf dist-installer/blooddownloader-linux-x64.tar.gz -C dist-installer blooddownloader-linux-x64
 
       - name: Upload Linux Blood artifact
         uses: actions/upload-artifact@v7
         with:
-          name: rdownloader-blood-linux-x64
-          path: dist-installer/rdownloader-blood-linux-x64.tar.gz
+          name: blooddownloader-linux-x64
+          path: dist-installer/blooddownloader-linux-x64.tar.gz
 
   windows-setup-kit:
     runs-on: ubuntu-latest
@@ -394,13 +398,13 @@ jobs:
       - name: Stage Windows installer kit archive
         run: |
           mkdir -p dist-installer
-          cp installer/RDownloader-Setup-Windows.zip dist-installer/RDownloader-Setup-Windows.zip
+          cp installer/BloodDownloader-Setup-Windows.zip dist-installer/BloodDownloader-Setup-Windows.zip
 
       - name: Upload Windows setup kit artifact
         uses: actions/upload-artifact@v7
         with:
-          name: rdownloader-windows-kit
-          path: dist-installer/RDownloader-Setup-Windows.zip
+          name: blooddownloader-windows-kit
+          path: dist-installer/BloodDownloader-Setup-Windows.zip
 
   publish-release:
     needs: [linux-blood-binary, windows-setup-kit]
@@ -424,7 +428,7 @@ jobs:
             exit 1
           fi
           if ! gh release view "$TAG" -R "$REPO" >/dev/null 2>&1; then
-            gh release create "$TAG" -R "$REPO" --title "RDownloader $TAG" --generate-notes
+            gh release create "$TAG" -R "$REPO" --title "BloodDownloader $TAG" --generate-notes
           fi
           gh release upload "$TAG" -R "$REPO" release-assets/* --clobber
 `;
@@ -481,7 +485,7 @@ jobs:
           rm -rf pages-site
           mkdir -p pages-site
           cp -a docs/. pages-site/
-          npx vite build --base=/Rdownloader/app/ --outDir=pages-site/app
+          npx vite build --base=./ --outDir=pages-site/app
 
       - uses: actions/configure-pages@v6
         with:
@@ -496,45 +500,46 @@ jobs:
 `;
 }
 
-export function buildInstallerReadme(version = RDOWNLOADER_VERSION): string {
-  return `RDownloader ${version} — Kit d'installation Windows rapide & léger
-====================================================================
+export function buildInstallerReadme(version = BLOODDOWNLOADER_VERSION): string {
+  return `BloodDownloader ${version} — Kit d'installation Windows rapide & léger
+======================================================================
 
 Contenu :
-- RDownloader-Setup.cmd  : Lanceur double-clic (élévation UAC automatique)
-- RDownloader-Setup.ps1  : Installe dans C:\\Program Files\\RDownloader, crée
-                           les raccourcis Menu Démarrer & Bureau avec le logo
-                           rdownloader.ico, associe .dlc/.crawljob/.meta4 et
-                           enregistre le désinstalleur classique dans Windows
-                           (Paramètres > Applications / Panneau de configuration).
-- rdownloader.ico        : Icône multi-résolution (16 à 256 px) du logo RDownloader.
-- rdownloader.nsi        : Script NSIS LZMA solide pour générer un .exe unique
-                           d'environ 3,8 Mo avec makensis.
-- build-installer.ps1    : Script PowerShell de compilation Cargo + NSIS en 1 commande.
+- BloodDownloader-Setup.cmd  : Lanceur double-clic (élévation UAC automatique)
+- BloodDownloader-Setup.ps1  : Installe dans C:\\Program Files\\BloodDownloader, crée
+                               les raccourcis Menu Démarrer & Bureau avec l'icône
+                               blooddownloader.ico, associe .dlc/.crawljob/.meta4 et
+                               enregistre le désinstalleur classique dans Windows
+                               (Paramètres > Applications / Panneau de configuration).
+- blooddownloader.ico        : Icône multi-résolution (16 à 256 px) BloodDownloader.
+- blooddownloader.nsi        : Script NSIS LZMA solide pour générer un .exe unique
+                               avec makensis.
+- build-installer.ps1        : Script PowerShell de compilation Blood + NSIS.
 
 Désinstallation classique :
-  Paramètres Windows > Applications > RDownloader > Désinstaller
-  ou directement : C:\\Program Files\\RDownloader\\Uninstall.cmd
+  Paramètres Windows > Applications > BloodDownloader > Désinstaller
+  ou directement : C:\\Program Files\\BloodDownloader\\Uninstall.cmd
 `;
 }
 
 /**
  * Generates the standalone, zero-dependency GitHub Pages landing page HTML
- * presenting RDownloader clearly with its real interface preview, concrete features,
- * interactive LinkGrabber example, JDownloader comparison, multi-OS downloads, and FAQ.
+ * presenting BloodDownloader in a refined nocturnal Dracula / Venetian crimson
+ * liquid-lacquer aesthetic — classy, editorial, zero gore, concrete product focus.
  */
-export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
+export function buildGitHubPagesHtml(version = BLOODDOWNLOADER_VERSION): string {
   return `<!doctype html>
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>RDownloader — Gestionnaire de téléchargements natif en Blood</title>
+    <meta name="color-scheme" content="dark" />
+    <title>BloodDownloader — Gestionnaire de téléchargements natif en Blood</title>
     <meta
       name="description"
-      content="Téléchargez à plein débit sans Java ni publicité. RDownloader est un gestionnaire de téléchargements natif en Blood (2,3 Mo) : collecteur intelligent, 149 hébergeurs, fusion de miroirs, conteneurs .dlc/.crawljob et serveur MCP."
+      content="Téléchargez à pleine vitesse sans Java ni publicité. BloodDownloader est un gestionnaire de téléchargements natif écrit en Blood (2,3 Mo) : collecteur intelligent, 149 hébergeurs, fusion de miroirs, conteneurs JDownloader et serveur MCP."
     />
-    <meta property="og:title" content="RDownloader — Gestionnaire de téléchargements natif en Blood" />
+    <meta property="og:title" content="BloodDownloader — Gestionnaire de téléchargements natif en Blood" />
     <meta
       property="og:description"
       content="L'alternative rapide, libre et sans JVM à JDownloader, compilée nativement en Blood."
@@ -543,56 +548,58 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
     <meta property="og:image" content="https://t12lve.github.io/Rdownloader/app-preview.png" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="RDownloader — Gestionnaire de téléchargements natif en Blood" />
+    <meta name="twitter:title" content="BloodDownloader — Gestionnaire de téléchargements natif en Blood" />
     <meta
       name="twitter:description"
-      content="Téléchargements multi-segments, 149 hébergeurs, fusion de miroirs, conteneurs JDownloader et serveur MCP."
+      content="Téléchargements multi-segments HTTP Range, 149 hébergeurs, fusion de miroirs, conteneurs JDownloader et serveur MCP."
     />
     <meta name="twitter:image" content="https://t12lve.github.io/Rdownloader/app-preview.png" />
     <link rel="icon" type="image/x-icon" href="./favicon.ico" />
+    <link rel="icon" type="image/png" sizes="256x256" href="./blooddownloader-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
     <style>
       :root {
-        --bg: #f8fafc;
-        --surface: #ffffff;
-        --surface-muted: #f1f5f9;
-        --border: #e2e8f0;
-        --border-strong: #cbd5e1;
+        --bg: #0a090e;
+        --bg-deep: #07060a;
+        --surface: #111018;
+        --surface-elevated: #171622;
+        --surface-subtle: #1c1b29;
+        --border: rgba(244, 241, 238, 0.09);
+        --border-strong: rgba(244, 241, 238, 0.18);
+        --border-crimson: rgba(196, 25, 48, 0.36);
 
-        --ink: #0f172a;
-        --ink-muted: #475569;
-        --ink-subtle: #64748b;
+        --ink: #f4f1ee;
+        --ink-muted: #a7a6b8;
+        --ink-subtle: #8b899e;
 
-        --accent: #ea580c;
-        --accent-btn: #c2410c;
-        --accent-btn-hover: #9a3412;
-        --accent-tint: #fff7ed;
-        --accent-border: #fed7aa;
+        --crimson: #c41930;
+        --crimson-bright: #e5485b;
+        --crimson-btn: #a81428;
+        --crimson-btn-hover: #c41930;
+        --crimson-tint: rgba(184, 22, 44, 0.14);
 
-        --success: #15803d;
-        --success-tint: #f0fdf4;
-        --danger: #b91c1c;
+        --champagne: #d4af7a;
+        --champagne-soft: rgba(212, 175, 122, 0.24);
+        --emerald: #34d399;
+        --emerald-tint: rgba(52, 211, 153, 0.12);
 
-        --code-bg: #0b0e14;
-        --code-surface: #131822;
-        --code-border: #1e2636;
-        --code-ink: #e2e8f0;
-        --code-muted: #94a3b8;
-
-        --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
         --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
         --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
         --radius-sm: 6px;
         --radius-md: 10px;
         --radius-lg: 14px;
-        --shadow-frame: 0 24px 60px -18px rgba(15, 23, 42, 0.28), 0 4px 16px -4px rgba(15, 23, 42, 0.12);
-        --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05);
+        --shadow-frame: 0 32px 80px -24px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(244, 241, 238, 0.08);
+
+        color-scheme: dark;
+        accent-color: #c41930;
+        scrollbar-color: rgba(167, 166, 184, 0.3) #0a090e;
       }
 
       *,
@@ -611,7 +618,7 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
         margin: 0;
         font-family: var(--font-sans);
         font-size: 16px;
-        line-height: 1.6;
+        line-height: 1.62;
         color: var(--ink);
         background: var(--bg);
         -webkit-font-smoothing: antialiased;
@@ -628,7 +635,7 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
       }
 
       :focus-visible {
-        outline: 2px solid var(--accent);
+        outline: 2px solid var(--crimson-bright);
         outline-offset: 2px;
       }
 
@@ -648,7 +655,7 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
         position: absolute;
         left: 16px;
         top: -64px;
-        background: var(--ink);
+        background: var(--crimson-btn);
         color: #ffffff;
         padding: 10px 16px;
         border-radius: var(--radius-sm);
@@ -672,8 +679,8 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
         position: sticky;
         top: 0;
         z-index: 40;
-        background: rgba(248, 250, 252, 0.9);
-        backdrop-filter: blur(10px);
+        background: rgba(10, 9, 14, 0.86);
+        backdrop-filter: blur(12px);
         border-bottom: 1px solid var(--border);
       }
 
@@ -682,32 +689,37 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
         align-items: center;
         justify-content: space-between;
         gap: 20px;
-        min-height: 64px;
+        min-height: 66px;
       }
 
       .brand-link {
         display: inline-flex;
         align-items: center;
-        gap: 10px;
+        gap: 11px;
         text-decoration: none;
-        font-family: var(--font-display);
-        font-size: 17px;
-        font-weight: 800;
-        letter-spacing: -0.025em;
+        font-family: var(--font-serif);
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
         color: var(--ink);
         white-space: nowrap;
       }
 
       .brand-link img {
-        width: 26px;
-        height: 26px;
+        width: 30px;
+        height: 30px;
         display: block;
+        border-radius: 7px;
+      }
+
+      .brand-accent {
+        color: var(--crimson-bright);
       }
 
       .nav-links {
         display: flex;
         align-items: center;
-        gap: 24px;
+        gap: 26px;
       }
 
       .nav-links a {
@@ -715,7 +727,7 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
         font-size: 14px;
         font-weight: 500;
         color: var(--ink-muted);
-        transition: color 140ms ease;
+        transition: color 150ms ease;
       }
 
       .nav-links a:hover {
@@ -738,74 +750,129 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
         font-weight: 600;
         line-height: 1.2;
         text-decoration: none;
-        padding: 12px 20px;
+        padding: 12px 22px;
         border-radius: var(--radius-md);
         border: 1px solid transparent;
         cursor: pointer;
         white-space: nowrap;
-        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
+        transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
       }
 
       .btn-sm {
         font-size: 13.5px;
-        padding: 8px 14px;
+        padding: 8px 15px;
         border-radius: var(--radius-sm);
       }
 
       .btn-primary {
-        background: var(--accent-btn);
+        background: linear-gradient(180deg, #be172e 0%, #920e21 100%);
         color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.12);
+        box-shadow: 0 2px 10px rgba(168, 20, 40, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.16);
       }
 
       .btn-primary:hover {
-        background: var(--accent-btn-hover);
+        background: linear-gradient(180deg, #cf1c35 0%, #a51226 100%);
+        box-shadow: 0 6px 20px rgba(184, 22, 44, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22);
         transform: translateY(-1px);
       }
 
       .btn-secondary {
-        background: var(--surface);
+        background: var(--surface-elevated);
         color: var(--ink);
         border-color: var(--border-strong);
       }
 
       .btn-secondary:hover {
-        background: var(--surface-muted);
-        border-color: var(--ink-subtle);
+        background: var(--surface-subtle);
+        border-color: var(--champagne-soft);
       }
 
-      /* ─── HERO ─── */
+      /* ─── HERO WITH EDITORIAL CRIMSON LACQUER SPLASHES ─── */
       .hero {
-        padding-block: 64px 56px;
+        position: relative;
+        padding-block: 76px 64px;
+        isolation: isolate;
+      }
+
+      .hero-splash-stage {
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: min(680px, 78vh);
+        z-index: -1;
+        pointer-events: none;
+        overflow: hidden;
+        mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 72%, transparent 100%);
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 72%, transparent 100%);
+      }
+
+      .hero-splash-stage picture,
+      .hero-splash-stage img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center top;
+        display: block;
+        opacity: 0.88;
+      }
+
+      /* Preserve pristine calm obsidian core behind typography */
+      .hero-splash-stage::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          ellipse 54% 72% at 50% 40%,
+          rgba(10, 9, 14, 0.88) 0%,
+          rgba(10, 9, 14, 0.52) 60%,
+          rgba(10, 9, 14, 0.08) 100%
+        );
       }
 
       .hero-copy {
-        max-width: 780px;
+        max-width: 840px;
         margin-inline: auto;
         text-align: center;
       }
 
       .hero-title {
         margin: 0;
-        font-family: var(--font-display);
-        font-size: clamp(2.15rem, 4.6vw, 3.35rem);
-        font-weight: 800;
-        line-height: 1.09;
-        letter-spacing: -0.035em;
+        font-family: var(--font-serif);
+        font-size: clamp(2.4rem, 5.1vw, 3.95rem);
+        font-weight: 700;
+        line-height: 1.05;
+        letter-spacing: -0.015em;
         color: var(--ink);
         text-wrap: balance;
       }
 
+      .hero-title em {
+        font-style: italic;
+        font-weight: 600;
+        color: var(--crimson-bright);
+      }
+
       .hero-lead {
-        margin: 20px auto 0;
-        max-width: 660px;
-        font-size: clamp(1rem, 1.5vw, 1.125rem);
-        line-height: 1.62;
+        margin: 22px auto 0;
+        max-width: 640px;
+        font-size: clamp(1rem, 1.45vw, 1.12rem);
+        line-height: 1.66;
         color: var(--ink-muted);
         text-wrap: pretty;
       }
 
+      .hero-lead code {
+        font-family: var(--font-mono);
+        font-size: 0.88em;
+        color: var(--ink);
+        background: rgba(244, 241, 238, 0.07);
+        border: 1px solid var(--border);
+        padding: 1px 6px;
+        border-radius: 4px;
+      }
+
       .hero-cta-row {
-        margin-top: 28px;
+        margin-top: 30px;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -814,7 +881,7 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
       }
 
       .hero-meta {
-        margin: 16px 0 0;
+        margin: 18px 0 0;
         font-family: var(--font-mono);
         font-size: 12.5px;
         color: var(--ink-subtle);
@@ -826,24 +893,26 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
       }
 
       .hero-meta a {
-        color: var(--ink-muted);
+        color: var(--champagne);
         text-decoration: underline;
+        text-decoration-color: rgba(212, 175, 122, 0.45);
         text-underline-offset: 3px;
       }
 
       .hero-meta a:hover {
         color: var(--ink);
+        text-decoration-color: var(--ink);
       }
 
       .app-showcase {
-        margin: 44px auto 0;
+        margin: 50px auto 0;
         max-width: 1080px;
       }
 
       .app-frame {
         border-radius: var(--radius-lg);
-        background: var(--code-bg);
-        border: 1px solid #1f2937;
+        background: #09090d;
+        border: 1px solid rgba(244, 241, 238, 0.13);
         box-shadow: var(--shadow-frame);
         overflow: hidden;
       }
@@ -854,11 +923,11 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
         justify-content: space-between;
         gap: 12px;
         padding: 10px 16px;
-        background: #111622;
-        border-bottom: 1px solid #1e2636;
+        background: #111018;
+        border-bottom: 1px solid rgba(244, 241, 238, 0.08);
         font-family: var(--font-mono);
         font-size: 12px;
-        color: var(--code-muted);
+        color: var(--ink-subtle);
       }
 
       .app-frame-title {
@@ -866,20 +935,25 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
         text-overflow: ellipsis;
         white-space: nowrap;
         min-width: 0;
+        color: var(--ink-muted);
       }
 
       .app-frame-dots {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
+        gap: 7px;
         flex-shrink: 0;
       }
 
       .app-frame-dot {
-        width: 10px;
-        height: 10px;
+        width: 9px;
+        height: 9px;
         border-radius: 50%;
-        background: #2b3548;
+        background: #2b293a;
+      }
+
+      .app-frame-dot-ruby {
+        background: #a81428;
       }
 
       .app-frame picture,
@@ -908,7 +982,7 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
       }
 
       .metric-item {
-        padding: 26px 24px;
+        padding: 28px 24px;
         border-right: 1px solid var(--border);
       }
 
@@ -923,23 +997,24 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
 
       .metric-value {
         margin: 0;
-        font-family: var(--font-display);
-        font-size: 22px;
-        font-weight: 800;
-        letter-spacing: -0.025em;
+        font-family: var(--font-serif);
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.15;
+        letter-spacing: -0.01em;
         color: var(--ink);
       }
 
       .metric-desc {
         margin: 6px 0 0;
         font-size: 13.5px;
-        line-height: 1.45;
+        line-height: 1.5;
         color: var(--ink-muted);
       }
 
       /* ─── SECTION HEADERS ─── */
       .section {
-        padding-block: 76px;
+        padding-block: 82px;
       }
 
       .section-alt {
@@ -948,33 +1023,33 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
       }
 
       .section-head {
-        max-width: 680px;
-        margin-bottom: 40px;
+        max-width: 700px;
+        margin-bottom: 42px;
       }
 
       .section-kicker {
-        margin: 0 0 8px;
+        margin: 0 0 10px;
         font-family: var(--font-mono);
-        font-size: 12px;
+        font-size: 11.5px;
         font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: var(--accent-btn);
+        letter-spacing: 0.1em;
+        color: var(--champagne);
       }
 
       .section-title {
         margin: 0;
-        font-family: var(--font-display);
-        font-size: clamp(1.6rem, 3vw, 2.2rem);
-        font-weight: 800;
-        line-height: 1.16;
-        letter-spacing: -0.03em;
+        font-family: var(--font-serif);
+        font-size: clamp(2rem, 3.6vw, 2.85rem);
+        font-weight: 700;
+        line-height: 1.09;
+        letter-spacing: -0.01em;
         color: var(--ink);
         text-wrap: balance;
       }
 
       .section-lead {
-        margin: 12px 0 0;
+        margin: 14px 0 0;
         font-size: 16px;
         color: var(--ink-muted);
       }
@@ -987,12 +1062,12 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
       }
 
       .feature-item {
-        padding: 28px 28px 28px 0;
+        padding: 30px 30px 30px 0;
         border-bottom: 1px solid var(--border);
       }
 
       .feature-item:nth-child(even) {
-        padding-left: 32px;
+        padding-left: 34px;
         padding-right: 0;
         border-left: 1px solid var(--border);
       }
@@ -1002,31 +1077,33 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
         font-family: var(--font-mono);
         font-size: 12px;
         font-weight: 600;
-        color: var(--accent-btn);
-        margin-bottom: 8px;
+        letter-spacing: 0.06em;
+        color: var(--champagne);
+        margin-bottom: 9px;
       }
 
       .feature-title {
         margin: 0;
-        font-family: var(--font-display);
-        font-size: 18px;
+        font-family: var(--font-serif);
+        font-size: 23px;
         font-weight: 700;
-        letter-spacing: -0.015em;
+        line-height: 1.2;
         color: var(--ink);
       }
 
       .feature-copy {
-        margin: 8px 0 0;
+        margin: 9px 0 0;
         font-size: 14.5px;
-        line-height: 1.6;
+        line-height: 1.65;
         color: var(--ink-muted);
       }
 
       .feature-copy code {
         font-family: var(--font-mono);
         font-size: 12.5px;
-        background: var(--surface-muted);
-        padding: 1px 5px;
+        background: var(--surface-elevated);
+        border: 1px solid var(--border);
+        padding: 1px 6px;
         border-radius: 4px;
         color: var(--ink);
       }
@@ -1038,7 +1115,7 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        margin-bottom: 18px;
+        margin-bottom: 20px;
       }
 
       .scenario-group {
@@ -1051,23 +1128,23 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
         font-family: var(--font-sans);
         font-size: 13.5px;
         font-weight: 600;
-        padding: 8px 14px;
+        padding: 9px 15px;
         border-radius: var(--radius-sm);
         border: 1px solid var(--border-strong);
-        background: var(--surface);
+        background: var(--bg);
         color: var(--ink-muted);
         cursor: pointer;
-        transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+        transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
       }
 
       .scenario-btn:hover {
         color: var(--ink);
-        border-color: var(--ink-subtle);
+        border-color: var(--champagne-soft);
       }
 
       .scenario-btn[aria-pressed='true'] {
-        background: var(--ink);
-        border-color: var(--ink);
+        background: var(--crimson-btn);
+        border-color: var(--crimson);
         color: #ffffff;
       }
 
@@ -1087,10 +1164,9 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
         flex-direction: column;
       }
 
-      .pipeline-card-dark {
-        background: var(--code-bg);
-        border-color: var(--code-border);
-        color: var(--code-ink);
+      .pipeline-card-out {
+        background: var(--surface-elevated);
+        border-color: var(--border-crimson);
       }
 
       .pipeline-head {
@@ -1100,16 +1176,17 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
         gap: 12px;
         padding: 12px 16px;
         border-bottom: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.02);
         font-family: var(--font-mono);
-        font-size: 12px;
+        font-size: 11.5px;
         font-weight: 600;
-        color: var(--ink-muted);
+        letter-spacing: 0.04em;
+        color: var(--ink-subtle);
       }
 
-      .pipeline-card-dark .pipeline-head {
-        border-bottom-color: var(--code-border);
-        color: var(--code-muted);
-        background: var(--code-surface);
+      .pipeline-card-out .pipeline-head {
+        color: var(--champagne);
+        border-bottom-color: rgba(196, 25, 48, 0.24);
       }
 
       .raw-pre {
@@ -1117,8 +1194,8 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
         padding: 18px 16px;
         font-family: var(--font-mono);
         font-size: 12.5px;
-        line-height: 1.7;
-        color: var(--code-ink);
+        line-height: 1.72;
+        color: #d6d4e3;
         overflow-x: auto;
         white-space: pre-wrap;
         word-break: break-all;
@@ -1131,7 +1208,6 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
         flex-direction: column;
         gap: 14px;
         flex: 1;
-        background: var(--surface);
       }
 
       .parsed-pkg-head {
@@ -1144,8 +1220,8 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
 
       .parsed-pkg-name {
         margin: 0;
-        font-family: var(--font-display);
-        font-size: 16px;
+        font-family: var(--font-serif);
+        font-size: 22px;
         font-weight: 700;
         color: var(--ink);
       }
@@ -1153,10 +1229,10 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
       .parsed-route {
         font-family: var(--font-mono);
         font-size: 12px;
-        color: var(--accent-btn);
-        background: var(--accent-tint);
-        border: 1px solid var(--accent-border);
-        padding: 2px 8px;
+        color: #f8b4be;
+        background: var(--crimson-tint);
+        border: 1px solid var(--border-crimson);
+        padding: 2px 9px;
         border-radius: 4px;
       }
 
@@ -1197,37 +1273,53 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
 
       .parsed-summary {
         margin: 0;
-        padding-top: 10px;
+        padding-top: 12px;
         border-top: 1px solid var(--border);
         display: flex;
         flex-wrap: wrap;
-        gap: 8px 16px;
+        gap: 8px 18px;
         font-family: var(--font-mono);
         font-size: 12px;
-        color: var(--success);
+        color: var(--emerald);
       }
 
-      /* ─── COMPARISON TABLE (Responsive @container pattern) ─── */
-      .table-wrap {
+      /* ─── COMPARISON TABLE (CONTAINER QUERY RESPONSIVE) ─── */
+      .table-shell {
         container-type: inline-size;
-        background: var(--surface);
-        border: 1px solid var(--border);
         border-radius: var(--radius-md);
-        overflow-x: auto;
-        box-shadow: var(--shadow-card);
+        border: 1px solid var(--border);
+        background: var(--surface);
+        overflow: hidden;
       }
 
       .compare-table {
         width: 100%;
         border-collapse: collapse;
         text-align: left;
-        font-size: 14.5px;
       }
 
-      .compare-table th,
-      .compare-table td {
-        padding: 15px 18px;
+      .compare-table thead th {
+        padding: 15px 20px;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--ink-subtle);
+        background: var(--surface-elevated);
         border-bottom: 1px solid var(--border);
+      }
+
+      .compare-table thead th.col-bd {
+        color: var(--ink);
+        border-top: 2px solid var(--crimson);
+      }
+
+      .compare-table tbody th,
+      .compare-table tbody td {
+        padding: 15px 20px;
+        border-bottom: 1px solid var(--border);
+        font-size: 14.5px;
         vertical-align: top;
       }
 
@@ -1236,41 +1328,31 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
         border-bottom: 0;
       }
 
-      .compare-table thead th {
-        font-family: var(--font-display);
-        font-size: 13.5px;
-        font-weight: 700;
-        background: var(--surface-muted);
-        color: var(--ink);
-      }
-
-      .compare-table thead th.col-rd {
-        color: var(--accent-btn);
-      }
-
       .compare-table tbody th {
         font-weight: 600;
         color: var(--ink);
         width: 26%;
       }
 
-      .compare-table td.cell-rd {
-        font-weight: 500;
+      .compare-table tbody td.col-bd {
         color: var(--ink);
-        background: rgba(255, 247, 237, 0.45);
+        font-weight: 500;
+        background: rgba(184, 22, 44, 0.055);
       }
 
-      .compare-table td.cell-jd {
+      .compare-table tbody td.col-jd {
         color: var(--ink-muted);
+      }
+
+      .status-yes {
+        color: var(--emerald);
+        font-weight: 700;
+        margin-right: 6px;
       }
 
       @container (width < 640px) {
         .compare-table thead {
-          position: absolute;
-          width: 1px;
-          height: 1px;
-          overflow: hidden;
-          clip: rect(0, 0, 0, 0);
+          display: none;
         }
 
         .compare-table,
@@ -1294,169 +1376,195 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
         .compare-table tbody th {
           width: 100%;
           padding: 0 0 8px;
-          border-bottom: 0;
-          font-family: var(--font-display);
+          border: 0;
           font-size: 15px;
         }
 
-        .compare-table td {
+        .compare-table tbody td {
           padding: 6px 0;
-          border-bottom: 0;
-          background: transparent;
+          border: 0;
+          background: transparent !important;
         }
 
-        .compare-table td.cell-rd {
-          background: transparent;
-        }
-
-        .compare-table td::before {
-          content: attr(data-label) ' : ';
+        .compare-table tbody td::before {
+          content: attr(data-label);
+          display: block;
           font-family: var(--font-mono);
-          font-size: 12px;
+          font-size: 11px;
           font-weight: 600;
-          color: var(--ink-subtle);
-        }
-
-        .compare-table td.cell-rd::before {
-          color: var(--accent-btn);
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+          color: var(--champagne);
+          margin-bottom: 2px;
         }
       }
 
-      /* ─── MULTI-PLATFORM DOWNLOAD TABS ─── */
-      .download-card {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-lg);
-        box-shadow: var(--shadow-card);
+      /* ─── MULTI-OS DOWNLOAD TABS + CRIMSON LACQUER RIBBON BACKDROP ─── */
+      .download-section {
+        position: relative;
+        isolation: isolate;
+        background: var(--bg);
+        padding-bottom: 168px;
+      }
+
+      .cta-ribbon-stage {
+        position: absolute;
+        inset: auto 0 0 0;
+        height: 360px;
+        z-index: -1;
+        pointer-events: none;
         overflow: hidden;
+        mask-image: linear-gradient(to bottom, transparent 0%, #000 28%, #000 100%);
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 28%, #000 100%);
       }
 
-      .tablist {
+      .cta-ribbon-stage picture,
+      .cta-ribbon-stage img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center bottom;
+        display: block;
+        opacity: 0.94;
+      }
+
+      .os-tabs {
         display: flex;
         flex-wrap: wrap;
+        gap: 8px;
         border-bottom: 1px solid var(--border);
-        background: var(--bg);
-        padding-inline: 12px;
+        padding-bottom: 14px;
+        margin-bottom: 22px;
       }
 
-      .tab-btn {
-        appearance: none;
-        background: transparent;
-        border: 0;
-        border-block-end: 2px solid transparent;
-        margin-bottom: -1px;
-        padding: 15px 18px;
-        font-family: var(--font-display);
-        font-size: 14.5px;
+      .os-tab {
+        font-family: var(--font-sans);
+        font-size: 14px;
         font-weight: 600;
+        padding: 9px 18px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-strong);
+        background: var(--bg);
         color: var(--ink-muted);
         cursor: pointer;
-        transition: color 140ms ease, border-color 140ms ease;
+        transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
       }
 
-      .tab-btn:hover {
+      .os-tab:hover {
         color: var(--ink);
+        border-color: var(--champagne-soft);
       }
 
-      .tab-btn[aria-selected='true'] {
-        color: var(--ink);
-        font-weight: 700;
-        border-block-end-color: var(--accent);
+      .os-tab[aria-selected='true'] {
+        background: var(--crimson-btn);
+        border-color: var(--crimson);
+        color: #ffffff;
       }
 
-      .tab-panel {
-        padding: 0;
-      }
-
-      .tab-panel-inner {
+      .os-panel {
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+        background: rgba(17, 16, 24, 0.92);
+        backdrop-filter: blur(8px);
         padding: 28px;
+      }
+
+      .os-panel[hidden='until-found'] {
+        padding: 0;
+        border: 0;
+        margin: 0;
+        background: transparent;
+        backdrop-filter: none;
+      }
+
+      .os-panel-grid {
         display: grid;
-        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
         gap: 28px;
         align-items: start;
       }
 
-      .dl-heading {
+      .os-panel h3 {
         margin: 0;
-        font-family: var(--font-display);
-        font-size: 20px;
+        font-family: var(--font-serif);
+        font-size: 26px;
         font-weight: 700;
-        letter-spacing: -0.02em;
+        color: var(--ink);
       }
 
-      .dl-copy {
+      .os-panel p {
         margin: 8px 0 0;
         font-size: 14.5px;
         color: var(--ink-muted);
       }
 
-      .dl-list {
+      .os-bullets {
         margin: 16px 0 0;
         padding-left: 18px;
-        font-size: 14px;
         color: var(--ink-muted);
+        font-size: 14px;
       }
 
-      .dl-list li + li {
+      .os-bullets li + li {
         margin-top: 6px;
       }
 
-      .dl-actions {
+      .os-actions {
         margin-top: 22px;
         display: flex;
         flex-wrap: wrap;
         gap: 10px;
       }
 
-      .cmd-box {
-        background: var(--code-bg);
-        border: 1px solid var(--code-border);
+      .cli-box {
         border-radius: var(--radius-md);
-        padding: 16px;
-        color: var(--code-ink);
+        background: var(--bg-deep);
+        border: 1px solid var(--border);
+        overflow: hidden;
       }
 
-      .cmd-box-head {
+      .cli-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
-        margin-bottom: 10px;
-      }
-
-      .cmd-box-label {
+        gap: 12px;
+        padding: 10px 14px;
+        background: var(--surface-elevated);
+        border-bottom: 1px solid var(--border);
         font-family: var(--font-mono);
         font-size: 11.5px;
-        color: var(--code-muted);
+        color: var(--ink-subtle);
       }
 
       .copy-btn {
         font-family: var(--font-mono);
-        font-size: 12px;
+        font-size: 11.5px;
         font-weight: 600;
-        background: #1e293b;
-        color: #f8fafc;
-        border: 1px solid #334155;
-        border-radius: 5px;
-        padding: 5px 10px;
+        padding: 4px 10px;
+        border-radius: 4px;
+        border: 1px solid var(--border-strong);
+        background: transparent;
+        color: var(--ink);
         cursor: pointer;
+        transition: background-color 140ms ease, border-color 140ms ease;
       }
 
       .copy-btn:hover {
-        background: #334155;
+        background: var(--crimson-tint);
+        border-color: var(--crimson);
       }
 
-      .cmd-box pre {
+      .cli-pre {
         margin: 0;
+        padding: 16px 14px;
         font-family: var(--font-mono);
         font-size: 12.5px;
-        line-height: 1.6;
+        line-height: 1.72;
+        color: var(--ink);
         overflow-x: auto;
-        white-space: pre-wrap;
-        word-break: break-word;
       }
 
-      /* ─── FAQ NATIVE ACCORDION ─── */
+      /* ─── FAQ ACCORDION ─── */
       .faq-list {
         border-top: 1px solid var(--border);
         max-width: 820px;
@@ -1473,8 +1581,8 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
         justify-content: space-between;
         gap: 16px;
         padding: 20px 0;
-        font-family: var(--font-display);
-        font-size: 16.5px;
+        font-family: var(--font-serif);
+        font-size: 22px;
         font-weight: 700;
         color: var(--ink);
         cursor: pointer;
@@ -1487,29 +1595,31 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
       .faq-item summary::after {
         content: '+';
         font-family: var(--font-mono);
-        font-size: 20px;
-        font-weight: 500;
-        color: var(--ink-subtle);
+        font-size: 18px;
+        font-weight: 400;
+        color: var(--champagne);
         flex-shrink: 0;
       }
 
       .faq-item[open] summary::after {
         content: '−';
-        color: var(--accent-btn);
+        color: var(--crimson-bright);
       }
 
       .faq-answer {
-        margin: 0 0 20px;
+        padding: 0 0 22px;
         font-size: 15px;
-        line-height: 1.65;
+        line-height: 1.68;
         color: var(--ink-muted);
+        max-width: 72ch;
       }
 
       .faq-answer code {
         font-family: var(--font-mono);
         font-size: 13px;
-        background: var(--surface-muted);
-        padding: 1px 5px;
+        background: var(--surface-elevated);
+        border: 1px solid var(--border);
+        padding: 1px 6px;
         border-radius: 4px;
         color: var(--ink);
       }
@@ -1517,8 +1627,10 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
       /* ─── FOOTER ─── */
       .site-footer {
         border-top: 1px solid var(--border);
-        background: var(--surface);
-        padding-block: 28px;
+        background: var(--bg-deep);
+        padding-block: 36px;
+        font-size: 13.5px;
+        color: var(--ink-subtle);
       }
 
       .footer-inner {
@@ -1526,20 +1638,32 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 14px;
-        font-size: 13.5px;
+        gap: 16px;
+      }
+
+      .footer-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
         color: var(--ink-muted);
+      }
+
+      .footer-brand img {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
       }
 
       .footer-links {
         display: flex;
         flex-wrap: wrap;
-        gap: 18px;
+        gap: 20px;
       }
 
       .footer-links a {
         text-decoration: none;
         color: var(--ink-muted);
+        transition: color 140ms ease;
       }
 
       .footer-links a:hover {
@@ -1549,9 +1673,13 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
       }
 
       /* ─── RESPONSIVE ─── */
-      @media (max-width: 900px) {
+      @media (max-width: 960px) {
         .metrics-grid {
           grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .metric-item {
+          padding: 22px 18px;
         }
 
         .metric-item:nth-child(odd) {
@@ -1559,8 +1687,8 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
         }
 
         .metric-item:nth-child(even) {
-          padding-right: 0;
           border-right: 0;
+          padding-right: 0;
         }
 
         .metric-item:nth-child(1),
@@ -1569,81 +1697,80 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
         }
 
         .pipeline-grid,
-        .tab-panel-inner {
-          grid-template-columns: 1fr;
+        .os-panel-grid {
+          grid-template-columns: minmax(0, 1fr);
         }
       }
 
-      @media (max-width: 720px) {
+      @media (max-width: 760px) {
         .nav-links {
           display: none;
         }
 
         .hero {
-          padding-block: 44px 40px;
+          padding-block: 48px 44px;
+        }
+
+        .hero-splash-stage picture,
+        .hero-splash-stage img {
+          opacity: 0.38;
         }
 
         .section {
-          padding-block: 54px;
+          padding-block: 58px;
         }
 
         .features-grid {
-          grid-template-columns: 1fr;
+          grid-template-columns: minmax(0, 1fr);
         }
 
         .feature-item,
         .feature-item:nth-child(even) {
-          padding: 22px 0;
+          padding: 24px 0;
           border-left: 0;
         }
 
-        .metrics-grid {
-          grid-template-columns: 1fr;
+        .os-panel {
+          padding: 20px;
+        }
+      }
+
+      @media (max-width: 520px) {
+        .container {
+          width: min(1120px, 100% - 32px);
         }
 
-        .metric-item,
-        .metric-item:nth-child(odd),
-        .metric-item:nth-child(even) {
+        .metrics-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .metric-item {
+          padding: 18px 0;
           border-right: 0;
           border-bottom: 1px solid var(--border);
-          padding: 20px 0;
         }
 
         .metric-item:last-child {
           border-bottom: 0;
         }
 
-        .tab-panel-inner {
-          padding: 20px;
+        .nav-actions .btn-secondary {
+          display: none;
         }
       }
 
-      @media (max-width: 480px) {
-        .container {
-          width: calc(100% - 28px);
+      @media (forced-colors: active) {
+        .btn-primary,
+        .os-tab[aria-selected='true'],
+        .scenario-btn[aria-pressed='true'] {
+          background: Highlight;
+          color: HighlightText;
+          border: 1px solid ButtonText;
         }
 
-        .header-inner {
-          gap: 10px;
-        }
-
-        .brand-link {
-          font-size: 15.5px;
-          gap: 7px;
-        }
-
-        .brand-link img {
-          width: 22px;
-          height: 22px;
-        }
-
-        .nav-actions {
-          gap: 6px;
-        }
-
-        .btn-sm {
-          font-size: 12.5px;
-          padding: 7px 11px;
+        .hero-splash-stage,
+        .cta-ribbon-stage {
+          display: none;
         }
       }
 
@@ -1652,75 +1779,81 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
           scroll-behavior: auto;
         }
 
-        .btn {
-          transition: none;
-        }
-
-        .btn-primary:hover {
-          transform: none;
+        *,
+        *::before,
+        *::after {
+          transition: none !important;
         }
       }
     </style>
   </head>
   <body>
-    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <a class="skip-link" href="#main">Aller au contenu principal</a>
 
     <header class="site-header">
       <div class="container header-inner">
-        <a class="brand-link" href="#">
-          <img src="./rdownloader-logo.svg" alt="" width="26" height="26" />
-          <span>RDownloader</span>
+        <a class="brand-link" href="#top" aria-label="BloodDownloader, retour en haut">
+          <picture>
+            <source srcset="./blooddownloader-icon.webp" type="image/webp" />
+            <img src="./blooddownloader-icon.png" alt="" width="30" height="30" decoding="async" />
+          </picture>
+          <span><span class="brand-accent">Blood</span>Downloader</span>
         </a>
 
         <nav class="nav-links" aria-label="Navigation principale">
           <a href="#fonctionnalites">Fonctionnalités</a>
-          <a href="#exemple">Collecteur</a>
-          <a href="#comparatif">vs JDownloader</a>
+          <a href="#exemple">En pratique</a>
+          <a href="#comparatif">Comparatif</a>
           <a href="#telecharger">Télécharger</a>
-          <a href="https://github.com/t12lve/Rdownloader">GitHub</a>
         </nav>
 
         <div class="nav-actions">
-          <a class="btn btn-secondary btn-sm" href="./app/">Démo Web</a>
-          <a class="btn btn-primary btn-sm" href="#telecharger">Installer</a>
+          <a class="btn btn-secondary btn-sm" href="./app/">Démo web</a>
+          <a class="btn btn-primary btn-sm" href="#telecharger">Télécharger</a>
         </div>
       </div>
     </header>
 
-    <main id="contenu">
+    <main id="main">
       <!-- HERO -->
-      <section class="hero" aria-labelledby="hero-title">
+      <section id="top" class="hero">
+        <div class="hero-splash-stage" aria-hidden="true">
+          <picture>
+            <source srcset="./hero-splash.webp" type="image/webp" />
+            <img src="./hero-splash.jpg" alt="" width="1344" height="756" decoding="async" />
+          </picture>
+        </div>
+
         <div class="container">
           <div class="hero-copy">
-            <h1 id="hero-title" class="hero-title">
-              Téléchargez à plein débit. Sans Java, sans pub, sans lourdeur.
+            <h1 class="hero-title">
+              Téléchargez à pleine vitesse.<br />
+              Sans Java, <em>sans lourdeur.</em>
             </h1>
             <p class="hero-lead">
-              RDownloader est un gestionnaire de téléchargements natif écrit en Blood (binaire de 2,3 Mo) pour Linux,
-              macOS et Windows. Collez vos liens en vrac ou ouvrez un fichier <code>.dlc</code> : il nettoie les
-              traqueurs, fusionne les miroirs de secours, télécharge en parallèle sur plusieurs segments et vérifie vos
-              fichiers en SHA-256 + BLAKE3.
+              BloodDownloader est un gestionnaire de téléchargements natif écrit en <strong>Blood</strong>
+              (binaire de 2,3 Mo) pour Linux, macOS et Windows. Collez vos liens en vrac ou ouvrez un conteneur
+              <code>.dlc</code> : il nettoie les traqueurs, fusionne les miroirs de secours, télécharge en
+              parallèle sur plusieurs segments et vérifie chaque fichier en SHA-256 + BLAKE3.
             </p>
             <div class="hero-cta-row">
-              <a
-                class="btn btn-primary"
-                href="./RDownloader-Setup-Windows.zip"
-                download="RDownloader-Setup-Windows.zip"
-              >
+              <a class="btn btn-primary" href="./BloodDownloader-Setup-Windows.zip" download>
                 Télécharger pour Windows (x64)
               </a>
               <a class="btn btn-secondary" href="./app/">
-                Tester la démo interactive →
+                Tester l’application en direct →
               </a>
             </div>
             <p class="hero-meta">
               <span>v${version}</span>
               <span>·</span>
-              <span>Gratuit &amp; Open Source (MIT / Apache-2.0)</span>
+              <span>Natif en Blood (2,3 Mo)</span>
               <span>·</span>
-              <a href="#telecharger">Binaire natif Blood (Linux &amp; macOS)</a>
+              <span>MIT / Apache-2.0</span>
               <span>·</span>
-              <a href="https://github.com/t12lve/Rdownloader/releases/latest">Notes de version</a>
+              <a href="#telecharger">Linux &amp; macOS</a>
+              <span>·</span>
+              <a href="https://github.com/t12lve/Rdownloader" target="_blank" rel="noopener noreferrer">GitHub</a>
             </p>
           </div>
 
@@ -1728,18 +1861,18 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
             <div class="app-frame">
               <div class="app-frame-bar" aria-hidden="true">
                 <span class="app-frame-dots">
-                  <span class="app-frame-dot"></span>
+                  <span class="app-frame-dot app-frame-dot-ruby"></span>
                   <span class="app-frame-dot"></span>
                   <span class="app-frame-dot"></span>
                 </span>
-                <span class="app-frame-title">rdownloader — Téléchargements actifs · 149 hébergeurs</span>
+                <span class="app-frame-title">blooddownloader — Téléchargements actifs · 149 hébergeurs</span>
                 <span>v${version}</span>
               </div>
               <picture>
                 <source srcset="./app-preview.webp" type="image/webp" />
                 <img
                   src="./app-preview.png"
-                  alt="Capture réelle de l'interface RDownloader téléchargeant Ubuntu 26.04 ISO sur 8 segments et Blender 4.4 Assets sur 1Fichier à 42,7 Mo/s avec vérification SHA-256 et extraction automatique."
+                  alt="Interface BloodDownloader téléchargeant Ubuntu 26.04 ISO sur 8 segments parallèles et Blender 4.4 Assets sur 1Fichier avec vérification SHA-256"
                   width="1440"
                   height="860"
                   fetchpriority="high"
@@ -1748,48 +1881,44 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
               </picture>
             </div>
             <figcaption class="app-caption">
-              Interface réelle de RDownloader : téléchargements multi-segments en parallèle, miroirs de secours,
-              détection presse-papiers et règles Packagizer actives.
+              File multi-segments en direct (Ubuntu ISO 8 segments, archives 1Fichier + Gofile), presse-papiers actif et 149 hébergeurs intégrés.
             </figcaption>
           </figure>
         </div>
       </section>
 
-      <!-- KEY NUMBERS -->
-      <section class="metrics-section" aria-label="Repères techniques">
+      <!-- KEY PROOF METRICS -->
+      <section class="metrics-section" aria-label="Chiffres clés">
         <div class="container">
           <div class="metrics-grid">
             <div class="metric-item">
               <p class="metric-value">0 Mo de JVM</p>
-              <p class="metric-desc">Binaire Blood natif (2,3 Mo). Démarre instantanément sans Java, sans pub et sans installeur sponsorisé.</p>
+              <p class="metric-desc">Binaire natif Blood (2,3 Mo). Ouverture instantanée, sans Java ni publicité.</p>
             </div>
             <div class="metric-item">
               <p class="metric-value">149 hébergeurs</p>
-              <p class="metric-desc">1Fichier, Gofile, MEGA, Pixeldrain, Real-Debrid, HuggingFace Hub, GitHub Releases et import de domaines.</p>
+              <p class="metric-desc">1Fichier, Gofile, MEGA, Pixeldrain, Real-Debrid, HuggingFace Hub, GitHub…</p>
             </div>
             <div class="metric-item">
               <p class="metric-value">Multi-segments</p>
-              <p class="metric-desc">Connexions HTTP Range parallèles par fichier, empreintes SHA-256 + BLAKE3 et bascule auto sur miroir.</p>
+              <p class="metric-desc">Requêtes HTTP Range parallèles + intégrité SHA-256 et BLAKE3.</p>
             </div>
             <div class="metric-item">
               <p class="metric-value">20 langues &amp; MCP</p>
-              <p class="metric-desc">Interface traduite (dont RTL complet) et serveur MCP intégré pour piloter la file depuis un assistant IA.</p>
+              <p class="metric-desc">Support RTL complet et serveur MCP stdio pour Claude Desktop et Cursor.</p>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- WHAT IT ACTUALLY DOES -->
-      <section id="fonctionnalites" class="section" aria-labelledby="features-heading">
+      <!-- CONCRETE FEATURES -->
+      <section id="fonctionnalites" class="section">
         <div class="container">
           <div class="section-head">
             <p class="section-kicker">Ce que fait le logiciel</p>
-            <h2 id="features-heading" class="section-title">
-              Conçu pour récupérer des fichiers vite, proprement et sans surveillance.
-            </h2>
+            <h2 class="section-title">Taillé pour récupérer vos fichiers vite, proprement et sans surveillance.</h2>
             <p class="section-lead">
-              Tout ce qui fait la force d'un gestionnaire de téléchargements avancé, débarrassé de la lourdeur Java et
-              des fenêtres parasites.
+              Chaque module automatise une corvée habituelle des téléchargements volumineux, sans installer de JVM ni d’offre tierce.
             </p>
           </div>
 
@@ -1798,9 +1927,9 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
               <span class="feature-num">01</span>
               <h3 class="feature-title">Collecteur de liens intelligent</h3>
               <p class="feature-copy">
-                Copiez un message entier de forum ou une page HTML : RDownloader extrait les URLs valides, supprime les
-                paramètres de pistage (<code>utm_*</code>, <code>fbclid</code>, <code>gclid</code>), retire les doublons
-                et rassemble les archives découpées (<code>.part1.rar</code>, <code>.7z.001</code>) en un seul paquet.
+                Copiez un message entier de forum ou du HTML brut : BloodDownloader extrait les URLs valides, retire les
+                traqueurs (<code>utm_*</code>, <code>fbclid</code>, <code>gclid</code>), supprime les doublons et regroupe
+                automatiquement les archives multi-parties (<code>.part1.rar</code>, <code>.7z.001</code>).
               </p>
             </article>
 
@@ -1808,70 +1937,61 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
               <span class="feature-num">02</span>
               <h3 class="feature-title">Fusion automatique des miroirs</h3>
               <p class="feature-copy">
-                Le même fichier est proposé sur 1Fichier et sur Gofile ? RDownloader les fusionne sur une seule ligne. Si
-                un hébergeur coupe la connexion ou atteint son quota, le téléchargement bascule tout seul sur le miroir
-                de secours.
+                Si un même fichier apparaît sur 1Fichier et Gofile, il est regroupé sur une seule ligne. Dès qu’un serveur
+                coupe ou atteint son quota, le transfert reprend sans intervention sur le miroir de secours.
               </p>
             </article>
 
             <article class="feature-item">
               <span class="feature-num">03</span>
-              <h3 class="feature-title">Moteur HTTP Range, SHA-256 + BLAKE3</h3>
+              <h3 class="feature-title">HTTP Range, SHA-256 &amp; anti-veille</h3>
               <p class="feature-copy">
-                Chaque transfert est découpé en segments parallèles dans un <code>scope</code> Blood calibré sur votre
-                disque grâce au benchmark intégré (profils <em>Discret</em>, <em>Moyen</em> ou <em>Max</em>), avec
-                vérification d'intégrité SHA-256 et BLAKE3 à l'arrivée.
+                Le benchmark intégré mesure votre stockage et calibre trois profils (Discret, Moyen, Max). Les fichiers sont
+                vérifiés en SHA-256 + BLAKE3 et votre machine reste éveillée uniquement tant qu’un transfert tourne.
               </p>
             </article>
 
             <article class="feature-item">
               <span class="feature-num">04</span>
-              <h3 class="feature-title">Règles Packagizer &amp; extraction automatique</h3>
+              <h3 class="feature-title">Règles Packagizer &amp; extraction auto</h3>
               <p class="feature-copy">
-                Automatisez votre rangement : envoyez les images <code>.iso</code> dans un dossier système, donnez la
-                priorité haute aux releases GitHub, ignorez les fichiers <code>.nfo</code> inutiles et déclenchez
-                l'extraction des archives dès la fin du téléchargement.
+                Triez automatiquement vos <code>.iso</code>, archives ou modèles IA (<code>.gguf</code>) dans les bons dossiers,
+                filtrez les fichiers publicitaires <code>.nfo</code> et lancez l’extraction dès la fin du téléchargement.
               </p>
             </article>
 
             <article class="feature-item">
               <span class="feature-num">05</span>
-              <h3 class="feature-title">Compatibilité conteneurs JDownloader</h3>
+              <h3 class="feature-title">Conteneurs JDownloader natifs</h3>
               <p class="feature-copy">
-                Importez et exportez vos listes <code>.dlc</code>, <code>.crawljob</code>, <code>.meta4</code>,
-                <code>.metalink</code>, <code>.ccf</code>, <code>.rsdf</code> et <code>.jdc</code>. Sous Windows,
-                l'installeur associe ces extensions automatiquement pour un double-clic direct.
+                Ouvrez et exportez directement les fichiers <code>.dlc</code>, <code>.crawljob</code>, <code>.meta4</code>,
+                <code>.metalink</code>, <code>.ccf</code>, <code>.rsdf</code> et <code>.jdc</code>. Sous Windows, les associations
+                de fichiers sont enregistrées dès l’installation.
               </p>
             </article>
 
             <article class="feature-item">
               <span class="feature-num">06</span>
-              <h3 class="feature-title">Serveur MCP &amp; statistiques de volume</h3>
+              <h3 class="feature-title">Serveur MCP &amp; bilans annuels</h3>
               <p class="feature-copy">
-                Lancez <code>rdownloader --mcp</code> pour exposer 7 outils JSON-RPC en <code>stdio</code> à Claude
-                Desktop, Cursor ou VS Code (analyse de liens, hébergeurs, Packagizer, conteneurs, benchmark). Suivez
-                aussi vos volumes téléchargés mois par mois avec bilan annuel.
+                Exécutez <code>blooddownloader --mcp</code> pour piloter votre file en JSON-RPC 2.0 depuis Claude Desktop,
+                Cursor ou VS Code (7 outils stdio), et exportez vos statistiques mensuelles de volume en PNG.
               </p>
             </article>
           </div>
         </div>
       </section>
 
-      <!-- INTERACTIVE BEFORE / AFTER LINKGRABBER -->
-      <section id="exemple" class="section section-alt" aria-labelledby="demo-heading">
+      <!-- INTERACTIVE LINKGRABBER BEFORE / AFTER -->
+      <section id="exemple" class="section section-alt">
         <div class="container">
-          <div class="section-head">
-            <p class="section-kicker">En pratique</p>
-            <h2 id="demo-heading" class="section-title">
-              Collez du texte en vrac. Obtenez un paquet propre et prêt à partir.
-            </h2>
-            <p class="section-lead">
-              Exemple réel du traitement effectué par le collecteur avant même le démarrage du premier octet.
-            </p>
-          </div>
-
           <div class="demo-toolbar">
-            <div class="scenario-group" role="group" aria-label="Choisir un exemple de liens">
+            <div>
+              <p class="section-kicker">En pratique</p>
+              <h2 class="section-title">Collez du texte en vrac. Obtenez un paquet prêt à partir.</h2>
+            </div>
+
+            <div class="scenario-group" role="group" aria-label="Choisir un exemple LinkGrabber">
               <button type="button" class="scenario-btn" data-scenario="archive" aria-pressed="true">
                 Archive multi-miroirs (.rar)
               </button>
@@ -1879,16 +1999,15 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
                 Image ISO + SHA-256
               </button>
             </div>
-            <a class="btn btn-secondary btn-sm" href="./app/">Essayer avec vos propres liens →</a>
           </div>
 
           <div class="pipeline-grid">
-            <div class="pipeline-card pipeline-card-dark">
+            <div class="pipeline-card">
               <div class="pipeline-head">
                 <span>ENTRÉE PRESSE-PAPIERS (BRUTE)</span>
                 <span id="demo-in-count">6 lignes copiées</span>
               </div>
-              <pre id="demo-raw" class="raw-pre">https://1fichier.com/?b44p1&amp;utm_source=forum&amp;fbclid=99a#top
+              <pre class="raw-pre" id="demo-raw">https://1fichier.com/?b44p1&amp;utm_source=forum&amp;fbclid=99a#top
 https://gofile.io/d/b44p1/Blender_4.4_Studio_Assets.part1.rar
 https://1fichier.com/?b44p1&amp;utm_source=forum
 https://1fichier.com/?b44p2&amp;utm_medium=share
@@ -1896,17 +2015,17 @@ https://gofile.io/d/b44p2/Blender_4.4_Studio_Assets.part2.rar
 https://rapidgator.net/file/pub91/LISEZMOI_SPAM.nfo</pre>
             </div>
 
-            <div class="pipeline-card">
+            <div class="pipeline-card pipeline-card-out">
               <div class="pipeline-head">
-                <span>PAQUET GÉNÉRÉ PAR RDOWNLOADER</span>
+                <span>PAQUET GÉNÉRÉ PAR BLOODDOWNLOADER</span>
                 <span id="demo-out-badge">Extraction auto · 6 segments</span>
               </div>
               <div class="parsed-body">
                 <div class="parsed-pkg-head">
-                  <h3 id="demo-pkg-name" class="parsed-pkg-name">Blender 4.4 Studio Assets</h3>
-                  <span id="demo-route" class="parsed-route">Dossier : Archives multi-parties/</span>
+                  <h3 class="parsed-pkg-name" id="demo-pkg-name">Blender 4.4 Studio Assets</h3>
+                  <span class="parsed-route" id="demo-route">Dossier : Archives multi-parties/</span>
                 </div>
-                <ul id="demo-files" class="parsed-files">
+                <ul class="parsed-files" id="demo-files">
                   <li class="parsed-file">
                     <span class="parsed-file-name">Blender_4.4_Studio_Assets.part1.rar</span>
                     <span class="parsed-file-meta">1Fichier + Gofile (2 miroirs) · 610 Mo</span>
@@ -1916,7 +2035,7 @@ https://rapidgator.net/file/pub91/LISEZMOI_SPAM.nfo</pre>
                     <span class="parsed-file-meta">1Fichier + Gofile (2 miroirs) · 610 Mo</span>
                   </li>
                 </ul>
-                <p id="demo-summary" class="parsed-summary">
+                <p class="parsed-summary" id="demo-summary">
                   <span>✓ 2 traqueurs retirés</span>
                   <span>✓ 1 doublon supprimé</span>
                   <span>✓ 2 miroirs fusionnés</span>
@@ -1929,61 +2048,56 @@ https://rapidgator.net/file/pub91/LISEZMOI_SPAM.nfo</pre>
       </section>
 
       <!-- COMPARISON TABLE -->
-      <section id="comparatif" class="section" aria-labelledby="compare-heading">
+      <section id="comparatif" class="section">
         <div class="container">
           <div class="section-head">
             <p class="section-kicker">Comparatif concret</p>
-            <h2 id="compare-heading" class="section-title">
-              Pourquoi passer de JDownloader 2 à RDownloader ?
-            </h2>
+            <h2 class="section-title">Pourquoi passer de JDownloader 2 à BloodDownloader ?</h2>
             <p class="section-lead">
-              Même confort sur les gros paquets et les miroirs, sans les compromis techniques d'une application Java de
-              2009.
+              Même confort sur les gros transferts et les conteneurs <code>.dlc</code>, sans la machine virtuelle Java ni l’installeur publicitaire.
             </p>
           </div>
 
-          <div class="table-wrap" tabindex="0" role="region" aria-labelledby="compare-heading">
+          <div class="table-shell">
             <table class="compare-table">
-              <caption class="sr-only">
-                Comparaison technique entre RDownloader et JDownloader 2
-              </caption>
+              <caption class="sr-only">Comparaison entre BloodDownloader et JDownloader 2</caption>
               <thead>
                 <tr>
                   <th scope="col">Critère</th>
-                  <th scope="col" class="col-rd">RDownloader (Blood natif)</th>
-                  <th scope="col">JDownloader 2 (Java)</th>
+                  <th scope="col" class="col-bd">BloodDownloader (Blood natif)</th>
+                  <th scope="col">JDownloader 2</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <th scope="row">Runtime &amp; démarrage</th>
-                  <td class="cell-rd" data-label="RDownloader">Binaire natif Blood (2,3 Mo), ouverture instantanée sans JVM</td>
-                  <td class="cell-jd" data-label="JDownloader 2">Machine virtuelle Java (JVM) obligatoire</td>
+                  <td class="col-bd" data-label="BloodDownloader"><span class="status-yes" aria-hidden="true">✓</span>Binaire natif Blood (2,3 Mo), ouverture instantanée sans JVM</td>
+                  <td class="col-jd" data-label="JDownloader 2">Machine virtuelle Java (JVM) obligatoire</td>
                 </tr>
                 <tr>
                   <th scope="row">Mémoire vive</th>
-                  <td class="cell-rd" data-label="RDownloader">Empreinte légère, zéro garbage collector, pensé pour tourner en fond</td>
-                  <td class="cell-jd" data-label="JDownloader 2">Plusieurs centaines de Mo de RAM occupés par la JVM</td>
+                  <td class="col-bd" data-label="BloodDownloader"><span class="status-yes" aria-hidden="true">✓</span>Empreinte légère, conçu pour tourner en fond sans ralentir le PC</td>
+                  <td class="col-jd" data-label="JDownloader 2">Plusieurs centaines de Mo de RAM occupés par la JVM</td>
                 </tr>
                 <tr>
                   <th scope="row">Installeur &amp; transparence</th>
-                  <td class="cell-rd" data-label="RDownloader">100 % open source (MIT / Apache-2.0), zéro adware, zéro télémétrie</td>
-                  <td class="cell-jd" data-label="JDownloader 2">Installeur principal livré avec offres tierces (sauf build sans pub)</td>
+                  <td class="col-bd" data-label="BloodDownloader"><span class="status-yes" aria-hidden="true">✓</span>100 % open source (MIT / Apache-2.0), zéro adware, zéro télémétrie</td>
+                  <td class="col-jd" data-label="JDownloader 2">Installeur principal livré avec offres tierces (sauf build sans pub)</td>
                 </tr>
                 <tr>
-                  <th scope="row">Conteneurs &amp; migration</th>
-                  <td class="cell-rd" data-label="RDownloader">.dlc, .crawljob, .meta4, .metalink, .ccf, .rsdf, .jdc</td>
-                  <td class="cell-jd" data-label="JDownloader 2">.dlc, .crawljob, .ccf, .rsdf</td>
+                  <th scope="row">Conteneurs pris en charge</th>
+                  <td class="col-bd" data-label="BloodDownloader"><span class="status-yes" aria-hidden="true">✓</span>.dlc, .crawljob, .meta4, .metalink, .ccf, .rsdf, .jdc</td>
+                  <td class="col-jd" data-label="JDownloader 2">.dlc, .crawljob, .ccf, .rsdf</td>
                 </tr>
                 <tr>
                   <th scope="row">Automatisation IA (MCP)</th>
-                  <td class="cell-rd" data-label="RDownloader">Serveur MCP stdio intégré (7 outils JSON-RPC 2.0)</td>
-                  <td class="cell-jd" data-label="JDownloader 2">Absent nativement</td>
+                  <td class="col-bd" data-label="BloodDownloader"><span class="status-yes" aria-hidden="true">✓</span>Serveur MCP stdio intégré (7 outils JSON-RPC 2.0)</td>
+                  <td class="col-jd" data-label="JDownloader 2">Absent nativement</td>
                 </tr>
                 <tr>
                   <th scope="row">Désinstallation Windows</th>
-                  <td class="cell-rd" data-label="RDownloader">Entrée native Paramètres &gt; Applications + nettoyage complet du registre</td>
-                  <td class="cell-jd" data-label="JDownloader 2">Désinstalleur Java dédié</td>
+                  <td class="col-bd" data-label="BloodDownloader"><span class="status-yes" aria-hidden="true">✓</span>Entrée standard Paramètres &gt; Applications + nettoyage du registre</td>
+                  <td class="col-jd" data-label="JDownloader 2">Désinstalleur Java dédié</td>
                 </tr>
               </tbody>
             </table>
@@ -1991,167 +2105,129 @@ https://rapidgator.net/file/pub91/LISEZMOI_SPAM.nfo</pre>
         </div>
       </section>
 
-      <!-- MULTI-PLATFORM DOWNLOAD TABS -->
-      <section id="telecharger" class="section section-alt" aria-labelledby="download-heading">
+      <!-- MULTI-OS DOWNLOAD SECTION WITH CRIMSON LACQUER RIBBON -->
+      <section id="telecharger" class="section section-alt download-section">
+        <div class="cta-ribbon-stage" aria-hidden="true">
+          <picture>
+            <source srcset="./cta-ribbon.webp" type="image/webp" />
+            <img src="./cta-ribbon.jpg" alt="" width="1344" height="756" decoding="async" />
+          </picture>
+        </div>
+
         <div class="container">
           <div class="section-head">
             <p class="section-kicker">Installation</p>
-            <h2 id="download-heading" class="section-title">
-              Installez RDownloader en moins d'une minute.
-            </h2>
+            <h2 class="section-title">Installez BloodDownloader sur votre machine.</h2>
             <p class="section-lead">
-              Choisissez votre système ou testez directement l'interface complète dans votre navigateur avant
-              d'installer.
+              Choisissez votre système ou ouvrez directement la <a href="./app/" style="color: var(--champagne); text-decoration: underline; text-underline-offset: 3px;">démo web interactive</a> dans votre navigateur.
             </p>
           </div>
 
-          <div class="download-card">
-            <div class="tablist" role="tablist" aria-label="Système d'exploitation">
-              <button
-                id="tab-windows"
-                class="tab-btn"
-                type="button"
-                role="tab"
-                aria-selected="true"
-                aria-controls="panel-windows"
-                tabindex="0"
-              >
-                Windows (x64)
-              </button>
-              <button
-                id="tab-linux"
-                class="tab-btn"
-                type="button"
-                role="tab"
-                aria-selected="false"
-                aria-controls="panel-linux"
-                tabindex="-1"
-              >
-                Linux (x64)
-              </button>
-              <button
-                id="tab-macos"
-                class="tab-btn"
-                type="button"
-                role="tab"
-                aria-selected="false"
-                aria-controls="panel-macos"
-                tabindex="-1"
-              >
-                macOS (Apple Silicon)
-              </button>
-            </div>
+          <div class="os-tabs" role="tablist" aria-label="Système d'exploitation">
+            <button type="button" class="os-tab" role="tab" id="tab-windows" aria-controls="panel-windows" aria-selected="true" tabindex="0">
+              Windows (x64)
+            </button>
+            <button type="button" class="os-tab" role="tab" id="tab-linux" aria-controls="panel-linux" aria-selected="false" tabindex="-1">
+              Linux (x64)
+            </button>
+            <button type="button" class="os-tab" role="tab" id="tab-macos" aria-controls="panel-macos" aria-selected="false" tabindex="-1">
+              macOS (Apple Silicon)
+            </button>
+          </div>
 
-            <div id="panel-windows" class="tab-panel" role="tabpanel" aria-labelledby="tab-windows">
-              <div class="tab-panel-inner">
-                <div>
-                  <h3 class="dl-heading">Kit d'installation Windows x64 — v${version}</h3>
-                  <p class="dl-copy">
-                    Installation propre dans <code>C:\\Program Files\\RDownloader</code> avec raccourcis Menu Démarrer et
-                    Bureau, icône native multi-résolution et désinstalleur Windows standard.
-                  </p>
-                  <ul class="dl-list">
-                    <li>Associe automatiquement <code>.dlc</code>, <code>.crawljob</code>, <code>.meta4</code>, <code>.ccf</code> et <code>.rsdf</code></li>
-                    <li>Désinstallation propre depuis <em>Paramètres &gt; Applications</em></li>
-                    <li>Accès direct à l'interface Web et aux scripts d'installation Windows</li>
-                  </ul>
-                  <div class="dl-actions">
-                    <a
-                      class="btn btn-primary"
-                      href="./RDownloader-Setup-Windows.zip"
-                      download="RDownloader-Setup-Windows.zip"
-                    >
-                      Télécharger le kit Windows (.zip)
-                    </a>
-                    <a class="btn btn-secondary" href="https://github.com/t12lve/Rdownloader/releases/latest">
-                      Toutes les Releases
-                    </a>
-                  </div>
-                </div>
-
-                <div class="cmd-box">
-                  <div class="cmd-box-head">
-                    <span class="cmd-box-label">PowerShell (installation rapide)</span>
-                    <button type="button" class="copy-btn" data-copy-target="cmd-win">Copier</button>
-                  </div>
-                  <pre id="cmd-win">powershell -ExecutionPolicy Bypass -File .\\RDownloader-Setup.ps1</pre>
+          <!-- Windows Panel -->
+          <div id="panel-windows" class="os-panel" role="tabpanel" aria-labelledby="tab-windows">
+            <div class="os-panel-grid">
+              <div>
+                <h3>Installeur Windows x64 — v${version}</h3>
+                <p>
+                  Installation propre dans <code>C:\\Program Files\\BloodDownloader</code> avec icône rubis multi-résolution,
+                  raccourcis Bureau/Menu Démarrer et désinstalleur Windows classique.
+                </p>
+                <ul class="os-bullets">
+                  <li>Associe automatiquement <code>.dlc</code>, <code>.crawljob</code>, <code>.meta4</code>, <code>.ccf</code> et <code>.rsdf</code></li>
+                  <li>Anti-veille natif via Win32 <code>SetThreadExecutionState</code></li>
+                  <li>Désinstallation propre depuis Paramètres &gt; Applications</li>
+                </ul>
+                <div class="os-actions">
+                  <a class="btn btn-primary" href="./BloodDownloader-Setup-Windows.zip" download>
+                    Télécharger le kit Windows (.zip)
+                  </a>
+                  <a class="btn btn-secondary" href="https://github.com/t12lve/Rdownloader/releases/latest" target="_blank" rel="noopener noreferrer">
+                    Toutes les releases GitHub
+                  </a>
                 </div>
               </div>
-            </div>
-
-            <div
-              id="panel-linux"
-              class="tab-panel"
-              role="tabpanel"
-              aria-labelledby="tab-linux"
-              hidden="until-found"
-            >
-              <div class="tab-panel-inner">
-                <div>
-                  <h3 class="dl-heading">Binaire natif Blood Linux x86_64 — v${version}</h3>
-                  <p class="dl-copy">
-                    Exécutable ELF natif (2,3 Mo) compilé avec <strong>Blood v0.0.19</strong> et Clang/LLD. Zéro JVM,
-                    segments HTTP Range parallèles, empreintes SHA-256 + BLAKE3 et serveur MCP.
-                  </p>
-                  <ul class="dl-list">
-                    <li>Zéro dépendance JVM — binaire autonome de 2,3 Mo</li>
-                    <li>Mode serveur MCP natif : <code>./rdownloader --mcp</code></li>
-                    <li>Compilable localement depuis <code>native/</code> avec <code>blood build</code></li>
-                  </ul>
-                  <div class="dl-actions">
-                    <a class="btn btn-primary" href="https://github.com/t12lve/Rdownloader/releases/latest">
-                      Télécharger sur GitHub Releases
-                    </a>
-                    <a class="btn btn-secondary" href="./app/">Ouvrir la démo Web</a>
-                  </div>
+              <div class="cli-box">
+                <div class="cli-head">
+                  <span>PowerShell (installation rapide)</span>
+                  <button type="button" class="copy-btn" data-copy-target="cmd-win">Copier</button>
                 </div>
-
-                <div class="cmd-box">
-                  <div class="cmd-box-head">
-                    <span class="cmd-box-label">Compilation native depuis les sources (Blood)</span>
-                    <button type="button" class="copy-btn" data-copy-target="cmd-linux">Copier</button>
-                  </div>
-                  <pre id="cmd-linux">git clone https://github.com/t12lve/Rdownloader.git
-cd Rdownloader/native &amp;&amp; blood build -o rdownloader</pre>
-                </div>
+                <pre class="cli-pre"><code id="cmd-win">Expand-Archive BloodDownloader-Setup-Windows.zip -DestinationPath .\\bd
+.\\bd\\BloodDownloader-Setup-Windows\\BloodDownloader-Setup.cmd</code></pre>
               </div>
             </div>
+          </div>
 
-            <div
-              id="panel-macos"
-              class="tab-panel"
-              role="tabpanel"
-              aria-labelledby="tab-macos"
-              hidden="until-found"
-            >
-              <div class="tab-panel-inner">
-                <div>
-                  <h3 class="dl-heading">Binaire natif Blood macOS Apple Silicon (arm64) — v${version}</h3>
-                  <p class="dl-copy">
-                    Compilé nativement pour puces Apple Silicon (M1/M2/M3/M4) avec Blood v0.0.19 et Xcode Command Line
-                    Tools.
-                  </p>
-                  <ul class="dl-list">
-                    <li>Démarrage instantané, aucune émulation Rosetta ni JVM</li>
-                    <li>Compatible Claude Desktop &amp; Cursor via <code>rdownloader --mcp</code></li>
-                    <li>Code source ouvert vérifiable sur GitHub</li>
-                  </ul>
-                  <div class="dl-actions">
-                    <a class="btn btn-primary" href="https://github.com/t12lve/Rdownloader/releases/latest">
-                      Voir les Releases GitHub
-                    </a>
-                    <a class="btn btn-secondary" href="./app/">Ouvrir la démo Web</a>
-                  </div>
+          <!-- Linux Panel -->
+          <div id="panel-linux" class="os-panel" role="tabpanel" aria-labelledby="tab-linux" hidden="until-found">
+            <div class="os-panel-grid">
+              <div>
+                <h3>Binaire natif Blood Linux x86_64 — v${version}</h3>
+                <p>
+                  Exécutable ELF natif compilé avec Blood v0.0.19 + Clang/LLD (2,3 Mo) : moteur HTTP Range parallèle,
+                  SHA-256 + BLAKE3 et serveur MCP intégré.
+                </p>
+                <ul class="os-bullets">
+                  <li>Zéro dépendance JVM — binaire natif autonome de 2,3 Mo</li>
+                  <li>Mode serveur MCP natif : <code>./blooddownloader --mcp</code></li>
+                  <li>9/9 tests Blood et 0 avertissement lint vérifiés par CI</li>
+                </ul>
+                <div class="os-actions">
+                  <a class="btn btn-primary" href="https://github.com/t12lve/Rdownloader/releases/latest" target="_blank" rel="noopener noreferrer">
+                    Télécharger l’archive Linux (.tar.gz)
+                  </a>
                 </div>
+              </div>
+              <div class="cli-box">
+                <div class="cli-head">
+                  <span>Compilation native depuis les sources (Blood)</span>
+                  <button type="button" class="copy-btn" data-copy-target="cmd-linux">Copier</button>
+                </div>
+                <pre class="cli-pre"><code id="cmd-linux">git clone https://github.com/t12lve/Rdownloader.git
+cd Rdownloader/native &amp;&amp; blood build -o blooddownloader
+./blooddownloader --version</code></pre>
+              </div>
+            </div>
+          </div>
 
-                <div class="cmd-box">
-                  <div class="cmd-box-head">
-                    <span class="cmd-box-label">Compilation native Apple Silicon (Blood)</span>
-                    <button type="button" class="copy-btn" data-copy-target="cmd-mac">Copier</button>
-                  </div>
-                  <pre id="cmd-mac">git clone https://github.com/t12lve/Rdownloader.git
-cd Rdownloader/native &amp;&amp; blood build -o rdownloader</pre>
+          <!-- macOS Panel -->
+          <div id="panel-macos" class="os-panel" role="tabpanel" aria-labelledby="tab-macos" hidden="until-found">
+            <div class="os-panel-grid">
+              <div>
+                <h3>Binaire natif Blood macOS Apple Silicon (arm64) — v${version}</h3>
+                <p>
+                  Compilé nativement pour puces Apple Silicon avec Blood v0.0.19 et Xcode Command Line Tools.
+                </p>
+                <ul class="os-bullets">
+                  <li>Démarrage instantané sans émulation Rosetta ni JVM</li>
+                  <li>Compatible Claude Desktop et Cursor via <code>blooddownloader --mcp</code></li>
+                  <li>Code source 100 % ouvert et auditable sur GitHub</li>
+                </ul>
+                <div class="os-actions">
+                  <a class="btn btn-primary" href="https://github.com/t12lve/Rdownloader/releases/latest" target="_blank" rel="noopener noreferrer">
+                    Voir les releases GitHub
+                  </a>
                 </div>
+              </div>
+              <div class="cli-box">
+                <div class="cli-head">
+                  <span>Compilation native Apple Silicon (Blood)</span>
+                  <button type="button" class="copy-btn" data-copy-target="cmd-mac">Copier</button>
+                </div>
+                <pre class="cli-pre"><code id="cmd-mac">git clone https://github.com/t12lve/Rdownloader.git
+cd Rdownloader/native &amp;&amp; blood build -o blooddownloader
+./blooddownloader --mcp</code></pre>
               </div>
             </div>
           </div>
@@ -2159,48 +2235,54 @@ cd Rdownloader/native &amp;&amp; blood build -o rdownloader</pre>
       </section>
 
       <!-- FAQ -->
-      <section id="faq" class="section" aria-labelledby="faq-heading">
+      <section class="section">
         <div class="container">
           <div class="section-head">
             <p class="section-kicker">Questions fréquentes</p>
-            <h2 id="faq-heading" class="section-title">Avant de l'installer</h2>
+            <h2 class="section-title">En bref.</h2>
           </div>
 
           <div class="faq-list">
             <details class="faq-item" name="faq" open>
-              <summary>Est-ce vraiment gratuit et sans logiciel publicitaire ?</summary>
-              <p class="faq-answer">
-                Oui. RDownloader est publié sous double licence libre MIT / Apache-2.0. Le code natif Blood, l'interface
-                Web et les scripts d'installation sont publics sur GitHub : aucun programme sponsorisé, aucune bannière
-                et aucune télémétrie.
-              </p>
+              <summary>Pourquoi BloodDownloader est-il compilé en Blood plutôt qu’en Java ?</summary>
+              <div class="faq-answer">
+                Le langage <strong>Blood</strong> compile directement en code machine natif via LLVM (binaire de 2,3 Mo)
+                avec gestion explicite des effets (réseau, disque, tâches parallèles). Vous évitez toute JVM lourde en
+                arrière-plan tout en profitant d’un démarrage instantané et d’une empreinte mémoire minimale.
+              </div>
             </details>
 
             <details class="faq-item" name="faq">
-              <summary>Puis-je importer mes fichiers .dlc ou .crawljob venant de JDownloader ?</summary>
-              <p class="faq-answer">
-                Oui. RDownloader lit et exporte directement les formats <code>.dlc</code>, <code>.crawljob</code>,
+              <summary>Le logiciel est-il gratuit et sans publicité ?</summary>
+              <div class="faq-answer">
+                Oui. BloodDownloader est entièrement libre (licence MIT / Apache-2.0), sans publicité dans l’installeur,
+                sans traqueur et sans compte obligatoire. L’intégralité du code natif et des workflows est publique sur GitHub.
+              </div>
+            </details>
+
+            <details class="faq-item" name="faq">
+              <summary>Puis-je importer mes fichiers JDownloader (.dlc, .crawljob) ?</summary>
+              <div class="faq-answer">
+                Oui. BloodDownloader lit et exporte nativement les formats <code>.dlc</code>, <code>.crawljob</code>,
                 <code>.meta4</code>, <code>.metalink</code>, <code>.ccf</code>, <code>.rsdf</code> et <code>.jdc</code>.
-                Sous Windows, l'installeur enregistre aussi les associations de fichiers pour les ouvrir d'un double-clic.
-              </p>
+              </div>
             </details>
 
             <details class="faq-item" name="faq">
-              <summary>À quoi sert le serveur MCP intégré ?</summary>
-              <p class="faq-answer">
-                En lançant <code>rdownloader --mcp</code>, le logiciel parle en JSON-RPC 2.0 sur <code>stdio</code> avec
-                Claude Desktop, Cursor ou VS Code. Votre assistant peut analyser une liste de liens, créer des paquets,
-                mettre en pause la file ou ajuster la limite de bande passante à votre place.
-              </p>
+              <summary>Comment connecter Claude Desktop ou Cursor au serveur MCP ?</summary>
+              <div class="faq-answer">
+                Ajoutez la commande <code>blooddownloader --mcp</code> dans la configuration MCP de votre client IA.
+                Sept outils JSON-RPC 2.0 sur <code>stdio</code> sont exposés pour analyser des liens, interroger les 149
+                hébergeurs, tester vos règles Packagizer ou lire un conteneur.
+              </div>
             </details>
 
             <details class="faq-item" name="faq">
-              <summary>La désinstallation sous Windows laisse-t-elle des traces ?</summary>
-              <p class="faq-answer">
-                Non. L'installeur crée une entrée standard dans <em>Paramètres &gt; Applications</em>. La désinstallation
-                supprime <code>C:\\Program Files\\RDownloader</code>, les raccourcis et toutes les clés de registre créées
-                pour les extensions de conteneurs.
-              </p>
+              <summary>Comment désinstaller BloodDownloader sous Windows ?</summary>
+              <div class="faq-answer">
+                Comme n’importe quel programme Windows standard : <strong>Paramètres &gt; Applications &gt; BloodDownloader &gt; Désinstaller</strong>
+                (ou <code>C:\\Program Files\\BloodDownloader\\Uninstall.cmd</code>). Tous les raccourcis, clés de registre et associations de fichiers sont retirés.
+              </div>
             </details>
           </div>
         </div>
@@ -2209,29 +2291,36 @@ cd Rdownloader/native &amp;&amp; blood build -o rdownloader</pre>
 
     <footer class="site-footer">
       <div class="container footer-inner">
-        <span>RDownloader v${version} · Open source (MIT / Apache-2.0)</span>
-        <nav class="footer-links" aria-label="Liens utiles">
-          <a href="./app/">Démo Web</a>
-          <a href="https://github.com/t12lve/Rdownloader">Code source</a>
-          <a href="https://github.com/t12lve/Rdownloader/releases/latest">Releases</a>
-          <a href="https://github.com/t12lve/Rdownloader/issues">Signaler un bug</a>
-        </nav>
+        <div class="footer-brand">
+          <picture>
+            <source srcset="./blooddownloader-icon.webp" type="image/webp" />
+            <img src="./blooddownloader-icon.png" alt="" width="24" height="24" loading="lazy" decoding="async" />
+          </picture>
+          <span>BloodDownloader · v${version} · Natif en Blood · Licence MIT / Apache-2.0</span>
+        </div>
+        <div class="footer-links">
+          <a href="./app/">Démo web</a>
+          <a href="https://github.com/t12lve/Rdownloader/releases/latest" target="_blank" rel="noopener noreferrer">Releases</a>
+          <a href="https://github.com/t12lve/Rdownloader" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="#top">Haut de page</a>
+        </div>
       </div>
     </footer>
 
     <script>
       (function () {
-        // 1. Interactive LinkGrabber scenario switcher
+        // 1. Interactive LinkGrabber Before/After scenarios
         var scenarios = {
           archive: {
             inCount: '6 lignes copiées',
-            raw:
-              'https://1fichier.com/?b44p1&utm_source=forum&fbclid=99a#top\\n' +
-              'https://gofile.io/d/b44p1/Blender_4.4_Studio_Assets.part1.rar\\n' +
-              'https://1fichier.com/?b44p1&utm_source=forum\\n' +
-              'https://1fichier.com/?b44p2&utm_medium=share\\n' +
-              'https://gofile.io/d/b44p2/Blender_4.4_Studio_Assets.part2.rar\\n' +
-              'https://rapidgator.net/file/pub91/LISEZMOI_SPAM.nfo',
+            raw: [
+              'https://1fichier.com/?b44p1&utm_source=forum&fbclid=99a#top',
+              'https://gofile.io/d/b44p1/Blender_4.4_Studio_Assets.part1.rar',
+              'https://1fichier.com/?b44p1&utm_source=forum',
+              'https://1fichier.com/?b44p2&utm_medium=share',
+              'https://gofile.io/d/b44p2/Blender_4.4_Studio_Assets.part2.rar',
+              'https://rapidgator.net/file/pub91/LISEZMOI_SPAM.nfo'
+            ].join('\\n'),
             outBadge: 'Extraction auto · 6 segments',
             pkgName: 'Blender 4.4 Studio Assets',
             route: 'Dossier : Archives multi-parties/',
@@ -2243,11 +2332,12 @@ cd Rdownloader/native &amp;&amp; blood build -o rdownloader</pre>
           },
           iso: {
             inCount: '4 lignes copiées',
-            raw:
-              'https://releases.ubuntu.com/26.04/ubuntu-26.04-desktop-amd64.iso?ref=newsletter\\n' +
-              'https://mirror.eu.ubuntu.com/26.04/ubuntu-26.04-desktop-amd64.iso\\n' +
-              'https://releases.ubuntu.com/26.04/SHA256SUMS.gpg\\n' +
+            raw: [
               'https://releases.ubuntu.com/26.04/ubuntu-26.04-desktop-amd64.iso?ref=newsletter',
+              'https://mirror.eu.ubuntu.com/26.04/ubuntu-26.04-desktop-amd64.iso',
+              'https://releases.ubuntu.com/26.04/SHA256SUMS.gpg',
+              'https://releases.ubuntu.com/26.04/ubuntu-26.04-desktop-amd64.iso?ref=newsletter'
+            ].join('\\n'),
             outBadge: 'Priorité haute · 8 segments · SHA-256',
             pkgName: 'Ubuntu 26.04 LTS Desktop',
             route: 'Dossier : Images ISO & Systèmes/',
@@ -2259,68 +2349,62 @@ cd Rdownloader/native &amp;&amp; blood build -o rdownloader</pre>
           }
         };
 
-        var scenarioBtns = document.querySelectorAll('.scenario-btn');
-        var rawEl = document.getElementById('demo-raw');
+        var scenarioBtns = document.querySelectorAll('[data-scenario]');
         var inCountEl = document.getElementById('demo-in-count');
+        var rawEl = document.getElementById('demo-raw');
         var outBadgeEl = document.getElementById('demo-out-badge');
         var pkgNameEl = document.getElementById('demo-pkg-name');
         var routeEl = document.getElementById('demo-route');
         var filesEl = document.getElementById('demo-files');
         var summaryEl = document.getElementById('demo-summary');
 
-        function renderScenario(key) {
-          var data = scenarios[key];
-          if (!data || !rawEl || !filesEl || !summaryEl) return;
-          inCountEl.textContent = data.inCount;
-          rawEl.textContent = data.raw;
-          outBadgeEl.textContent = data.outBadge;
-          pkgNameEl.textContent = data.pkgName;
-          routeEl.textContent = data.route;
-
-          filesEl.textContent = '';
-          data.files.forEach(function (f) {
-            var li = document.createElement('li');
-            li.className = 'parsed-file';
-            var nameSpan = document.createElement('span');
-            nameSpan.className = 'parsed-file-name';
-            nameSpan.textContent = f.name;
-            var metaSpan = document.createElement('span');
-            metaSpan.className = 'parsed-file-meta';
-            metaSpan.textContent = f.meta;
-            li.appendChild(nameSpan);
-            li.appendChild(metaSpan);
-            filesEl.appendChild(li);
-          });
-
-          summaryEl.textContent = '';
-          data.summary.forEach(function (item) {
-            var span = document.createElement('span');
-            span.textContent = item;
-            summaryEl.appendChild(span);
-          });
-
-          scenarioBtns.forEach(function (btn) {
-            btn.setAttribute('aria-pressed', btn.getAttribute('data-scenario') === key ? 'true' : 'false');
-          });
-        }
-
         scenarioBtns.forEach(function (btn) {
           btn.addEventListener('click', function () {
-            renderScenario(btn.getAttribute('data-scenario'));
+            var key = btn.getAttribute('data-scenario');
+            var data = scenarios[key];
+            if (!data) return;
+            scenarioBtns.forEach(function (b) {
+              b.setAttribute('aria-pressed', String(b === btn));
+            });
+            inCountEl.textContent = data.inCount;
+            rawEl.textContent = data.raw;
+            outBadgeEl.textContent = data.outBadge;
+            pkgNameEl.textContent = data.pkgName;
+            routeEl.textContent = data.route;
+            filesEl.textContent = '';
+            data.files.forEach(function (f) {
+              var li = document.createElement('li');
+              li.className = 'parsed-file';
+              var nameSpan = document.createElement('span');
+              nameSpan.className = 'parsed-file-name';
+              nameSpan.textContent = f.name;
+              var metaSpan = document.createElement('span');
+              metaSpan.className = 'parsed-file-meta';
+              metaSpan.textContent = f.meta;
+              li.appendChild(nameSpan);
+              li.appendChild(metaSpan);
+              filesEl.appendChild(li);
+            });
+            summaryEl.textContent = '';
+            data.summary.forEach(function (s) {
+              var span = document.createElement('span');
+              span.textContent = s;
+              summaryEl.appendChild(span);
+            });
           });
         });
 
-        // 2. Accessible OS Download Tabs (with hidden="until-found" + beforematch sync)
+        // 2. Accessible OS Tabs with keyboard navigation & hidden="until-found" find-in-page support
         var tablist = document.querySelector('[role="tablist"]');
         var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
         var panels = Array.prototype.slice.call(document.querySelectorAll('[role="tabpanel"]'));
 
-        function activateTab(targetTab, shouldFocus) {
-          tabs.forEach(function (tab) {
-            var selected = tab === targetTab;
-            tab.setAttribute('aria-selected', selected ? 'true' : 'false');
-            tab.setAttribute('tabindex', selected ? '0' : '-1');
-            var panelId = tab.getAttribute('aria-controls');
+        function activateTab(tab, moveFocus) {
+          tabs.forEach(function (t) {
+            var selected = t === tab;
+            t.setAttribute('aria-selected', String(selected));
+            t.tabIndex = selected ? 0 : -1;
+            var panelId = t.getAttribute('aria-controls');
             var panel = panelId ? document.getElementById(panelId) : null;
             if (panel) {
               if (selected) {
@@ -2330,9 +2414,7 @@ cd Rdownloader/native &amp;&amp; blood build -o rdownloader</pre>
               }
             }
           });
-          if (shouldFocus) {
-            targetTab.focus();
-          }
+          if (moveFocus) tab.focus();
         }
 
         tabs.forEach(function (tab) {
@@ -2391,18 +2473,18 @@ cd Rdownloader/native &amp;&amp; blood build -o rdownloader</pre>
 
 /**
  * Generates and triggers download of the lightweight Windows Installer bundle
- * (real compiled rdownloader.ico + RDownloader-Setup.cmd + RDownloader-Setup.ps1 + rdownloader.nsi + build script).
+ * (real compiled blooddownloader.ico + BloodDownloader-Setup.cmd + BloodDownloader-Setup.ps1 + blooddownloader.nsi + build script).
  */
-export async function downloadWindowsInstallerZip(version = RDOWNLOADER_VERSION): Promise<void> {
+export async function downloadWindowsInstallerZip(version = BLOODDOWNLOADER_VERSION): Promise<void> {
   const zip = new JSZip();
-  const root = zip.folder('RDownloader-Setup-Windows');
+  const root = zip.folder('BloodDownloader-Setup-Windows');
   if (!root) return;
 
-  root.file('rdownloader.ico', base64ToUint8Array(RDOWNLOADER_ICO_BASE64));
-  root.file('rdownloader-logo.svg', RDOWNLOADER_LOGO_SVG);
-  root.file('RDownloader-Setup.cmd', buildWindowsCmdLauncher());
-  root.file('RDownloader-Setup.ps1', buildWindowsPowerShellInstaller(version));
-  root.file('rdownloader.nsi', buildNsisInstallerScript(version));
+  root.file('blooddownloader.ico', base64ToUint8Array(BLOODDOWNLOADER_ICO_BASE64));
+  root.file('blooddownloader-logo.svg', BLOODDOWNLOADER_LOGO_SVG);
+  root.file('BloodDownloader-Setup.cmd', buildWindowsCmdLauncher());
+  root.file('BloodDownloader-Setup.ps1', buildWindowsPowerShellInstaller(version));
+  root.file('blooddownloader.nsi', buildNsisInstallerScript(version));
   root.file('build-installer.ps1', buildWindowsBuildScript(version));
   root.file('README.txt', buildInstallerReadme(version));
 
@@ -2410,7 +2492,7 @@ export async function downloadWindowsInstallerZip(version = RDOWNLOADER_VERSION)
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `RDownloader-Setup-Windows-v${version}.zip`;
+  link.download = `BloodDownloader-Setup-Windows-v${version}.zip`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -2422,7 +2504,7 @@ export async function downloadWindowsInstallerZip(version = RDOWNLOADER_VERSION)
  */
 export async function downloadGitHubPagesZip(
   previewImageUrl: string,
-  version = RDOWNLOADER_VERSION
+  version = BLOODDOWNLOADER_VERSION
 ): Promise<void> {
   const zip = new JSZip();
   const docs = zip.folder('docs');
@@ -2430,39 +2512,43 @@ export async function downloadGitHubPagesZip(
 
   docs.file('.nojekyll', '');
   docs.file('index.html', buildGitHubPagesHtml(version));
-  docs.file('rdownloader-logo.svg', RDOWNLOADER_LOGO_SVG);
-  docs.file('favicon.ico', base64ToUint8Array(RDOWNLOADER_ICO_BASE64));
+  docs.file('blooddownloader-logo.svg', BLOODDOWNLOADER_LOGO_SVG);
+  docs.file('favicon.ico', base64ToUint8Array(BLOODDOWNLOADER_ICO_BASE64));
 
   // Embed real pre-built Windows installer ZIP inside docs/ so the CTA works immediately on GitHub Pages
   const instZip = new JSZip();
-  const instRoot = instZip.folder('RDownloader-Setup-Windows');
+  const instRoot = instZip.folder('BloodDownloader-Setup-Windows');
   if (instRoot) {
-    instRoot.file('rdownloader.ico', base64ToUint8Array(RDOWNLOADER_ICO_BASE64));
-    instRoot.file('rdownloader-logo.svg', RDOWNLOADER_LOGO_SVG);
-    instRoot.file('RDownloader-Setup.cmd', buildWindowsCmdLauncher());
-    instRoot.file('RDownloader-Setup.ps1', buildWindowsPowerShellInstaller(version));
-    instRoot.file('rdownloader.nsi', buildNsisInstallerScript(version));
+    instRoot.file('blooddownloader.ico', base64ToUint8Array(BLOODDOWNLOADER_ICO_BASE64));
+    instRoot.file('blooddownloader-logo.svg', BLOODDOWNLOADER_LOGO_SVG);
+    instRoot.file('BloodDownloader-Setup.cmd', buildWindowsCmdLauncher());
+    instRoot.file('BloodDownloader-Setup.ps1', buildWindowsPowerShellInstaller(version));
+    instRoot.file('blooddownloader.nsi', buildNsisInstallerScript(version));
     instRoot.file('build-installer.ps1', buildWindowsBuildScript(version));
     instRoot.file('README.txt', buildInstallerReadme(version));
   }
   const instBytes = await instZip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
-  docs.file('RDownloader-Setup-Windows.zip', instBytes);
+  docs.file('BloodDownloader-Setup-Windows.zip', instBytes);
 
-  try {
-    const resp = await fetch(previewImageUrl);
-    if (resp.ok) {
-      const buf = await resp.arrayBuffer();
-      docs.file('app-preview.png', buf);
-    }
-    const webpUrl = previewImageUrl.replace(/\.png$/i, '.webp');
-    if (webpUrl !== previewImageUrl) {
-      const webpResp = await fetch(webpUrl);
-      if (webpResp.ok) {
-        docs.file('app-preview.webp', await webpResp.arrayBuffer());
+  const assetBase = previewImageUrl.replace(/[^/]+$/, '');
+  for (const assetName of [
+    'app-preview.png',
+    'app-preview.webp',
+    'blooddownloader-icon.png',
+    'blooddownloader-icon.webp',
+    'hero-splash.webp',
+    'hero-splash.jpg',
+    'cta-ribbon.webp',
+    'cta-ribbon.jpg',
+  ]) {
+    try {
+      const resp = await fetch(`${assetBase}${assetName}`);
+      if (resp.ok) {
+        docs.file(assetName, await resp.arrayBuffer());
       }
+    } catch {
+      // Skip fetch in offline unit-test environments
     }
-  } catch {
-    // Skip fetch in offline unit-test environments
   }
 
   zip.file('.github/workflows/deploy-pages.yml', buildGitHubActionsPagesYml());
@@ -2472,7 +2558,7 @@ export async function downloadGitHubPagesZip(
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `rdownloader-github-pages-v${version}.zip`;
+  link.download = `blooddownloader-github-pages-v${version}.zip`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

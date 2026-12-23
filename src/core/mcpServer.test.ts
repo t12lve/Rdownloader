@@ -16,25 +16,25 @@ const baseState = {
   engineRunning: true,
 };
 
-test('MCP initialize and tools/list return protocol version and all 7 RDownloader tools', () => {
+test('MCP initialize and tools/list return protocol version and all 7 BloodDownloader tools', () => {
   const init = handleMcpRequest({ jsonrpc: '2.0', id: 1, method: 'initialize' }, baseState);
   const initResult = init.response.result as { protocolVersion: string; serverInfo: { name: string } };
   assert.equal(initResult.protocolVersion, MCP_PROTOCOL_VERSION);
-  assert.equal(initResult.serverInfo.name, 'rdownloader-mcp');
+  assert.equal(initResult.serverInfo.name, 'blooddownloader-mcp');
 
   const list = handleMcpRequest({ jsonrpc: '2.0', id: 2, method: 'tools/list' }, baseState);
   const listResult = list.response.result as { tools: typeof MCP_TOOLS };
   assert.equal(listResult.tools.length, 7);
 });
 
-test('MCP rdownloader_add_downloads mutates queue and merges failover mirrors', () => {
+test('MCP blooddownloader_add_downloads mutates queue and merges failover mirrors', () => {
   const res = handleMcpRequest(
     {
       jsonrpc: '2.0',
       id: 3,
       method: 'tools/call',
       params: {
-        name: 'rdownloader_add_downloads',
+        name: 'blooddownloader_add_downloads',
         arguments: {
           text: 'https://1fichier.com/?x=1&filename=RustBook.part1.rar https://gofile.io/d/1/RustBook.part1.rar',
           startImmediately: true,
@@ -50,14 +50,14 @@ test('MCP rdownloader_add_downloads mutates queue and merges failover mirrors', 
   assert.equal(res.nextPackages[0].items[0].mirrors.length, 2);
 });
 
-test('MCP rdownloader_import_hosters adds custom domains into hoster registry', () => {
+test('MCP blooddownloader_import_hosters adds custom domains into hoster registry', () => {
   const res = handleMcpRequest(
     {
       jsonrpc: '2.0',
       id: 4,
       method: 'tools/call',
       params: {
-        name: 'rdownloader_import_hosters',
+        name: 'blooddownloader_import_hosters',
         arguments: { domains: ['mcpvault.io', '1fichier.com'] },
       },
     },
@@ -74,12 +74,12 @@ test('MCP resources/read returns live hoster registry resource', () => {
       jsonrpc: '2.0',
       id: 5,
       method: 'resources/read',
-      params: { uri: 'rdownloader://hosters/registry' },
+      params: { uri: 'blooddownloader://hosters/registry' },
     },
     baseState
   );
   const result = res.response.result as { contents: { uri: string; text: string }[] };
-  assert.equal(result.contents[0].uri, 'rdownloader://hosters/registry');
+  assert.equal(result.contents[0].uri, 'blooddownloader://hosters/registry');
   const parsed = JSON.parse(result.contents[0].text) as { total: number };
   assert.ok(parsed.total >= 120);
 });

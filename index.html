@@ -1,33 +1,30 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>RDownloader — Gestionnaire de téléchargements Rust natif</title>
+    <meta name="color-scheme" content="dark light" />
+    <title>BloodDownloader — Gestionnaire de téléchargements natif en Blood</title>
     <meta
       name="description"
-      content="Gestionnaire de téléchargements multiplateforme pensé pour Rust natif (Windows, Linux, macOS) avec collecteur de liens intelligent, règles Packagizer et export du projet Cargo."
+      content="Gestionnaire de téléchargements natif écrit en Blood (Windows, Linux, macOS) avec collecteur de liens intelligent, 149 hébergeurs, règles Packagizer, conteneurs JDownloader et serveur MCP."
     />
-    <meta property="og:title" content="RDownloader — Gestionnaire de téléchargements Rust natif" />
+    <meta property="og:title" content="BloodDownloader — Gestionnaire de téléchargements natif en Blood" />
     <meta
       property="og:description"
-      content="Collecteur de liens intelligent, téléchargement multi-segments, règles Packagizer et code source Rust natif pour Windows, Linux et macOS."
+      content="Collecteur de liens intelligent, téléchargement multi-segments HTTP Range, 149 hébergeurs, règles Packagizer et binaire natif en Blood."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141820'/%3E%3Cpath d='M16 14h22l8 8v10l-7 7 8 11h5l-12 11-12-11h5l-6-9h-6v12l-5 5V22l12 12v-5l-7-7h15l4-4v-2l-4-4H16z' fill='%23EA580C'/%3E%3C/svg%3E"
-    />
+    <link rel="icon" type="image/png" href="./blooddownloader-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#F6F7F9] text-slate-900 antialiased dark:bg-[#0B0E14] dark:text-slate-100">
+  <body class="bg-[#F8F6F4] text-[#17161B] antialiased dark:bg-[#09090D] dark:text-[#F4F1EE]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

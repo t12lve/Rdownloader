@@ -1,4 +1,4 @@
-namespace rdownloader
+namespace blooddownloader
 
 /// Converts ASCII uppercase bytes (A-Z) to lowercase while preserving UTF-8 bytes intact.
 pub fn ascii_lower(s: str) -> str {

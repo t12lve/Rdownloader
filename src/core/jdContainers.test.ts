@@ -61,6 +61,6 @@ test('generateOsAssociationFile produces platform-specific association artifacts
 
   const linux = generateOsAssociationFile('linux', ['.dlc', '.rsdf', '.crawljob']);
   assert.ok(linux.filename.endsWith('.sh'));
-  assert.ok(linux.content.includes('xdg-mime default rdownloader.desktop'));
+  assert.ok(linux.content.includes('xdg-mime default blooddownloader.desktop'));
   assert.ok(linux.content.includes('application/x-jdownloader-dlc'));
 });

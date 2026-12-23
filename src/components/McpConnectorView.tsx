@@ -74,18 +74,18 @@ const CLIENT_CONFIGS: Record<ClientTarget, { label: string; filename: string; sn
 };
 
 const TOOL_PRESETS: Record<string, Record<string, unknown>> = {
-  rdownloader_list_downloads: { status: 'all' },
-  rdownloader_analyze_links: {
+  blooddownloader_list_downloads: { status: 'all' },
+  blooddownloader_analyze_links: {
     text: 'https://1fichier.com/?id=demo1&filename=Archive_Demo.part1.rar&utm_source=web https://gofile.io/d/demo/Archive_Demo.part1.rar',
   },
-  rdownloader_add_downloads: {
+  blooddownloader_add_downloads: {
     text: 'https://github.com/rust-lang/rust/releases/download/1.86.0/rustc-1.86.0-src.tar.gz',
     startImmediately: true,
   },
-  rdownloader_control_queue: { action: 'pause' },
-  rdownloader_list_hosters: { query: 'fichier', limit: 10 },
-  rdownloader_import_hosters: { domains: ['my-private-mirror.org', 'fastcdn.io'] },
-  rdownloader_test_packagizer: {
+  blooddownloader_control_queue: { action: 'pause' },
+  blooddownloader_list_hosters: { query: 'fichier', limit: 10 },
+  blooddownloader_import_hosters: { domains: ['my-private-mirror.org', 'fastcdn.io'] },
+  blooddownloader_test_packagizer: {
     url: 'https://huggingface.co/org/model/resolve/main/llama-3.3-Q4_K_M.gguf',
   },
 };
@@ -174,7 +174,7 @@ export const McpConnectorView: React.FC<McpConnectorViewProps> = ({
   const activeClient = CLIENT_CONFIGS[clientTab];
 
   return (
-    <div className="h-full overflow-auto bg-[#F3F5F8] dark:bg-[#090C12] p-5">
+    <div className="h-full overflow-auto bg-[#F8F6F4] dark:bg-[#09090D] p-5">
       <div className="max-w-6xl space-y-5">
         {/* Server Status & Client Configuration */}
         <section className="rd-surface rounded-xl p-5">
@@ -184,7 +184,7 @@ export const McpConnectorView: React.FC<McpConnectorViewProps> = ({
                 {t.mcpTitle}
               </h2>
               <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-2xl leading-relaxed">
-                Protocole JSON-RPC 2.0 (<span className="font-mono">MCP {MCP_PROTOCOL_VERSION}</span>) embarqué directement dans le binaire Rust natif (<span className="font-mono">rdownloader --mcp</span>) pour piloter vos téléchargements, votre collecteur intelligent et vos hébergeurs depuis tout client MCP.
+                Protocole JSON-RPC 2.0 (<span className="font-mono">MCP {MCP_PROTOCOL_VERSION}</span>) embarqué directement dans le binaire Rust natif (<span className="font-mono">blooddownloader --mcp</span>) pour piloter vos téléchargements, votre collecteur intelligent et vos hébergeurs depuis tout client MCP.
               </p>
             </div>
 
@@ -216,7 +216,7 @@ export const McpConnectorView: React.FC<McpConnectorViewProps> = ({
               <div
                 role="tablist"
                 aria-label="Client MCP à configurer"
-                className="inline-flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-[#0D111A] border border-slate-200/80 dark:border-white/[0.08]"
+                className="inline-flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-[#0E0F16] border border-slate-200/80 dark:border-white/[0.08]"
               >
                 {(Object.keys(CLIENT_CONFIGS) as ClientTarget[]).map((key) => (
                   <button
@@ -272,7 +272,7 @@ export const McpConnectorView: React.FC<McpConnectorViewProps> = ({
           <div className="lg:col-span-5 space-y-5">
             <div className="rd-surface rounded-xl overflow-hidden">
               <div className="px-4 py-3 border-b border-slate-200/80 dark:border-white/[0.08] flex items-center gap-2">
-                <Wrench className="w-4 h-4 text-[#D9531E]" />
+                <Wrench className="w-4 h-4 text-[#C41930]" />
                 <h3 className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                   Outils MCP exposés ({MCP_TOOLS.length})
                 </h3>
@@ -287,14 +287,14 @@ export const McpConnectorView: React.FC<McpConnectorViewProps> = ({
                       onClick={() => handleSelectTool(tool.name)}
                       className={`w-full text-left px-4 py-3 transition-colors ${
                         active
-                          ? 'bg-orange-50/80 dark:bg-orange-950/30'
+                          ? 'bg-rose-50/80 dark:bg-orange-950/30'
                           : 'hover:bg-slate-50/90 dark:hover:bg-white/[0.03]'
                       }`}
                     >
                       <p
                         className={`font-mono text-xs font-semibold ${
                           active
-                            ? 'text-[#C24515] dark:text-orange-400'
+                            ? 'text-[#9E1426] dark:text-rose-400'
                             : 'text-slate-900 dark:text-slate-100'
                         }`}
                       >
@@ -344,7 +344,7 @@ export const McpConnectorView: React.FC<McpConnectorViewProps> = ({
           <div className="lg:col-span-7 rd-surface rounded-xl flex flex-col overflow-hidden">
             <div className="px-4 py-3 border-b border-slate-200/80 dark:border-white/[0.08] flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Terminal className="w-4 h-4 text-[#D9531E]" />
+                <Terminal className="w-4 h-4 text-[#C41930]" />
                 <h3 className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                   Console d’essai MCP en direct
                 </h3>
@@ -363,7 +363,7 @@ export const McpConnectorView: React.FC<McpConnectorViewProps> = ({
                 rows={4}
                 value={argsText}
                 onChange={(e) => setArgsText(e.target.value)}
-                className="w-full px-3 py-2 font-mono text-xs rounded-lg border border-slate-300 dark:border-white/10 bg-[#F8F9FB] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#D9531E]"
+                className="w-full px-3 py-2 font-mono text-xs rounded-lg border border-slate-300 dark:border-white/10 bg-[#F8F9FB] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#C41930]"
               />
               {parseError && (
                 <p role="alert" className="text-xs text-red-600 dark:text-red-400">

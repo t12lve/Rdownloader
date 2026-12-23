@@ -1,4 +1,4 @@
-namespace rdownloader
+namespace blooddownloader
 
 @derive(std.Json)
 priv struct McpToolDesc {
@@ -104,7 +104,7 @@ pub fn handle_mcp_request(
     }
 
     if method == "initialize" {
-        let res = "{\"protocolVersion\":\"2025-03-26\",\"serverInfo\":{\"name\":\"rdownloader-blood-mcp\",\"version\":\"2.0.0\"},\"capabilities\":{\"tools\":{},\"resources\":{}}}"
+        let res = "{\"protocolVersion\":\"2025-03-26\",\"serverInfo\":{\"name\":\"blooddownloader-mcp\",\"version\":\"2.0.0\"},\"capabilities\":{\"tools\":{},\"resources\":{}}}"
         return .Some(wrap_rpc_result(id_json, res))
     }
 
@@ -115,13 +115,13 @@ pub fn handle_mcp_request(
     if method == "tools/list" {
         let res = McpToolsListResult {
             tools: [
-                McpToolDesc { name: "rdownloader_analyze_links", description: "Analyse et regroupe intelligemment des URLs (déduplication, miroirs, archives)" },
-                McpToolDesc { name: "rdownloader_list_hosters", description: "Interroge le registre complet des 149 hébergeurs" },
-                McpToolDesc { name: "rdownloader_import_hosters", description: "Importe de nouveaux domaines hébergeurs" },
-                McpToolDesc { name: "rdownloader_test_packagizer", description: "Évalue une URL contre les règles Packagizer" },
-                McpToolDesc { name: "rdownloader_parse_container", description: "Extrait les liens d'un conteneur JDownloader (.crawljob, .meta4, .dlc)" },
-                McpToolDesc { name: "rdownloader_benchmark_profiles", description: "Calcule les profils Discret / Moyen / Max à partir de métriques disque/réseau" },
-                McpToolDesc { name: "rdownloader_languages", description: "Liste les 20 langues prises en charge (incluant RTL)" },
+                McpToolDesc { name: "blooddownloader_analyze_links", description: "Analyse et regroupe intelligemment des URLs (déduplication, miroirs, archives)" },
+                McpToolDesc { name: "blooddownloader_list_hosters", description: "Interroge le registre complet des 149 hébergeurs" },
+                McpToolDesc { name: "blooddownloader_import_hosters", description: "Importe de nouveaux domaines hébergeurs" },
+                McpToolDesc { name: "blooddownloader_test_packagizer", description: "Évalue une URL contre les règles Packagizer" },
+                McpToolDesc { name: "blooddownloader_parse_container", description: "Extrait les liens d'un conteneur JDownloader (.crawljob, .meta4, .dlc)" },
+                McpToolDesc { name: "blooddownloader_benchmark_profiles", description: "Calcule les profils Discret / Moyen / Max à partir de métriques disque/réseau" },
+                McpToolDesc { name: "blooddownloader_languages", description: "Liste les 20 langues prises en charge (incluant RTL)" },
             ],
         }
         return .Some(wrap_rpc_result(id_json, std.json.encode(res)))
@@ -131,12 +131,12 @@ pub fn handle_mcp_request(
         let res = McpResourcesListResult {
             resources: [
                 McpResourceDesc {
-                    uri: "rdownloader://hosters/registry",
+                    uri: "blooddownloader://hosters/registry",
                     name: "Registre complet des hébergeurs",
                     mimeType: "application/json",
                 },
                 McpResourceDesc {
-                    uri: "rdownloader://packagizer/rules",
+                    uri: "blooddownloader://packagizer/rules",
                     name: "Règles Packagizer actives",
                     mimeType: "application/json",
                 },
@@ -150,7 +150,7 @@ pub fn handle_mcp_request(
             .Ok(u) => u
             .Err(_) => ""
         }
-        if uri == "rdownloader://hosters/registry" {
+        if uri == "blooddownloader://hosters/registry" {
             let payload = std.json.encode(McpHostersResult {
                 total: registry.plugins.len(),
                 hosters: registry.plugins.clone(),
@@ -158,7 +158,7 @@ pub fn handle_mcp_request(
             let uri_j = json_escape_str(uri)
             let text_j = json_escape_str(payload)
             return .Some(wrap_rpc_result(id_json, "{\"contents\":[{\"uri\":${uri_j},\"mimeType\":\"application/json\",\"text\":${text_j}}]}"))
-        } else if uri == "rdownloader://packagizer/rules" {
+        } else if uri == "blooddownloader://packagizer/rules" {
             let payload = std.json.encode(packagizer.rules)
             let uri_j = json_escape_str(uri)
             let text_j = json_escape_str(payload)
@@ -180,7 +180,7 @@ pub fn handle_mcp_request(
         }
         let args_opt = try params.get_field("arguments")
 
-        if tool_name == "rdownloader_analyze_links" {
+        if tool_name == "blooddownloader_analyze_links" {
             let text = match args_opt {
                 .Ok(.Some(a)) => (try { a.field("text")?.as_str()? }).ok() ?? ""
                 _ => ""
@@ -189,7 +189,7 @@ pub fn handle_mcp_request(
             return .Some(wrap_tool_text_result(id_json, std.json.encode(report)))
         }
 
-        if tool_name == "rdownloader_list_hosters" {
+        if tool_name == "blooddownloader_list_hosters" {
             let query = match args_opt {
                 .Ok(.Some(a)) => (try { a.field("query")?.as_str()? }).ok() ?? ""
                 _ => ""
@@ -202,7 +202,7 @@ pub fn handle_mcp_request(
             return .Some(wrap_tool_text_result(id_json, payload))
         }
 
-        if tool_name == "rdownloader_import_hosters" {
+        if tool_name == "blooddownloader_import_hosters" {
             let domains: Vec<str> = []
             if (args_opt) is .Ok(.Some(a)) {
                 if (try a.get_field("domains")) is .Ok(.Some(dom_cur)) {
@@ -219,7 +219,7 @@ pub fn handle_mcp_request(
             return .Some(wrap_tool_text_result(id_json, payload))
         }
 
-        if tool_name == "rdownloader_test_packagizer" {
+        if tool_name == "blooddownloader_test_packagizer" {
             let url = match args_opt {
                 .Ok(.Some(a)) => (try { a.field("url")?.as_str()? }).ok() ?? ""
                 _ => ""
@@ -240,7 +240,7 @@ pub fn handle_mcp_request(
             return .Some(wrap_tool_text_result(id_json, payload))
         }
 
-        if tool_name == "rdownloader_parse_container" {
+        if tool_name == "blooddownloader_parse_container" {
             let fname = match args_opt {
                 .Ok(.Some(a)) => (try { a.field("filename")?.as_str()? }).ok() ?? "links.crawljob"
                 _ => "links.crawljob"
@@ -253,7 +253,7 @@ pub fn handle_mcp_request(
             return .Some(wrap_tool_text_result(id_json, std.json.encode(parsed)))
         }
 
-        if tool_name == "rdownloader_benchmark_profiles" {
+        if tool_name == "blooddownloader_benchmark_profiles" {
             let disk_mbps: u64 = match args_opt {
                 .Ok(.Some(a)) => (try { a.field("disk_write_mbps")?.as_u64()? }).ok() ?? 500
                 _ => 500
@@ -274,7 +274,7 @@ pub fn handle_mcp_request(
             return .Some(wrap_tool_text_result(id_json, std.json.encode(report)))
         }
 
-        if tool_name == "rdownloader_languages" {
+        if tool_name == "blooddownloader_languages" {
             return .Some(wrap_tool_text_result(id_json, std.json.encode(supported_languages())))
         }
 

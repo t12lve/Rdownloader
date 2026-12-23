@@ -289,7 +289,7 @@ function parseEncodedContainer(
     }
   }
 
-  // 3. Whole-file Base64 (RDownloader / JDownloader unencrypted DLC/RSDF/JDC)
+  // 3. Whole-file Base64 (BloodDownloader / JDownloader unencrypted DLC/RSDF/JDC)
   if (urls.length === 0) {
     const decoded = decodeBase64Safe(rawContent);
     if (decoded) {
@@ -315,7 +315,7 @@ function parseEncodedContainer(
   // 4. Encrypted binary DLC/CCF/RSDF fallback diagnostic
   if (urls.length === 0) {
     notes.push(
-      'Conteneur chiffré détecté : utilisez le binaire Rust natif (rdownloader --open-container) ou déchiffrez la clé DLC locale.'
+      'Conteneur chiffré détecté : utilisez le binaire Rust natif (blooddownloader --open-container) ou déchiffrez la clé DLC locale.'
     );
   }
 
@@ -357,7 +357,7 @@ export function exportPackagesToCrawljob(packages: DownloadPackage[]): string {
       const jdPriority =
         pkg.priority === 'high' ? 'HIGH' : pkg.priority === 'low' ? 'LOW' : 'DEFAULT';
       return [
-        `# RDownloader Export -> JDownloader .crawljob`,
+        `# BloodDownloader Export -> JDownloader .crawljob`,
         `text=${urls}`,
         `packageName=${pkg.name}`,
         `downloadFolder=${pkg.destinationDir}`,
@@ -393,7 +393,7 @@ ${urlsXml}
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <metalink xmlns="urn:ietf:params:xml:ns:metalink">
-  <generator>RDownloader/1.0</generator>
+  <generator>BloodDownloader/1.0</generator>
 ${filesXml}
 </metalink>
 `;
@@ -401,13 +401,13 @@ ${filesXml}
 
 export function exportPackagesToDlc(packages: DownloadPackage[]): string {
   const payload = {
-    generator: 'RDownloader',
+    generator: 'BloodDownloader',
     version: '1.0',
-    packageName: packages[0]?.name ?? 'RDownloader Export',
+    packageName: packages[0]?.name ?? 'BloodDownloader Export',
     urls: packages.flatMap((pkg) => pkg.items.flatMap((it) => it.mirrors.map((m) => m.url))),
   };
   const encoded = encodeBase64Safe(JSON.stringify(payload, null, 2));
-  return `<dlc>\n  <header><generator>RDownloader</generator></header>\n  <content>${encoded}</content>\n</dlc>\n`;
+  return `<dlc>\n  <header><generator>BloodDownloader</generator></header>\n  <content>${encoded}</content>\n</dlc>\n`;
 }
 
 export interface OsAssociationArtifact {
@@ -428,26 +428,26 @@ export function generateOsAssociationFile(
     const extBlocks = activeSpecs
       .map(
         (s) => `[HKEY_CURRENT_USER\\Software\\Classes\\${s.ext}]
-@="RDownloader.Container"
+@="BloodDownloader.Container"
 "Content Type"="${s.mimeType}"`
       )
       .join('\n\n');
 
     return {
-      filename: 'rdownloader-windows-associations.reg',
+      filename: 'blooddownloader-windows-associations.reg',
       mimeType: 'text/plain;charset=utf-8',
-      summary: `Registre Windows HKCU associant ${activeSpecs.map((s) => s.ext).join(', ')} à rdownloader.exe`,
+      summary: `Registre Windows HKCU associant ${activeSpecs.map((s) => s.ext).join(', ')} à blooddownloader.exe`,
       content: `Windows Registry Editor Version 5.00
 
-; Association des conteneurs JDownloader avec RDownloader (Windows)
-[HKEY_CURRENT_USER\\Software\\Classes\\RDownloader.Container]
-@="Conteneur de téléchargements RDownloader / JDownloader"
+; Association des conteneurs JDownloader avec BloodDownloader (Windows)
+[HKEY_CURRENT_USER\\Software\\Classes\\BloodDownloader.Container]
+@="Conteneur de téléchargements BloodDownloader / JDownloader"
 
-[HKEY_CURRENT_USER\\Software\\Classes\\RDownloader.Container\\DefaultIcon]
-@="C:\\\\Program Files\\\\RDownloader\\\\rdownloader.exe,0"
+[HKEY_CURRENT_USER\\Software\\Classes\\BloodDownloader.Container\\DefaultIcon]
+@="C:\\\\Program Files\\\\BloodDownloader\\\\blooddownloader.exe,0"
 
-[HKEY_CURRENT_USER\\Software\\Classes\\RDownloader.Container\\shell\\open\\command]
-@="\\"C:\\\\Program Files\\\\RDownloader\\\\rdownloader.exe\\" --open-container \\"%1\\""
+[HKEY_CURRENT_USER\\Software\\Classes\\BloodDownloader.Container\\shell\\open\\command]
+@="\\"C:\\\\Program Files\\\\BloodDownloader\\\\blooddownloader.exe\\" --open-container \\"%1\\""
 
 ${extBlocks}
 `,
@@ -477,7 +477,7 @@ ${extBlocks}
       .join('\n');
 
     return {
-      filename: 'RDownloader-Info.plist.xml',
+      filename: 'BloodDownloader-Info.plist.xml',
       mimeType: 'application/xml;charset=utf-8',
       summary: `Déclaration macOS CFBundleDocumentTypes pour ${activeSpecs.map((s) => s.ext).join(', ')}`,
       content: `<?xml version="1.0" encoding="UTF-8"?>
@@ -485,7 +485,7 @@ ${extBlocks}
 <plist version="1.0">
 <dict>
   <key>CFBundleIdentifier</key>
-  <string>org.rdownloader.desktop</string>
+  <string>org.blooddownloader.desktop</string>
   <key>CFBundleDocumentTypes</key>
   <array>
 ${docTypes}
@@ -500,7 +500,7 @@ ${docTypes}
   const mimeXml = activeSpecs
     .map(
       (s) => `  <mime-type type="${s.mimeType}">
-    <comment>${s.label} (RDownloader / JDownloader)</comment>
+    <comment>${s.label} (BloodDownloader / JDownloader)</comment>
     <glob pattern="*${s.ext}"/>
   </mime-type>`
     )
@@ -508,11 +508,11 @@ ${docTypes}
 
   const mimeList = activeSpecs.map((s) => s.mimeType).join(';');
   const xdgDefaults = activeSpecs
-    .map((s) => `xdg-mime default rdownloader.desktop ${s.mimeType}`)
+    .map((s) => `xdg-mime default blooddownloader.desktop ${s.mimeType}`)
     .join('\n');
 
   return {
-    filename: 'install-rdownloader-mime-linux.sh',
+    filename: 'install-blooddownloader-mime-linux.sh',
     mimeType: 'text/x-shellscript;charset=utf-8',
     summary: `Script freedesktop.org (.desktop + MIME) pour ${activeSpecs.map((s) => s.ext).join(', ')}`,
     content: `#!/usr/bin/env bash
@@ -520,20 +520,20 @@ set -euo pipefail
 
 mkdir -p "$HOME/.local/share/mime/packages" "$HOME/.local/share/applications"
 
-cat <<'EOF' > "$HOME/.local/share/mime/packages/rdownloader-jd.xml"
+cat <<'EOF' > "$HOME/.local/share/mime/packages/blooddownloader-jd.xml"
 <?xml version="1.0" encoding="UTF-8"?>
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
 ${mimeXml}
 </mime-info>
 EOF
 
-cat <<'EOF' > "$HOME/.local/share/applications/rdownloader.desktop"
+cat <<'EOF' > "$HOME/.local/share/applications/blooddownloader.desktop"
 [Desktop Entry]
 Type=Application
-Name=RDownloader
+Name=BloodDownloader
 Comment=Gestionnaire de téléchargements natif Rust compatible JDownloader
-Exec=rdownloader --open-container %U
-Icon=rdownloader
+Exec=blooddownloader --open-container %U
+Icon=blooddownloader
 Terminal=false
 Categories=Network;FileTransfer;
 MimeType=${mimeList};
@@ -543,7 +543,7 @@ update-mime-database "$HOME/.local/share/mime"
 update-desktop-database "$HOME/.local/share/applications" || true
 ${xdgDefaults}
 
-echo "Associations JDownloader enregistrées pour RDownloader."
+echo "Associations JDownloader enregistrées pour BloodDownloader."
 `,
   };
 }
@@ -551,7 +551,7 @@ echo "Associations JDownloader enregistrées pour RDownloader."
 export const SAMPLE_CRAWLJOB_CONTENT = `# JDownloader FolderWatch (.crawljob) — Pack Blender 4K + Miroirs
 text=https://1fichier.com/?jd901&filename=Cinema_LUTs_Pack_4K.part1.rar\\nhttps://1fichier.com/?jd902&filename=Cinema_LUTs_Pack_4K.part2.rar\\nhttps://gofile.io/d/lut4k/Cinema_LUTs_Pack_4K.part1.rar\\nhttps://gofile.io/d/lut4k/Cinema_LUTs_Pack_4K.part2.rar
 packageName=Cinema LUTs Pack 4K (CrawlJob)
-downloadFolder=~/Téléchargements/RDownloader/Archives/Cinema_LUTs_4K
+downloadFolder=~/Téléchargements/BloodDownloader/Archives/Cinema_LUTs_4K
 priority=HIGH
 extractAfterDownload=TRUE
 autoStart=TRUE

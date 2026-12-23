@@ -2,7 +2,7 @@ import type { AppSettings, DownloadPackage, PackagizerRule } from './types';
 
 export const DEFAULT_SETTINGS: AppSettings = {
   platform: 'linux',
-  baseDownloadDir: '~/Téléchargements/RDownloader',
+  baseDownloadDir: '~/Téléchargements/BloodDownloader',
   maxConcurrentDownloads: 3,
   maxChunksPerFile: 8,
   speedLimitKBps: 0,
@@ -14,14 +14,14 @@ export const DEFAULT_SETTINGS: AppSettings = {
   autoMergeMirrors: true,
   autoStartGrabbedLinks: true,
   verifyChecksumsByDefault: true,
-  theme: 'light',
+  theme: 'dark',
   language: 'fr',
 };
 
 export const OS_PRESET_PATHS: Record<AppSettings['platform'], string> = {
-  windows: 'C:\\Users\\Alex\\Downloads\\RDownloader',
-  linux: '~/Téléchargements/RDownloader',
-  macos: '/Users/alex/Downloads/RDownloader',
+  windows: 'C:\\Users\\Alex\\Downloads\\BloodDownloader',
+  linux: '~/Téléchargements/BloodDownloader',
+  macos: '/Users/alex/Downloads/BloodDownloader',
 };
 
 export const DEFAULT_PACKAGIZER_RULES: PackagizerRule[] = [
@@ -55,7 +55,7 @@ export const DEFAULT_PACKAGIZER_RULES: PackagizerRule[] = [
   },
   {
     id: 'rule_github_dev',
-    name: 'Releases GitHub & Rust Toolchain',
+    name: 'Releases GitHub & Blood Toolchain',
     enabled: true,
     matchDomain: 'github.com,rust-lang.org',
     matchExtension: '',
@@ -101,7 +101,7 @@ export const INITIAL_DOWNLOAD_PACKAGES: DownloadPackage[] = [
   {
     id: 'pkg_seed_ubuntu',
     name: 'Ubuntu 26.04 LTS Desktop',
-    destinationDir: '~/Téléchargements/RDownloader/Systèmes/Ubuntu 26.04 LTS',
+    destinationDir: '~/Téléchargements/BloodDownloader/Systèmes/Ubuntu 26.04 LTS',
     priority: 'high',
     autoExtract: false,
     extracted: false,
@@ -176,7 +176,7 @@ export const INITIAL_DOWNLOAD_PACKAGES: DownloadPackage[] = [
   {
     id: 'pkg_seed_blender',
     name: 'Blender 4.4 Studio Assets',
-    destinationDir: '~/Téléchargements/RDownloader/Archives/Blender 4.4 Studio Assets',
+    destinationDir: '~/Téléchargements/BloodDownloader/Archives/Blender 4.4 Studio Assets',
     priority: 'normal',
     autoExtract: true,
     extracted: false,
@@ -258,21 +258,21 @@ export const INITIAL_DOWNLOAD_PACKAGES: DownloadPackage[] = [
   },
   {
     id: 'pkg_seed_rust',
-    name: 'Rust Toolchain 1.86.0',
-    destinationDir: '~/Téléchargements/RDownloader/Développement/Rust Toolchain 1.86.0',
+    name: 'Blood Toolchain 0.0.19',
+    destinationDir: '~/Téléchargements/BloodDownloader/Développement/Blood Toolchain 0.0.19',
     priority: 'high',
     autoExtract: true,
     extracted: true,
     expanded: false,
-    matchedRules: ['Releases GitHub & Rust Toolchain'],
+    matchedRules: ['Releases GitHub & Blood Toolchain'],
     createdAt: Date.now() - 360_000,
     items: [
       {
         id: 'dl_seed_rust_linux',
-        filename: 'rust-1.86.0-x86_64-unknown-linux-gnu.tar.xz',
-        url: 'https://static.rust-lang.org/dist/rust-1.86.0-x86_64-unknown-linux-gnu.tar.xz',
-        hosterId: 'rustlang',
-        hosterName: 'Rust Forge',
+        filename: 'blood-0.0.19-linux-x86_64.tar.gz',
+        url: 'https://static.rust-lang.org/dist/blood-0.0.19-linux-x86_64.tar.gz',
+        hosterId: 'github',
+        hosterName: 'GitHub Releases',
         category: 'Archive',
         sizeBytes: 245_000_000,
         downloadedBytes: 245_000_000,
@@ -283,9 +283,9 @@ export const INITIAL_DOWNLOAD_PACKAGES: DownloadPackage[] = [
         chunkProgress: [1, 1, 1, 1, 1, 1, 1, 1],
         mirrors: [
           {
-            url: 'https://static.rust-lang.org/dist/rust-1.86.0-x86_64-unknown-linux-gnu.tar.xz',
-            hosterId: 'rustlang',
-            hosterName: 'Rust Forge',
+            url: 'https://static.rust-lang.org/dist/blood-0.0.19-linux-x86_64.tar.gz',
+            hosterId: 'github',
+            hosterName: 'GitHub Releases',
             status: 'online',
           },
         ],
@@ -301,7 +301,7 @@ export const INITIAL_DOWNLOAD_PACKAGES: DownloadPackage[] = [
   {
     id: 'pkg_seed_mirror_err',
     name: 'Dataset Sentinel-2 Europe',
-    destinationDir: '~/Téléchargements/RDownloader/Dataset Sentinel-2 Europe',
+    destinationDir: '~/Téléchargements/BloodDownloader/Dataset Sentinel-2 Europe',
     priority: 'low',
     autoExtract: false,
     extracted: false,

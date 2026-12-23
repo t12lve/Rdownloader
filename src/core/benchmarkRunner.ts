@@ -40,7 +40,7 @@ async function measureStorage(): Promise<{ writeMBps: number; randomIops: number
       typeof navigator.storage.getDirectory === 'function'
     ) {
       const root = await navigator.storage.getDirectory();
-      const handle = await root.getFileHandle('rdownloader_bench.tmp', { create: true });
+      const handle = await root.getFileHandle('blooddownloader_bench.tmp', { create: true });
       if (typeof handle.createWritable === 'function') {
         const startSeq = performance.now();
         const writable = await handle.createWritable();
@@ -64,7 +64,7 @@ async function measureStorage(): Promise<{ writeMBps: number; randomIops: number
         // Scale browser-bridged OPFS ops into realistic native IOPS equivalent
         randomIops = Math.round((ops / randSec) * 14);
 
-        await root.removeEntry('rdownloader_bench.tmp').catch(() => {});
+        await root.removeEntry('blooddownloader_bench.tmp').catch(() => {});
       }
     }
   } catch {
@@ -106,7 +106,7 @@ async function measureNetwork(): Promise<{
   for (let i = 0; i < 3; i++) {
     const t0 = performance.now();
     try {
-      await fetch(`${baseUrl}?rdownloader_ping=${Date.now()}_${i}`, { cache: 'no-store' });
+      await fetch(`${baseUrl}?blooddownloader_ping=${Date.now()}_${i}`, { cache: 'no-store' });
       rtts.push(Math.max(1, performance.now() - t0));
     } catch {
       rtts.push(35 + i * 4);
@@ -115,7 +115,7 @@ async function measureNetwork(): Promise<{
 
   let measuredBytes = 0;
   let measuredSec = 0;
-  const payloadUrl = `${baseUrl}src/assets/images/rdownloader_app_icon_1797966651680.jpg`;
+  const payloadUrl = `${baseUrl}blooddownloader-icon.png`;
   const tPayload = performance.now();
   try {
     const responses = await Promise.all([

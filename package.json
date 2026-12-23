@@ -1,8 +1,8 @@
 {
-  "name": "rdownloader",
+  "name": "blooddownloader",
   "private": true,
-  "version": "2.0.0",
-  "description": "Gestionnaire de téléchargements multiplateforme natif Rust (Windows, Linux, macOS) avec interface web interactive, collecteur de liens intelligent, Packagizer et serveur MCP.",
+  "version": "2.1.0",
+  "description": "Gestionnaire de téléchargements multiplateforme natif en Blood (Windows, Linux, macOS) avec interface web interactive, collecteur de liens intelligent, Packagizer et serveur MCP.",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",

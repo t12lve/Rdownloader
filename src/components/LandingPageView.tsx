@@ -1,14 +1,18 @@
 import React, { useState } from 'react';
 import {
-  RDOWNLOADER_VERSION,
+  BLOODDOWNLOADER_VERSION,
   downloadGitHubPagesZip,
   downloadWindowsInstallerZip,
 } from '../core/installerBuilder';
-import { RDownloaderLogo } from './RDownloaderLogo';
+import { BloodDownloaderLogo } from './RDownloaderLogo';
 
-const BASE_URL = import.meta.env?.BASE_URL ?? '/';
+const BASE_URL = import.meta.env?.BASE_URL ?? './';
 const APP_PREVIEW_PNG_URL = `${BASE_URL}docs/app-preview.png`;
 const APP_PREVIEW_WEBP_URL = `${BASE_URL}docs/app-preview.webp`;
+const HERO_SPLASH_WEBP_URL = `${BASE_URL}docs/hero-splash.webp`;
+const HERO_SPLASH_JPG_URL = `${BASE_URL}docs/hero-splash.jpg`;
+const CTA_RIBBON_WEBP_URL = `${BASE_URL}docs/cta-ribbon.webp`;
+const CTA_RIBBON_JPG_URL = `${BASE_URL}docs/cta-ribbon.jpg`;
 const DOCS_PREVIEW_URL = `${BASE_URL}docs/index.html`;
 
 type PlatformTab = 'windows' | 'linux' | 'macos';
@@ -27,12 +31,12 @@ const FEATURES = [
   {
     num: '02',
     title: 'Fusion automatique des miroirs',
-    copy: 'Un même fichier présent sur 1Fichier et Gofile est fusionné sur une seule entrée. En cas de coupure ou de quota atteint, RDownloader bascule tout seul sur le miroir de secours.',
+    copy: 'Un même fichier présent sur 1Fichier et Gofile est fusionné sur une seule entrée. En cas de coupure ou de quota atteint, BloodDownloader bascule tout seul sur le miroir de secours.',
   },
   {
     num: '03',
     title: 'Moteur HTTP Range, SHA-256 & anti-veille',
-    copy: 'Téléchargements multi-segments calibrés par le benchmark intégré (Discret, Moyen, Max), vérification SHA-256 et maintien éveillé natif sous Windows, Linux et macOS.',
+    copy: 'Téléchargements multi-segments calibrés par le benchmark intégré (Discret, Moyen, Max), vérification SHA-256 + BLAKE3 et maintien éveillé natif sous Windows, Linux et macOS.',
   },
   {
     num: '04',
@@ -46,8 +50,8 @@ const FEATURES = [
   },
   {
     num: '06',
-    title: 'Serveur MCP & suivi de volume',
-    copy: 'Lancez rdownloader --mcp pour piloter la file en JSON-RPC 2.0 (7 outils stdio) depuis Claude Desktop, Cursor ou VS Code, et exportez vos bilans mensuels en PNG.',
+    title: 'Serveur MCP & bilans annuels',
+    copy: 'Lancez blooddownloader --mcp pour piloter la file en JSON-RPC 2.0 (7 outils stdio) depuis Claude Desktop, Cursor ou VS Code, et exportez vos bilans mensuels en PNG.',
   },
 ] as const;
 
@@ -107,32 +111,32 @@ const SCENARIOS: Record<
 const COMPARE_ROWS = [
   {
     label: 'Runtime & démarrage',
-    rd: 'Binaire natif Blood (2,3 Mo), ouverture instantanée sans JVM',
+    bd: 'Binaire natif Blood (2,3 Mo), ouverture instantanée sans JVM',
     jd: 'Machine virtuelle Java (JVM) obligatoire',
   },
   {
     label: 'Mémoire vive',
-    rd: 'Empreinte légère, conçu pour tourner en fond sans ralentir le PC',
+    bd: 'Empreinte légère, conçu pour tourner en fond sans ralentir le PC',
     jd: 'Plusieurs centaines de Mo de RAM occupés par la JVM',
   },
   {
     label: 'Installeur & transparence',
-    rd: '100 % open source (MIT / Apache-2.0), zéro adware, zéro télémétrie',
+    bd: '100 % open source (MIT / Apache-2.0), zéro adware, zéro télémétrie',
     jd: 'Installeur principal livré avec offres tierces (sauf build sans pub)',
   },
   {
     label: 'Conteneurs pris en charge',
-    rd: '.dlc, .crawljob, .meta4, .metalink, .ccf, .rsdf, .jdc',
+    bd: '.dlc, .crawljob, .meta4, .metalink, .ccf, .rsdf, .jdc',
     jd: '.dlc, .crawljob, .ccf, .rsdf',
   },
   {
     label: 'Automatisation IA (MCP)',
-    rd: 'Serveur MCP stdio intégré (7 outils JSON-RPC 2.0)',
+    bd: 'Serveur MCP stdio intégré (7 outils JSON-RPC 2.0)',
     jd: 'Absent nativement',
   },
   {
     label: 'Désinstallation Windows',
-    rd: 'Entrée standard Paramètres > Applications + nettoyage complet du registre',
+    bd: 'Entrée standard Paramètres > Applications + nettoyage complet du registre',
     jd: 'Désinstalleur Java dédié',
   },
 ] as const;
@@ -150,39 +154,39 @@ const PLATFORM_TABS: Record<
 > = {
   windows: {
     tabLabel: 'Windows (x64)',
-    heading: `Installeur Windows x64 — v${RDOWNLOADER_VERSION}`,
-    copy: 'Installation propre dans C:\\Program Files\\RDownloader avec icône multi-résolution, raccourcis Menu Démarrer/Bureau et désinstalleur Windows standard.',
+    heading: `Installeur Windows x64 — v${BLOODDOWNLOADER_VERSION}`,
+    copy: 'Installation propre dans C:\\Program Files\\BloodDownloader avec icône rubis multi-résolution, raccourcis Menu Démarrer/Bureau et désinstalleur Windows standard.',
     bullets: [
       'Associe automatiquement .dlc, .crawljob, .meta4, .ccf et .rsdf',
       'Anti-veille natif via Win32 SetThreadExecutionState',
       'Désinstallation propre depuis Paramètres > Applications',
     ],
     cmdLabel: 'PowerShell (installation rapide)',
-    cmd: 'powershell -ExecutionPolicy Bypass -File .\\RDownloader-Setup.ps1',
+    cmd: 'powershell -ExecutionPolicy Bypass -File .\\BloodDownloader-Setup.ps1',
   },
   linux: {
     tabLabel: 'Linux (x64)',
-    heading: `Binaire natif Blood Linux x86_64 — v${RDOWNLOADER_VERSION}`,
+    heading: `Binaire natif Blood Linux x86_64 — v${BLOODDOWNLOADER_VERSION}`,
     copy: 'Exécutable ELF natif (2,3 Mo) compilé avec Blood + Clang/LLD. Zéro JVM, HTTP Range parallèle, empreintes SHA-256 + BLAKE3 et serveur MCP intégré.',
     bullets: [
       'Zéro dépendance JVM — binaire natif autonome de 2,3 Mo',
-      'Mode serveur MCP natif : ./rdownloader --mcp',
+      'Mode serveur MCP natif : ./blooddownloader --mcp',
       'Compilable localement depuis native/ avec blood build',
     ],
     cmdLabel: 'Compilation native depuis les sources (Blood)',
-    cmd: 'git clone https://github.com/t12lve/Rdownloader.git\ncd Rdownloader/native && blood build -o rdownloader',
+    cmd: 'git clone https://github.com/t12lve/Rdownloader.git\ncd Rdownloader/native && blood build -o blooddownloader',
   },
   macos: {
     tabLabel: 'macOS (Apple Silicon)',
-    heading: `Binaire natif Blood macOS Apple Silicon (arm64) — v${RDOWNLOADER_VERSION}`,
+    heading: `Binaire natif Blood macOS Apple Silicon (arm64) — v${BLOODDOWNLOADER_VERSION}`,
     copy: 'Compilé nativement pour puces Apple Silicon avec Blood v0.0.19 et Xcode Command Line Tools.',
     bullets: [
       'Démarrage instantané, aucune émulation Rosetta ni JVM',
-      'Compatible Claude Desktop & Cursor via rdownloader --mcp',
+      'Compatible Claude Desktop & Cursor via blooddownloader --mcp',
       'Code source ouvert vérifiable sur GitHub',
     ],
     cmdLabel: 'Compilation native Apple Silicon (Blood)',
-    cmd: 'git clone https://github.com/t12lve/Rdownloader.git\ncd Rdownloader/native && blood build -o rdownloader',
+    cmd: 'git clone https://github.com/t12lve/Rdownloader.git\ncd Rdownloader/native && blood build -o blooddownloader',
   },
 };
 
@@ -199,8 +203,8 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ onNotify }) =>
   const handleDownloadInstaller = async () => {
     setDownloadingInstaller(true);
     try {
-      await downloadWindowsInstallerZip(RDOWNLOADER_VERSION);
-      onNotify(`Kit Windows v${RDOWNLOADER_VERSION} téléchargé`);
+      await downloadWindowsInstallerZip(BLOODDOWNLOADER_VERSION);
+      onNotify(`Kit Windows BloodDownloader v${BLOODDOWNLOADER_VERSION} téléchargé`);
     } finally {
       setDownloadingInstaller(false);
     }
@@ -209,8 +213,8 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ onNotify }) =>
   const handleExportGitHubPages = async () => {
     setExportingPages(true);
     try {
-      await downloadGitHubPagesZip(APP_PREVIEW_PNG_URL, RDOWNLOADER_VERSION);
-      onNotify('Archive GitHub Pages (docs/ + workflows) exportée');
+      await downloadGitHubPagesZip(APP_PREVIEW_PNG_URL, BLOODDOWNLOADER_VERSION);
+      onNotify('Archive GitHub Pages BloodDownloader (docs/ + workflows) exportée');
     } finally {
       setExportingPages(false);
     }
@@ -228,21 +232,25 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ onNotify }) =>
   };
 
   return (
-    <div className="h-full overflow-y-auto overflow-x-hidden bg-[#f8fafc] text-[#0f172a]">
+    <div className="h-full overflow-y-auto overflow-x-hidden bg-[#0A090E] text-[#F4F1EE]">
       {/* Sticky Preview Utility Bar */}
-      <div className="sticky top-0 z-20 border-b border-slate-200 bg-[#f8fafc]/95 backdrop-blur px-6 py-3">
+      <div className="sticky top-0 z-20 border-b border-white/[0.09] bg-[#0A090E]/90 backdrop-blur-md px-6 py-3">
         <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="inline-flex items-center gap-2.5">
-            <RDownloaderLogo size={24} className="shrink-0" />
-            <span className="font-bold text-slate-900 tracking-tight">RDownloader</span>
-            <span className="text-xs font-mono text-slate-500">Aperçu GitHub Pages · v{RDOWNLOADER_VERSION}</span>
+            <BloodDownloaderLogo size={26} />
+            <span className="font-editorial text-xl font-bold tracking-wide text-[#F4F1EE]">
+              <span className="text-[#E5485B]">Blood</span>Downloader
+            </span>
+            <span className="text-xs font-mono text-[#8B899E]">
+              Aperçu GitHub Pages · v{BLOODDOWNLOADER_VERSION}
+            </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handleExportGitHubPages}
               disabled={exportingPages}
-              className="px-3 py-1.5 rounded-md border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-800 transition-colors disabled:opacity-60"
+              className="px-3 py-1.5 rounded-md border border-white/15 bg-[#171622] hover:bg-[#1E1D2D] text-xs font-semibold text-[#F4F1EE] transition-colors disabled:opacity-60"
             >
               {exportingPages ? 'Export…' : 'Exporter docs/ (ZIP)'}
             </button>
@@ -250,7 +258,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ onNotify }) =>
               href={DOCS_PREVIEW_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-3 py-1.5 rounded-md bg-[#c2410c] hover:bg-[#9a3412] text-xs font-semibold text-white transition-colors"
+              className="px-3 py-1.5 rounded-md bg-[#A81428] hover:bg-[#C41930] text-xs font-semibold text-white transition-colors"
             >
               Ouvrir la page statique ↗
             </a>
@@ -258,89 +266,124 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ onNotify }) =>
         </div>
       </div>
 
-      {/* HERO */}
-      <section className="px-6 py-14 max-w-5xl mx-auto">
-        <div className="max-w-3xl mx-auto text-center">
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.1]">
-            Téléchargez à plein débit. Sans Java, sans pub, sans lourdeur.
-          </h1>
-          <p className="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed">
-            RDownloader est un gestionnaire de téléchargements natif écrit en Blood (binaire de 2,3 Mo) pour Linux,
-            macOS et Windows. Collez vos liens en vrac ou ouvrez un fichier <code className="font-mono text-sm bg-slate-200/70 px-1.5 py-0.5 rounded">.dlc</code> :
-            il nettoie les traqueurs, fusionne les miroirs de secours, télécharge en parallèle sur plusieurs segments et
-            vérifie vos fichiers en SHA-256 + BLAKE3.
-          </p>
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={handleDownloadInstaller}
-              disabled={downloadingInstaller}
-              className="px-5 py-3 rounded-lg bg-[#c2410c] hover:bg-[#9a3412] text-white text-sm font-semibold transition-colors disabled:opacity-60 cursor-pointer"
-            >
-              {downloadingInstaller ? 'Préparation…' : 'Télécharger pour Windows (x64)'}
-            </button>
-            <a
-              href="https://github.com/t12lve/Rdownloader/releases/latest"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-5 py-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-900 text-sm font-semibold transition-colors"
-            >
-              Releases GitHub (Blood natif)
-            </a>
-          </div>
-        </div>
-
-        {/* Real App Screenshot Showcase */}
-        <figure className="mt-10 rounded-xl border border-slate-800 bg-[#0b0e14] shadow-2xl overflow-hidden">
-          <div
-            className="flex items-center justify-between px-4 py-2.5 bg-[#111622] border-b border-slate-800 text-xs font-mono text-slate-400"
-            aria-hidden="true"
-          >
-            <div className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-slate-700" />
-              <span className="w-2.5 h-2.5 rounded-full bg-slate-700" />
-              <span className="w-2.5 h-2.5 rounded-full bg-slate-700" />
-            </div>
-            <span>rdownloader — Téléchargements actifs · 149 hébergeurs</span>
-            <span>v{RDOWNLOADER_VERSION}</span>
-          </div>
+      {/* HERO WITH CRIMSON LACQUER SPLASHES */}
+      <section className="relative isolate px-6 py-16 overflow-hidden">
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-[560px] -z-10 overflow-hidden"
+          style={{
+            maskImage: 'linear-gradient(to bottom, transparent 0%, #000 12%, #000 72%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, #000 12%, #000 72%, transparent 100%)',
+          }}
+          aria-hidden="true"
+        >
           <picture>
-            <source srcSet={APP_PREVIEW_WEBP_URL} type="image/webp" />
+            <source srcSet={HERO_SPLASH_WEBP_URL} type="image/webp" />
             <img
-              src={APP_PREVIEW_PNG_URL}
-              alt="Capture réelle de l'interface RDownloader téléchargeant Ubuntu 26.04 ISO sur 8 segments et Blender 4.4 Assets sur 1Fichier"
-              width={1440}
-              height={860}
-              className="w-full h-auto block"
+              src={HERO_SPLASH_JPG_URL}
+              alt=""
+              width={1344}
+              height={756}
+              className="w-full h-full object-cover object-top opacity-85"
             />
           </picture>
-        </figure>
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse 56% 72% at 50% 40%, rgba(10,9,14,0.88) 0%, rgba(10,9,14,0.52) 60%, rgba(10,9,14,0.08) 100%)',
+            }}
+          />
+        </div>
+
+        <div className="max-w-5xl mx-auto">
+          <div className="max-w-3xl mx-auto text-center">
+            <h1 className="font-editorial text-4xl sm:text-6xl font-bold tracking-tight text-[#F4F1EE] leading-[1.04]">
+              Téléchargez à pleine vitesse.
+              <br />
+              Sans Java, <em className="italic font-semibold text-[#E5485B]">sans lourdeur.</em>
+            </h1>
+            <p className="mt-5 text-base sm:text-lg text-[#A7A6B8] leading-relaxed">
+              BloodDownloader est un gestionnaire de téléchargements natif écrit en{' '}
+              <strong className="text-[#F4F1EE]">Blood</strong> (binaire de 2,3 Mo) pour Linux, macOS et Windows.
+              Collez vos liens en vrac ou ouvrez un fichier{' '}
+              <code className="font-mono text-sm bg-white/[0.07] border border-white/10 px-1.5 py-0.5 rounded text-[#F4F1EE]">
+                .dlc
+              </code>{' '}
+              : il nettoie les traqueurs, fusionne les miroirs de secours, télécharge en parallèle sur plusieurs
+              segments et vérifie vos fichiers en SHA-256 + BLAKE3.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={handleDownloadInstaller}
+                disabled={downloadingInstaller}
+                className="rd-btn-primary px-5 py-3 rounded-lg text-sm font-semibold disabled:opacity-60 cursor-pointer"
+              >
+                {downloadingInstaller ? 'Préparation…' : 'Télécharger pour Windows (x64)'}
+              </button>
+              <a
+                href="https://github.com/t12lve/Rdownloader/releases/latest"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-5 py-3 rounded-lg border border-white/18 bg-[#171622] hover:bg-[#1E1D2D] text-[#F4F1EE] text-sm font-semibold transition-colors"
+              >
+                Releases GitHub (Blood natif)
+              </a>
+            </div>
+          </div>
+
+          {/* Real App Screenshot Showcase */}
+          <figure className="mt-12 rounded-xl border border-white/12 bg-[#09090D] shadow-2xl overflow-hidden">
+            <div
+              className="flex items-center justify-between px-4 py-2.5 bg-[#111018] border-b border-white/[0.08] text-xs font-mono text-[#A7A6B8]"
+              aria-hidden="true"
+            >
+              <div className="inline-flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#A81428]" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#2B293A]" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#2B293A]" />
+              </div>
+              <span>blooddownloader — Téléchargements actifs · 149 hébergeurs</span>
+              <span>v{BLOODDOWNLOADER_VERSION}</span>
+            </div>
+            <picture>
+              <source srcSet={APP_PREVIEW_WEBP_URL} type="image/webp" />
+              <img
+                src={APP_PREVIEW_PNG_URL}
+                alt="Capture réelle de l'interface BloodDownloader téléchargeant Ubuntu 26.04 ISO sur 8 segments et Blender 4.4 Assets sur 1Fichier"
+                width={1440}
+                height={860}
+                className="w-full h-auto block"
+              />
+            </picture>
+          </figure>
+        </div>
       </section>
 
       {/* KEY METRICS */}
-      <section className="border-y border-slate-200 bg-white px-6">
-        <div className="max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+      <section className="border-y border-white/[0.09] bg-[#111018] px-6">
+        <div className="max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08]">
           <div className="py-6 sm:px-5 first:sm:pl-0">
-            <p className="text-xl font-extrabold text-slate-900 tracking-tight">0 Mo de JVM</p>
-            <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+            <p className="font-editorial text-2xl font-bold text-[#F4F1EE]">0 Mo de JVM</p>
+            <p className="mt-1 text-xs text-[#A7A6B8] leading-relaxed">
               Binaire Blood natif (2,3 Mo). Démarrage instantané, sans Java ni publicité.
             </p>
           </div>
           <div className="py-6 sm:px-5">
-            <p className="text-xl font-extrabold text-slate-900 tracking-tight">149 hébergeurs</p>
-            <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+            <p className="font-editorial text-2xl font-bold text-[#F4F1EE]">149 hébergeurs</p>
+            <p className="mt-1 text-xs text-[#A7A6B8] leading-relaxed">
               1Fichier, Gofile, MEGA, Pixeldrain, Real-Debrid, HuggingFace Hub, GitHub…
             </p>
           </div>
           <div className="py-6 sm:px-5">
-            <p className="text-xl font-extrabold text-slate-900 tracking-tight">Multi-segments</p>
-            <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+            <p className="font-editorial text-2xl font-bold text-[#F4F1EE]">Multi-segments</p>
+            <p className="mt-1 text-xs text-[#A7A6B8] leading-relaxed">
               Requêtes HTTP Range parallèles + empreintes SHA-256 &amp; BLAKE3.
             </p>
           </div>
           <div className="py-6 sm:px-5 last:sm:pr-0">
-            <p className="text-xl font-extrabold text-slate-900 tracking-tight">20 langues &amp; MCP</p>
-            <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+            <p className="font-editorial text-2xl font-bold text-[#F4F1EE]">20 langues &amp; MCP</p>
+            <p className="mt-1 text-xs text-[#A7A6B8] leading-relaxed">
               Support RTL complet et serveur MCP stdio pour Claude Desktop / Cursor.
             </p>
           </div>
@@ -348,36 +391,38 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ onNotify }) =>
       </section>
 
       {/* CONCRETE FEATURES */}
-      <section className="px-6 py-14 max-w-5xl mx-auto">
-        <p className="text-xs font-mono font-semibold uppercase tracking-wider text-[#c2410c]">
+      <section className="px-6 py-16 max-w-5xl mx-auto">
+        <p className="text-xs font-mono font-semibold uppercase tracking-widest text-[#D4AF7A]">
           Ce que fait le logiciel
         </p>
-        <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-          Conçu pour récupérer des fichiers vite, proprement et sans surveillance.
+        <h2 className="mt-2 font-editorial text-3xl sm:text-4xl font-bold text-[#F4F1EE]">
+          Taillé pour récupérer vos fichiers vite, proprement et sans surveillance.
         </h2>
 
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 border-t border-slate-200">
+        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 border-t border-white/[0.09]">
           {FEATURES.map((item, idx) => (
             <article
               key={item.num}
-              className={`py-6 border-b border-slate-200 ${idx % 2 === 1 ? 'md:pl-8 md:border-l' : 'md:pr-8'}`}
+              className={`py-7 border-b border-white/[0.09] ${
+                idx % 2 === 1 ? 'md:pl-8 md:border-l md:border-white/[0.09]' : 'md:pr-8'
+              }`}
             >
-              <span className="font-mono text-xs font-semibold text-[#c2410c]">{item.num}</span>
-              <h3 className="mt-1.5 text-lg font-bold text-slate-900">{item.title}</h3>
-              <p className="mt-2 text-sm text-slate-600 leading-relaxed">{item.copy}</p>
+              <span className="font-mono text-xs font-semibold text-[#D4AF7A]">{item.num}</span>
+              <h3 className="mt-1.5 font-editorial text-2xl font-bold text-[#F4F1EE]">{item.title}</h3>
+              <p className="mt-2 text-sm text-[#A7A6B8] leading-relaxed">{item.copy}</p>
             </article>
           ))}
         </div>
       </section>
 
       {/* INTERACTIVE BEFORE / AFTER LINKGRABBER */}
-      <section className="border-y border-slate-200 bg-white px-6 py-14">
+      <section className="border-y border-white/[0.09] bg-[#111018] px-6 py-16">
         <div className="max-w-5xl mx-auto">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-mono font-semibold uppercase tracking-wider text-[#c2410c]">En pratique</p>
-              <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900">
-                Collez du texte en vrac. Obtenez un paquet propre.
+              <p className="text-xs font-mono font-semibold uppercase tracking-widest text-[#D4AF7A]">En pratique</p>
+              <h2 className="mt-1.5 font-editorial text-3xl font-bold text-[#F4F1EE]">
+                Collez du texte en vrac. Obtenez un paquet prêt à partir.
               </h2>
             </div>
             <div className="inline-flex flex-wrap gap-2" role="group" aria-label="Exemples LinkGrabber">
@@ -387,10 +432,10 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ onNotify }) =>
                   type="button"
                   onClick={() => setScenario(key)}
                   aria-pressed={scenario === key}
-                  className={`px-3 py-1.5 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${
+                  className={`px-3.5 py-2 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${
                     scenario === key
-                      ? 'bg-slate-900 border-slate-900 text-white'
-                      : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+                      ? 'bg-[#A81428] border-[#C41930] text-white'
+                      : 'bg-[#0A090E] border-white/15 text-[#A7A6B8] hover:text-[#F4F1EE]'
                   }`}
                 >
                   {SCENARIOS[key].label}
@@ -400,8 +445,8 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ onNotify }) =>
           </div>
 
           <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div className="rounded-lg border border-slate-800 bg-[#0b0e14] text-slate-100 overflow-hidden flex flex-col">
-              <div className="px-4 py-2.5 bg-[#131822] border-b border-slate-800 flex items-center justify-between text-xs font-mono text-slate-400">
+            <div className="rounded-lg border border-white/[0.09] bg-[#0A090E] text-[#D6D4E3] overflow-hidden flex flex-col">
+              <div className="px-4 py-2.5 bg-white/[0.02] border-b border-white/[0.08] flex items-center justify-between text-xs font-mono text-[#8B899E]">
                 <span>ENTRÉE PRESSE-PAPIERS (BRUTE)</span>
                 <span>{activeScenario.inCount}</span>
               </div>
@@ -410,15 +455,15 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ onNotify }) =>
               </pre>
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-white overflow-hidden flex flex-col">
-              <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs font-mono text-slate-600">
-                <span>PAQUET GÉNÉRÉ PAR RDOWNLOADER</span>
+            <div className="rounded-lg border border-[#C41930]/35 bg-[#171622] overflow-hidden flex flex-col">
+              <div className="px-4 py-2.5 bg-white/[0.02] border-b border-[#C41930]/25 flex items-center justify-between text-xs font-mono text-[#D4AF7A]">
+                <span>PAQUET GÉNÉRÉ PAR BLOODDOWNLOADER</span>
                 <span>{activeScenario.outBadge}</span>
               </div>
               <div className="p-4 flex flex-col gap-3 flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-base font-bold text-slate-900">{activeScenario.pkgName}</h3>
-                  <span className="text-xs font-mono px-2 py-0.5 rounded bg-orange-50 border border-orange-200 text-[#c2410c]">
+                  <h3 className="font-editorial text-2xl font-bold text-[#F4F1EE]">{activeScenario.pkgName}</h3>
+                  <span className="text-xs font-mono px-2.5 py-0.5 rounded bg-[#B8162C]/15 border border-[#C41930]/35 text-[#F8B4BE]">
                     {activeScenario.route}
                   </span>
                 </div>
@@ -426,14 +471,14 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ onNotify }) =>
                   {activeScenario.files.map((file) => (
                     <li
                       key={file.name}
-                      className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-md border border-slate-200 bg-slate-50 text-xs font-mono"
+                      className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-md border border-white/[0.08] bg-[#0A090E] text-xs font-mono"
                     >
-                      <span className="font-semibold text-slate-900">{file.name}</span>
-                      <span className="text-slate-600">{file.meta}</span>
+                      <span className="font-semibold text-[#F4F1EE]">{file.name}</span>
+                      <span className="text-[#A7A6B8]">{file.meta}</span>
                     </li>
                   ))}
                 </ul>
-                <div className="pt-2.5 border-t border-slate-200 flex flex-wrap gap-x-4 gap-y-1 text-xs font-mono text-emerald-700">
+                <div className="pt-2.5 border-t border-white/[0.08] flex flex-wrap gap-x-4 gap-y-1 text-xs font-mono text-emerald-400">
                   {activeScenario.summary.map((item) => (
                     <span key={item}>{item}</span>
                   ))}
@@ -445,29 +490,36 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ onNotify }) =>
       </section>
 
       {/* COMPARISON TABLE */}
-      <section className="px-6 py-14 max-w-5xl mx-auto">
-        <p className="text-xs font-mono font-semibold uppercase tracking-wider text-[#c2410c]">Comparatif concret</p>
-        <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900">
-          Pourquoi passer de JDownloader 2 à RDownloader ?
+      <section className="px-6 py-16 max-w-5xl mx-auto">
+        <p className="text-xs font-mono font-semibold uppercase tracking-widest text-[#D4AF7A]">Comparatif concret</p>
+        <h2 className="mt-1.5 font-editorial text-3xl font-bold text-[#F4F1EE]">
+          Pourquoi passer de JDownloader 2 à BloodDownloader ?
         </h2>
 
-        <div className="mt-6 rounded-lg border border-slate-200 bg-white overflow-x-auto">
+        <div className="mt-6 rounded-lg border border-white/[0.09] bg-[#111018] overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
             <thead>
-              <tr className="bg-slate-100 border-b border-slate-200">
-                <th scope="col" className="px-4 py-3 font-bold text-slate-900">Critère</th>
-                <th scope="col" className="px-4 py-3 font-bold text-[#c2410c]">RDownloader (Blood natif)</th>
-                <th scope="col" className="px-4 py-3 font-bold text-slate-700">JDownloader 2 (Java)</th>
+              <tr className="bg-[#171622] border-b border-white/[0.09] text-xs font-mono uppercase tracking-wider text-[#8B899E]">
+                <th className="py-3.5 px-4">Critère</th>
+                <th className="py-3.5 px-4 text-[#F4F1EE] border-t-2 border-[#C41930]">
+                  BloodDownloader (Blood natif)
+                </th>
+                <th className="py-3.5 px-4">JDownloader 2</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200">
+            <tbody className="divide-y divide-white/[0.08]">
               {COMPARE_ROWS.map((row) => (
                 <tr key={row.label}>
-                  <th scope="row" className="px-4 py-3 font-semibold text-slate-900 align-top">
+                  <th scope="row" className="py-3.5 px-4 font-semibold text-[#F4F1EE] align-top">
                     {row.label}
                   </th>
-                  <td className="px-4 py-3 text-slate-900 bg-orange-50/40 align-top">{row.rd}</td>
-                  <td className="px-4 py-3 text-slate-600 align-top">{row.jd}</td>
+                  <td className="py-3.5 px-4 bg-[#B8162C]/[0.06] text-[#F4F1EE] font-medium align-top">
+                    <span className="text-emerald-400 font-bold mr-1.5" aria-hidden="true">
+                      ✓
+                    </span>
+                    {row.bd}
+                  </td>
+                  <td className="py-3.5 px-4 text-[#A7A6B8] align-top">{row.jd}</td>
                 </tr>
               ))}
             </tbody>
@@ -475,88 +527,105 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ onNotify }) =>
         </div>
       </section>
 
-      {/* MULTI-OS DOWNLOADS */}
-      <section className="border-t border-slate-200 bg-white px-6 py-14">
+      {/* MULTI-OS DOWNLOADS WITH CRIMSON LACQUER RIBBON */}
+      <section className="relative isolate border-t border-white/[0.09] bg-[#111018] px-6 pt-16 pb-24 overflow-hidden">
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[280px] -z-10 overflow-hidden"
+          style={{
+            maskImage: 'linear-gradient(to bottom, transparent 0%, #000 32%, #000 100%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, #000 32%, #000 100%)',
+          }}
+          aria-hidden="true"
+        >
+          <picture>
+            <source srcSet={CTA_RIBBON_WEBP_URL} type="image/webp" />
+            <img
+              src={CTA_RIBBON_JPG_URL}
+              alt=""
+              width={1344}
+              height={756}
+              className="w-full h-full object-cover object-bottom opacity-70"
+            />
+          </picture>
+        </div>
+
         <div className="max-w-5xl mx-auto">
-          <p className="text-xs font-mono font-semibold uppercase tracking-wider text-[#c2410c]">Installation</p>
-          <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900">
-            Windows, Linux et macOS
+          <p className="text-xs font-mono font-semibold uppercase tracking-widest text-[#D4AF7A]">Installation</p>
+          <h2 className="mt-1.5 font-editorial text-3xl font-bold text-[#F4F1EE]">
+            Installez BloodDownloader sur votre machine.
           </h2>
 
-          <div className="mt-6 rounded-xl border border-slate-200 bg-white overflow-hidden">
-            <div className="flex flex-wrap border-b border-slate-200 bg-slate-50 px-3" role="tablist">
-              {(['windows', 'linux', 'macos'] as const).map((tab) => (
-                <button
-                  key={tab}
-                  type="button"
-                  role="tab"
-                  aria-selected={platform === tab}
-                  onClick={() => setPlatform(tab)}
-                  className={`px-4 py-3 text-sm font-semibold border-b-2 -mb-px transition-colors cursor-pointer ${
-                    platform === tab
-                      ? 'border-[#ea580c] text-slate-900 font-bold'
-                      : 'border-transparent text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {PLATFORM_TABS[tab].tabLabel}
-                </button>
-              ))}
-            </div>
-
-            <div className="p-6 grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-              <div>
-                <h3 className="text-lg font-bold text-slate-900">{activePlatform.heading}</h3>
-                <p className="mt-2 text-sm text-slate-600 leading-relaxed">{activePlatform.copy}</p>
-                <ul className="mt-4 space-y-1.5 text-sm text-slate-600 list-disc pl-5">
-                  {activePlatform.bullets.map((bullet) => (
-                    <li key={bullet}>{bullet}</li>
-                  ))}
-                </ul>
-                <div className="mt-5 flex flex-wrap gap-2.5">
-                  {platform === 'windows' ? (
-                    <button
-                      type="button"
-                      onClick={handleDownloadInstaller}
-                      disabled={downloadingInstaller}
-                      className="px-4 py-2.5 rounded-lg bg-[#c2410c] hover:bg-[#9a3412] text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
-                    >
-                      {downloadingInstaller ? 'Préparation…' : 'Télécharger le kit Windows (.zip)'}
-                    </button>
-                  ) : (
-                    <a
-                      href="https://github.com/t12lve/Rdownloader/releases/latest"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-4 py-2.5 rounded-lg bg-[#c2410c] hover:bg-[#9a3412] text-white text-sm font-semibold transition-colors"
-                    >
-                      Télécharger sur GitHub Releases
-                    </a>
-                  )}
-                </div>
-              </div>
-
-              <div className="rounded-lg border border-slate-800 bg-[#0b0e14] p-4 text-slate-100">
-                <div className="flex items-center justify-between gap-2 mb-2.5">
-                  <span className="text-xs font-mono text-slate-400">{activePlatform.cmdLabel}</span>
-                  <button
-                    type="button"
-                    onClick={() => handleCopyCommand(platform, activePlatform.cmd)}
-                    className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-100 cursor-pointer"
-                  >
-                    {copiedCmd === platform ? 'Copié' : 'Copier'}
-                  </button>
-                </div>
-                <pre className="m-0 text-xs font-mono leading-relaxed whitespace-pre-wrap break-words">
-                  {activePlatform.cmd}
-                </pre>
-              </div>
-            </div>
+          <div
+            className="mt-6 flex flex-wrap gap-2 pb-3 border-b border-white/[0.09]"
+            role="tablist"
+            aria-label="Système d'exploitation"
+          >
+            {(['windows', 'linux', 'macos'] as const).map((osKey) => (
+              <button
+                key={osKey}
+                type="button"
+                role="tab"
+                aria-selected={platform === osKey}
+                onClick={() => setPlatform(osKey)}
+                className={`px-4 py-2 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${
+                  platform === osKey
+                    ? 'bg-[#A81428] border-[#C41930] text-white'
+                    : 'bg-[#0A090E] border-white/15 text-[#A7A6B8] hover:text-[#F4F1EE]'
+                }`}
+              >
+                {PLATFORM_TABS[osKey].tabLabel}
+              </button>
+            ))}
           </div>
 
-          <footer className="mt-10 pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
-            <span>RDownloader v{RDOWNLOADER_VERSION} · Open source (MIT / Apache-2.0)</span>
-            <span>Dossier publié : docs/index.html + .github/workflows/deploy-pages.yml</span>
-          </footer>
+          <div className="mt-5 rounded-lg border border-white/[0.09] bg-[#111018]/92 backdrop-blur-md p-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div>
+              <h3 className="font-editorial text-2xl font-bold text-[#F4F1EE]">{activePlatform.heading}</h3>
+              <p className="mt-2 text-sm text-[#A7A6B8] leading-relaxed">{activePlatform.copy}</p>
+              <ul className="mt-3 space-y-1.5 text-sm text-[#A7A6B8] list-disc pl-5">
+                {activePlatform.bullets.map((b) => (
+                  <li key={b}>{b}</li>
+                ))}
+              </ul>
+              <div className="mt-5 flex flex-wrap gap-2.5">
+                {platform === 'windows' ? (
+                  <button
+                    type="button"
+                    onClick={handleDownloadInstaller}
+                    disabled={downloadingInstaller}
+                    className="rd-btn-primary px-4 py-2.5 rounded-lg text-xs font-semibold disabled:opacity-60 cursor-pointer"
+                  >
+                    Télécharger le kit Windows (.zip)
+                  </button>
+                ) : (
+                  <a
+                    href="https://github.com/t12lve/Rdownloader/releases/latest"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rd-btn-primary px-4 py-2.5 rounded-lg text-xs font-semibold"
+                  >
+                    Télécharger depuis GitHub Releases
+                  </a>
+                )}
+              </div>
+            </div>
+
+            <div className="rounded-lg bg-[#07060A] border border-white/[0.09] overflow-hidden flex flex-col">
+              <div className="px-3.5 py-2 bg-[#171622] border-b border-white/[0.08] flex items-center justify-between text-xs font-mono text-[#8B899E]">
+                <span>{activePlatform.cmdLabel}</span>
+                <button
+                  type="button"
+                  onClick={() => handleCopyCommand(platform, activePlatform.cmd)}
+                  className="px-2.5 py-1 rounded border border-white/15 text-[#F4F1EE] hover:bg-[#B8162C]/20 hover:border-[#C41930] transition-colors cursor-pointer"
+                >
+                  {copiedCmd === platform ? 'Copié' : 'Copier'}
+                </button>
+              </div>
+              <pre className="p-4 text-xs font-mono text-[#F4F1EE] leading-relaxed overflow-x-auto m-0">
+                {activePlatform.cmd}
+              </pre>
+            </div>
+          </div>
         </div>
       </section>
     </div>

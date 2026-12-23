@@ -3,24 +3,40 @@
 
 @layer base {
   :root {
+    --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
     --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-    --surface-canvas: #F3F5F8;
+    --surface-canvas: #F8F6F4;
     --surface-panel: #FFFFFF;
-    --surface-subtle: #F8FAFC;
-    --border-hairline: rgba(15, 23, 42, 0.09);
-    --accent-rust: #D9531E;
-    --accent-rust-hover: #C24515;
+    --surface-subtle: #F2EEEB;
+    --border-hairline: rgba(23, 22, 27, 0.09);
+    --accent-crimson: #A81428;
+    --accent-crimson-hover: #8C0F20;
+    --accent-champagne: #9B7843;
+    --scrollbar-track: transparent;
+    --scrollbar-thumb: rgba(100, 96, 114, 0.32);
     --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+
+    color-scheme: light;
+    accent-color: var(--accent-crimson);
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   }
 
   .dark {
-    --surface-canvas: #090C12;
-    --surface-panel: #111621;
-    --surface-subtle: #161C29;
-    --border-hairline: rgba(255, 255, 255, 0.08);
+    --surface-canvas: #09090D;
+    --surface-panel: #11121A;
+    --surface-subtle: #181924;
+    --border-hairline: rgba(244, 241, 238, 0.085);
+    --accent-crimson: #C41930;
+    --accent-crimson-hover: #DC263D;
+    --accent-champagne: #D4AF7A;
+    --scrollbar-thumb: rgba(167, 166, 184, 0.28);
+
+    color-scheme: dark;
+    accent-color: #DC263D;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   }
 
   html {
@@ -44,6 +60,10 @@
     text-wrap: balance;
   }
 
+  .font-editorial {
+    font-family: var(--font-serif);
+  }
+
   code, pre, .font-mono {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
@@ -63,7 +83,7 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid rgba(217, 83, 30, 0.75);
+    outline: 2px solid rgba(220, 38, 61, 0.8);
     outline-offset: 2px;
   }
 }
@@ -76,29 +96,29 @@
 .rd-surface {
   background-color: var(--surface-panel);
   border: 1px solid var(--border-hairline);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 1px 2px rgba(9, 9, 13, 0.04);
 }
 
 .dark .rd-surface {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 1px 0 rgba(244, 241, 238, 0.045), 0 1px 3px rgba(0, 0, 0, 0.42);
 }
 
-/* Tactile primary CTA button */
+/* Tactile Venetian crimson lacquer primary CTA button */
 .rd-btn-primary {
-  background: linear-gradient(180deg, #E55D26 0%, #CF4A16 100%);
+  background: linear-gradient(180deg, #C41930 0%, #961022 100%);
   color: #FFFFFF;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  box-shadow: 0 1px 2px rgba(9, 9, 13, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.16);
   transition: filter 160ms var(--ease-smooth), transform 120ms var(--ease-smooth), box-shadow 160ms var(--ease-smooth);
 }
 
 .rd-btn-primary:hover:not(:disabled) {
-  filter: brightness(1.05);
-  box-shadow: 0 2px 6px rgba(217, 83, 30, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  filter: brightness(1.08);
+  box-shadow: 0 3px 10px rgba(184, 22, 44, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 .rd-btn-primary:active:not(:disabled) {
   transform: translateY(0.5px);
-  filter: brightness(0.96);
+  filter: brightness(0.95);
 }
 
 /* Precision range sliders */
@@ -107,11 +127,11 @@ input[type="range"].rd-slider {
   appearance: none;
   height: 6px;
   border-radius: 9999px;
-  background: #E2E8F0;
+  background: #E2DDD8;
 }
 
 .dark input[type="range"].rd-slider {
-  background: #242E42;
+  background: #252636;
 }
 
 input[type="range"].rd-slider::-webkit-slider-thumb {
@@ -120,61 +140,65 @@ input[type="range"].rd-slider::-webkit-slider-thumb {
   width: 16px;
   height: 16px;
   border-radius: 9999px;
-  background: #D9531E;
+  background: #B8162C;
   border: 2px solid #FFFFFF;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+  box-shadow: 0 1px 4px rgba(9, 9, 13, 0.35);
   transition: transform 140ms var(--ease-smooth), background-color 140ms var(--ease-smooth);
 }
 
 .dark input[type="range"].rd-slider::-webkit-slider-thumb {
-  border-color: #111621;
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+  background: #DC263D;
+  border-color: #11121A;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
 }
 
 input[type="range"].rd-slider::-webkit-slider-thumb:hover {
   transform: scale(1.1);
-  background: #EA580C;
+  background: #E1364D;
 }
 
 input[type="range"].rd-slider::-moz-range-thumb {
   width: 16px;
   height: 16px;
   border-radius: 9999px;
-  background: #D9531E;
+  background: #B8162C;
   border: 2px solid #FFFFFF;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+  box-shadow: 0 1px 4px rgba(9, 9, 13, 0.35);
   transition: transform 140ms var(--ease-smooth), background-color 140ms var(--ease-smooth);
 }
 
 .dark input[type="range"].rd-slider::-moz-range-thumb {
-  border-color: #111621;
+  background: #DC263D;
+  border-color: #11121A;
 }
 
-/* Custom thin scrollbars matching native desktop utilities */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+/* Legacy scrollbar fallback for browsers without scrollbar-color */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(120, 116, 136, 0.32);
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(167, 166, 184, 0.5);
+  }
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.3);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.5);
-}
-
-.dark ::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.35);
-}
-
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.55);
+@media (forced-colors: active) {
+  .rd-btn-primary {
+    background: ButtonFace;
+    color: ButtonText;
+    border: 1px solid ButtonText;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

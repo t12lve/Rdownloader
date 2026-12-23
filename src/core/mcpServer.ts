@@ -65,8 +65,8 @@ export const MCP_PROTOCOL_VERSION = '2025-03-26';
 
 export const MCP_TOOLS: McpToolDefinition[] = [
   {
-    name: 'rdownloader_list_downloads',
-    description: 'Liste tous les paquets et fichiers de la file RDownloader avec progression, débit et statut.',
+    name: 'blooddownloader_list_downloads',
+    description: 'Liste tous les paquets et fichiers de la file BloodDownloader avec progression, débit et statut.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -79,7 +79,7 @@ export const MCP_TOOLS: McpToolDefinition[] = [
     },
   },
   {
-    name: 'rdownloader_analyze_links',
+    name: 'blooddownloader_analyze_links',
     description: 'Exécute le collecteur intelligent sur un texte brut : extraction URLs, suppression trackers, fusion miroirs et regroupement.',
     inputSchema: {
       type: 'object',
@@ -90,7 +90,7 @@ export const MCP_TOOLS: McpToolDefinition[] = [
     },
   },
   {
-    name: 'rdownloader_add_downloads',
+    name: 'blooddownloader_add_downloads',
     description: 'Analyse intelligemment des liens et les ajoute directement dans la file de téléchargements active.',
     inputSchema: {
       type: 'object',
@@ -105,8 +105,8 @@ export const MCP_TOOLS: McpToolDefinition[] = [
     },
   },
   {
-    name: 'rdownloader_control_queue',
-    description: 'Pilote l’état global du moteur de téléchargement RDownloader (start, pause, stop).',
+    name: 'blooddownloader_control_queue',
+    description: 'Pilote l’état global du moteur de téléchargement BloodDownloader (start, pause, stop).',
     inputSchema: {
       type: 'object',
       required: ['action'],
@@ -116,8 +116,8 @@ export const MCP_TOOLS: McpToolDefinition[] = [
     },
   },
   {
-    name: 'rdownloader_list_hosters',
-    description: 'Interroge le registre des hébergeurs importés dans RDownloader par mot-clé ou catégorie.',
+    name: 'blooddownloader_list_hosters',
+    description: 'Interroge le registre des hébergeurs importés dans BloodDownloader par mot-clé ou catégorie.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -127,8 +127,8 @@ export const MCP_TOOLS: McpToolDefinition[] = [
     },
   },
   {
-    name: 'rdownloader_import_hosters',
-    description: 'Importe de nouveaux domaines ou plugins hébergeurs dans le registre RDownloader.',
+    name: 'blooddownloader_import_hosters',
+    description: 'Importe de nouveaux domaines ou plugins hébergeurs dans le registre BloodDownloader.',
     inputSchema: {
       type: 'object',
       required: ['domains'],
@@ -142,7 +142,7 @@ export const MCP_TOOLS: McpToolDefinition[] = [
     },
   },
   {
-    name: 'rdownloader_test_packagizer',
+    name: 'blooddownloader_test_packagizer',
     description: 'Teste une URL contre les règles Packagizer actives pour connaître son dossier et sa priorité.',
     inputSchema: {
       type: 'object',
@@ -156,26 +156,26 @@ export const MCP_TOOLS: McpToolDefinition[] = [
 
 export const MCP_RESOURCES: McpResourceDefinition[] = [
   {
-    uri: 'rdownloader://downloads/queue',
+    uri: 'blooddownloader://downloads/queue',
     name: 'File de téléchargements active',
     mimeType: 'application/json',
     description: 'État temps réel des paquets, segments et débits.',
   },
   {
-    uri: 'rdownloader://hosters/registry',
+    uri: 'blooddownloader://hosters/registry',
     name: 'Registre complet des hébergeurs',
     mimeType: 'application/json',
     description: 'Catalogue complet des plugins hébergeurs et domaines pris en charge.',
   },
   {
-    uri: 'rdownloader://packagizer/rules',
+    uri: 'blooddownloader://packagizer/rules',
     name: 'Règles Packagizer actives',
     mimeType: 'application/json',
     description: 'Règles d’automatisation et de routage des téléchargements.',
   },
   {
-    uri: 'rdownloader://settings/config',
-    name: 'Configuration RDownloader',
+    uri: 'blooddownloader://settings/config',
+    name: 'Configuration BloodDownloader',
     mimeType: 'application/json',
     description: 'Langue active, système cible, limites réseau et options.',
   },
@@ -195,7 +195,7 @@ export function handleMcpRequest(
         result: {
           protocolVersion: MCP_PROTOCOL_VERSION,
           serverInfo: {
-            name: 'rdownloader-mcp',
+            name: 'blooddownloader-mcp',
             version: '1.0.0',
           },
           capabilities: {
@@ -230,7 +230,7 @@ export function handleMcpRequest(
   if (method === 'resources/read') {
     const uri = String(params.uri ?? '');
     let payload: unknown = null;
-    if (uri === 'rdownloader://downloads/queue') {
+    if (uri === 'blooddownloader://downloads/queue') {
       payload = {
         engineRunning: state.engineRunning,
         packages: state.packages.map((pkg) => ({
@@ -241,7 +241,7 @@ export function handleMcpRequest(
           filesCount: pkg.items.length,
         })),
       };
-    } else if (uri === 'rdownloader://hosters/registry') {
+    } else if (uri === 'blooddownloader://hosters/registry') {
       payload = {
         total: state.hosters.length,
         enabled: state.hosters.filter((h) => h.enabled).length,
@@ -253,9 +253,9 @@ export function handleMcpRequest(
           enabled: h.enabled,
         })),
       };
-    } else if (uri === 'rdownloader://packagizer/rules') {
+    } else if (uri === 'blooddownloader://packagizer/rules') {
       payload = state.rules;
-    } else if (uri === 'rdownloader://settings/config') {
+    } else if (uri === 'blooddownloader://settings/config') {
       payload = state.settings;
     } else {
       return {
@@ -289,7 +289,7 @@ export function handleMcpRequest(
     const args = (params.arguments as Record<string, unknown> | undefined) ?? {};
 
     switch (toolName) {
-      case 'rdownloader_list_downloads': {
+      case 'blooddownloader_list_downloads': {
         const statusFilter = String(args.status ?? 'all');
         const list = state.packages.map((pkg) => {
           const summary = summarizePackage(pkg);
@@ -312,7 +312,7 @@ export function handleMcpRequest(
         return wrapToolJson(id, { engineRunning: state.engineRunning, packages: list });
       }
 
-      case 'rdownloader_analyze_links': {
+      case 'blooddownloader_analyze_links': {
         const text = String(args.text ?? '');
         if (!text.trim()) {
           return wrapToolError(id, 'Le paramètre "text" est requis.');
@@ -339,7 +339,7 @@ export function handleMcpRequest(
         });
       }
 
-      case 'rdownloader_add_downloads': {
+      case 'blooddownloader_add_downloads': {
         const text = String(args.text ?? '');
         const startImmediately = args.startImmediately !== false;
         if (!text.trim()) {
@@ -368,7 +368,7 @@ export function handleMcpRequest(
         };
       }
 
-      case 'rdownloader_control_queue': {
+      case 'blooddownloader_control_queue': {
         const action = String(args.action ?? '');
         if (!['start', 'pause', 'stop'].includes(action)) {
           return wrapToolError(id, 'Action invalide. Valeurs attendues : start, pause, stop.');
@@ -400,7 +400,7 @@ export function handleMcpRequest(
         };
       }
 
-      case 'rdownloader_list_hosters': {
+      case 'blooddownloader_list_hosters': {
         const query = String(args.query ?? '').trim().toLowerCase();
         const limit = Math.max(1, Math.min(200, Number(args.limit ?? 20) || 20));
         const matched = state.hosters.filter(
@@ -425,7 +425,7 @@ export function handleMcpRequest(
         });
       }
 
-      case 'rdownloader_import_hosters': {
+      case 'blooddownloader_import_hosters': {
         const rawDomains = Array.isArray(args.domains)
           ? args.domains.map((d) => String(d)).join('\n')
           : String(args.domains ?? '');
@@ -441,7 +441,7 @@ export function handleMcpRequest(
         };
       }
 
-      case 'rdownloader_test_packagizer': {
+      case 'blooddownloader_test_packagizer': {
         const url = String(args.url ?? '').trim();
         if (!url) {
           return wrapToolError(id, 'Le paramètre "url" est requis.');

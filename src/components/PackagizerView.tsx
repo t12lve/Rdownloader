@@ -109,12 +109,12 @@ export const PackagizerView: React.FC<PackagizerViewProps> = ({
   };
 
   return (
-    <div className="h-full overflow-auto p-5 lg:p-6 bg-[#F3F5F8] dark:bg-[#090C12]">
+    <div className="h-full overflow-auto p-5 lg:p-6 bg-[#F8F6F4] dark:bg-[#09090D]">
       <div className="max-w-6xl space-y-6">
         {/* Live Rule Tester */}
         <section className="rd-surface rounded-xl p-5 lg:p-6">
           <div className="flex items-center gap-2 mb-3.5">
-            <FlaskConical className="w-4 h-4 text-[#D9531E] dark:text-orange-400" />
+            <FlaskConical className="w-4 h-4 text-[#C41930] dark:text-rose-400" />
             <h2 className="font-display text-[15px] font-semibold tracking-tight text-slate-900 dark:text-white">
               {t.pkTesterTitle}
             </h2>
@@ -128,7 +128,7 @@ export const PackagizerView: React.FC<PackagizerViewProps> = ({
             value={testUrl}
             onChange={(e) => setTestUrl(e.target.value)}
             placeholder="Collez n'importe quelle URL pour vérifier son routage..."
-            className="w-full h-10 px-3.5 text-xs font-mono rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-[#F8FAFC] dark:bg-[#0D111A] text-slate-900 dark:text-white hover:border-slate-300 dark:hover:border-white/[0.18] transition-colors"
+            className="w-full h-10 px-3.5 text-xs font-mono rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-[#F4F1EE] dark:bg-[#0E0F16] text-slate-900 dark:text-white hover:border-slate-300 dark:hover:border-white/[0.18] transition-colors"
           />
 
           {testEvaluation && (
@@ -185,7 +185,7 @@ export const PackagizerView: React.FC<PackagizerViewProps> = ({
 
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-xs min-w-[700px]">
-              <thead className="bg-[#F8FAFC] dark:bg-[#0D111A] border-b border-slate-200/90 dark:border-white/[0.08] text-slate-600 dark:text-slate-400">
+              <thead className="bg-[#F4F1EE] dark:bg-[#0E0F16] border-b border-slate-200/90 dark:border-white/[0.08] text-slate-600 dark:text-slate-400">
                 <tr>
                   <th className="py-2.5 ps-5 pe-3 font-medium w-16">Actif</th>
                   <th className="py-2.5 px-3 font-medium">Nom de la règle</th>
@@ -225,7 +225,7 @@ export const PackagizerView: React.FC<PackagizerViewProps> = ({
                           checked={rule.enabled}
                           onChange={() => onToggleRule(rule.id)}
                           aria-label={`Activer la règle ${rule.name}`}
-                          className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 accent-[#D9531E]"
+                          className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 accent-[#C41930]"
                         />
                       </td>
                       <td className="py-3 px-3 text-[13px] font-medium text-slate-900 dark:text-white">
@@ -272,7 +272,7 @@ export const PackagizerView: React.FC<PackagizerViewProps> = ({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Ex : Vidéos 4K vers Médias"
-                  className="w-full h-9.5 px-3 rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-[#F8FAFC] dark:bg-[#0D111A] text-slate-900 dark:text-white hover:border-slate-300 dark:hover:border-white/[0.18] transition-colors"
+                  className="w-full h-9.5 px-3 rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-[#F4F1EE] dark:bg-[#0E0F16] text-slate-900 dark:text-white hover:border-slate-300 dark:hover:border-white/[0.18] transition-colors"
                 />
               </div>
 
@@ -286,7 +286,7 @@ export const PackagizerView: React.FC<PackagizerViewProps> = ({
                   value={matchDomain}
                   onChange={(e) => setMatchDomain(e.target.value)}
                   placeholder="Ex : youtube.com, vimeo.com"
-                  className="w-full h-9.5 px-3 font-mono rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-[#F8FAFC] dark:bg-[#0D111A] text-slate-900 dark:text-white hover:border-slate-300 dark:hover:border-white/[0.18] transition-colors"
+                  className="w-full h-9.5 px-3 font-mono rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-[#F4F1EE] dark:bg-[#0E0F16] text-slate-900 dark:text-white hover:border-slate-300 dark:hover:border-white/[0.18] transition-colors"
                 />
               </div>
 
@@ -300,7 +300,7 @@ export const PackagizerView: React.FC<PackagizerViewProps> = ({
                   value={matchExtension}
                   onChange={(e) => setMatchExtension(e.target.value)}
                   placeholder="Ex : mp4, mkv, webm"
-                  className="w-full h-9.5 px-3 font-mono rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-[#F8FAFC] dark:bg-[#0D111A] text-slate-900 dark:text-white hover:border-slate-300 dark:hover:border-white/[0.18] transition-colors"
+                  className="w-full h-9.5 px-3 font-mono rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-[#F4F1EE] dark:bg-[#0E0F16] text-slate-900 dark:text-white hover:border-slate-300 dark:hover:border-white/[0.18] transition-colors"
                 />
               </div>
 
@@ -314,7 +314,7 @@ export const PackagizerView: React.FC<PackagizerViewProps> = ({
                   value={matchFilenamePattern}
                   onChange={(e) => setMatchFilenamePattern(e.target.value)}
                   placeholder="Ex : (2160p|4K)"
-                  className="w-full h-9.5 px-3 font-mono rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-[#F8FAFC] dark:bg-[#0D111A] text-slate-900 dark:text-white hover:border-slate-300 dark:hover:border-white/[0.18] transition-colors"
+                  className="w-full h-9.5 px-3 font-mono rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-[#F4F1EE] dark:bg-[#0E0F16] text-slate-900 dark:text-white hover:border-slate-300 dark:hover:border-white/[0.18] transition-colors"
                 />
               </div>
             </div>
@@ -331,7 +331,7 @@ export const PackagizerView: React.FC<PackagizerViewProps> = ({
                   onChange={(e) => setActionSubfolder(e.target.value)}
                   placeholder="Ex : Vidéos/4K"
                   disabled={actionIgnore}
-                  className="w-full h-9.5 px-3 font-mono rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-[#F8FAFC] dark:bg-[#0D111A] text-slate-900 dark:text-white disabled:opacity-50 transition-colors"
+                  className="w-full h-9.5 px-3 font-mono rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-[#F4F1EE] dark:bg-[#0E0F16] text-slate-900 dark:text-white disabled:opacity-50 transition-colors"
                 />
               </div>
 
@@ -344,7 +344,7 @@ export const PackagizerView: React.FC<PackagizerViewProps> = ({
                   value={actionPriority}
                   onChange={(e) => setActionPriority(e.target.value as Priority | 'keep')}
                   disabled={actionIgnore}
-                  className="w-full h-9.5 px-3 rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-[#F8FAFC] dark:bg-[#0D111A] text-slate-900 dark:text-white disabled:opacity-50 transition-colors"
+                  className="w-full h-9.5 px-3 rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-[#F4F1EE] dark:bg-[#0E0F16] text-slate-900 dark:text-white disabled:opacity-50 transition-colors"
                 >
                   <option value="keep">Ne pas modifier</option>
                   <option value="high">Haute</option>
@@ -359,7 +359,7 @@ export const PackagizerView: React.FC<PackagizerViewProps> = ({
                     type="checkbox"
                     checked={onlyArchives}
                     onChange={(e) => setOnlyArchives(e.target.checked)}
-                    className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 accent-[#D9531E]"
+                    className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 accent-[#C41930]"
                   />
                   Archives seules
                 </label>
@@ -369,7 +369,7 @@ export const PackagizerView: React.FC<PackagizerViewProps> = ({
                     checked={actionAutoExtract}
                     onChange={(e) => setActionAutoExtract(e.target.checked)}
                     disabled={actionIgnore}
-                    className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 accent-[#D9531E]"
+                    className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 accent-[#C41930]"
                   />
                   Extraction auto
                 </label>
@@ -379,7 +379,7 @@ export const PackagizerView: React.FC<PackagizerViewProps> = ({
                     checked={actionVerifySha256}
                     onChange={(e) => setActionVerifySha256(e.target.checked)}
                     disabled={actionIgnore}
-                    className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 accent-[#D9531E]"
+                    className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 accent-[#C41930]"
                   />
                   SHA-256
                 </label>

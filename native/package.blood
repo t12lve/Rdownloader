@@ -1,7 +1,7 @@
 Package {
-    name: "rdownloader"
-    version: "2.0.0"
-    entry: "rdownloader.main"
+    name: "blooddownloader"
+    version: "2.1.0"
+    entry: "blooddownloader.main"
     deps: [
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
     ]

@@ -1,4 +1,4 @@
-namespace rdownloader
+namespace blooddownloader
 
 @derive(Copy, std.Eq, std.Json)
 pub enum PerformanceProfile {
@@ -107,7 +107,7 @@ pub fn run_disk_benchmark(
     if !target_dir.is_empty() && target_dir != "." {
         std.sys.Fs.make_dir_all(target_dir)?
     }
-    let bench_path = std.path.join(target_dir, ".rdownloader_blood_bench.tmp")
+    let bench_path = std.path.join(target_dir, ".blooddownloader_bench.tmp")
 
     // 1. Sequential write (8 MiB in 1 MiB blocks) + sync
     let block_size: u64 = 1_048_576

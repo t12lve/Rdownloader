@@ -22,7 +22,7 @@ import type { HosterPlugin, OsPlatform, PackagizerRule } from '../core/types';
 import { buildRustProjectFiles, downloadRustProjectZip } from '../rustExport/rustProjectFiles';
 import { RDOWNLOADER_LOGO_SVG, RDownloaderLogo } from './RDownloaderLogo';
 
-const APP_ICON_IMG = `${import.meta.env?.BASE_URL ?? '/'}src/assets/images/rdownloader_app_icon_1797966651680.jpg`;
+const APP_ICON_IMG = `${import.meta.env?.BASE_URL ?? '/'}src/assets/images/blooddownloader_app_icon_1797966651680.jpg`;
 
 interface RustNativeViewProps {
   t: TranslationDictionary;
@@ -46,7 +46,7 @@ const TARGET_SPECS: Record<
   windows: {
     label: 'Windows (x64)',
     triple: 'x86_64-pc-windows-msvc',
-    packageFormat: 'rdownloader.exe · Installeur MSI',
+    packageFormat: 'blooddownloader.exe · Installeur MSI',
     buildCmd: 'cargo build --release --target x86_64-pc-windows-msvc',
     uiBackend: 'DirectX 12 / OpenGL via eframe (sous-système Win32 sans console)',
     notes:
@@ -64,7 +64,7 @@ const TARGET_SPECS: Record<
   macos: {
     label: 'macOS (Apple Silicon)',
     triple: 'aarch64-apple-darwin',
-    packageFormat: 'RDownloader.app · Archive .dmg',
+    packageFormat: 'BloodDownloader.app · Archive .dmg',
     buildCmd: 'cargo build --release --target aarch64-apple-darwin',
     uiBackend: 'Metal natif (arm64 + universal2 possible avec x86_64-apple-darwin)',
     notes:
@@ -126,12 +126,12 @@ export const RustNativeView: React.FC<RustNativeViewProps> = ({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'rdownloader.ico';
+    link.download = 'blooddownloader.ico';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    onNotify?.('Icône Windows rdownloader.ico téléchargée');
+    onNotify?.('Icône Windows blooddownloader.ico téléchargée');
   };
 
   const handleDownloadSvgLogo = () => {
@@ -139,7 +139,7 @@ export const RustNativeView: React.FC<RustNativeViewProps> = ({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'rdownloader-logo.svg';
+    link.download = 'blooddownloader-logo.svg';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -147,7 +147,7 @@ export const RustNativeView: React.FC<RustNativeViewProps> = ({
   };
 
   return (
-    <div className="h-full overflow-auto bg-[#F3F5F8] dark:bg-[#090C12] p-5">
+    <div className="h-full overflow-auto bg-[#F8F6F4] dark:bg-[#09090D] p-5">
       <div className="max-w-6xl space-y-5">
         {/* Identity & Native Cross-Platform Packaging Header */}
         <section className="rd-surface rounded-xl p-5">
@@ -157,7 +157,7 @@ export const RustNativeView: React.FC<RustNativeViewProps> = ({
                 {!imgFailed ? (
                   <img
                     src={APP_ICON_IMG}
-                    alt="Icône native de bureau RDownloader"
+                    alt="Icône native de bureau BloodDownloader"
                     referrerPolicy="no-referrer"
                     onError={() => setImgFailed(true)}
                     className="w-full h-full object-cover"
@@ -200,7 +200,7 @@ export const RustNativeView: React.FC<RustNativeViewProps> = ({
               <RDownloaderLogo size={44} />
               <div className="text-xs">
                 <p className="font-semibold text-slate-900 dark:text-slate-100">Logo vectoriel inclus</p>
-                <p className="font-mono text-[11px] text-slate-600 dark:text-slate-400">assets/rdownloader-logo.svg</p>
+                <p className="font-mono text-[11px] text-slate-600 dark:text-slate-400">assets/blooddownloader-logo.svg</p>
                 <p className="text-slate-600 dark:text-slate-400 mt-0.5">Prêt pour .ico, .icns et .png</p>
               </div>
             </div>
@@ -212,7 +212,7 @@ export const RustNativeView: React.FC<RustNativeViewProps> = ({
               <div
                 role="tablist"
                 aria-label="Cible de compilation native"
-                className="inline-flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-[#0D111A] border border-slate-200/80 dark:border-white/[0.08]"
+                className="inline-flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-[#0E0F16] border border-slate-200/80 dark:border-white/[0.08]"
               >
                 {(
                   [
@@ -275,13 +275,13 @@ export const RustNativeView: React.FC<RustNativeViewProps> = ({
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div className="space-y-1.5 min-w-0">
               <div className="flex items-center gap-2">
-                <PackageCheck className="w-4 h-4 text-[#D9531E] shrink-0" />
+                <PackageCheck className="w-4 h-4 text-[#C41930] shrink-0" />
                 <h3 className="text-[15px] font-semibold text-slate-900 dark:text-white tracking-tight">
                   Installeur Windows rapide &amp; léger (Program Files + Uninstaller classique)
                 </h3>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed">
-                Installe RDownloader dans <code className="font-mono text-slate-900 dark:text-slate-200">C:\Program Files\RDownloader</code>, embarque l’icône multi-résolution <code className="font-mono">rdownloader.ico</code> ({Math.round(RDOWNLOADER_ICO_BYTES / 1024)} Ko, 16–256 px), crée les raccourcis Bureau/Menu Démarrer, associe <code className="font-mono">.dlc/.crawljob/.meta4</code> et enregistre le désinstalleur dans <strong className="text-slate-900 dark:text-slate-100">Paramètres &gt; Applications</strong>.
+                Installe BloodDownloader dans <code className="font-mono text-slate-900 dark:text-slate-200">C:\Program Files\BloodDownloader</code>, embarque l’icône multi-résolution <code className="font-mono">blooddownloader.ico</code> ({Math.round(RDOWNLOADER_ICO_BYTES / 1024)} Ko, 16–256 px), crée les raccourcis Bureau/Menu Démarrer, associe <code className="font-mono">.dlc/.crawljob/.meta4</code> et enregistre le désinstalleur dans <strong className="text-slate-900 dark:text-slate-100">Paramètres &gt; Applications</strong>.
               </p>
               <div className="flex flex-wrap items-center gap-2.5 pt-2">
                 <button
@@ -320,7 +320,7 @@ export const RustNativeView: React.FC<RustNativeViewProps> = ({
               <div>
                 <p className="text-slate-500 dark:text-slate-400">Dossier cible</p>
                 <p className="font-mono font-semibold text-slate-900 dark:text-slate-100">
-                  Program Files\RDownloader
+                  Program Files\BloodDownloader
                 </p>
               </div>
               <div>
@@ -338,7 +338,7 @@ export const RustNativeView: React.FC<RustNativeViewProps> = ({
               <div>
                 <p className="text-slate-500 dark:text-slate-400">Icône embarquée</p>
                 <p className="font-mono font-semibold text-slate-900 dark:text-slate-100">
-                  rdownloader.ico (6 tailles)
+                  blooddownloader.ico (6 tailles)
                 </p>
               </div>
             </div>
@@ -350,8 +350,8 @@ export const RustNativeView: React.FC<RustNativeViewProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[500px]">
             {/* File Tree */}
             <nav
-              aria-label="Fichiers du projet Rust RDownloader"
-              className="lg:col-span-4 xl:col-span-3 border-b lg:border-b-0 lg:border-r border-slate-200/80 dark:border-white/[0.08] bg-[#F8FAFC] dark:bg-[#0D111A] p-3 space-y-1 max-h-[620px] overflow-y-auto"
+              aria-label="Fichiers du projet Rust BloodDownloader"
+              className="lg:col-span-4 xl:col-span-3 border-b lg:border-b-0 lg:border-r border-slate-200/80 dark:border-white/[0.08] bg-[#F4F1EE] dark:bg-[#0E0F16] p-3 space-y-1 max-h-[620px] overflow-y-auto"
             >
               <p className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Arborescence Cargo ({files.length} fichiers)
@@ -371,7 +371,7 @@ export const RustNativeView: React.FC<RustNativeViewProps> = ({
                   >
                     <FileCode2
                       className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${
-                        isActive ? 'text-[#D9531E]' : 'text-slate-400 dark:text-slate-500'
+                        isActive ? 'text-[#C41930]' : 'text-slate-400 dark:text-slate-500'
                       }`}
                     />
                     <span className="font-mono truncate">{file.path}</span>
@@ -382,7 +382,7 @@ export const RustNativeView: React.FC<RustNativeViewProps> = ({
 
             {/* Code Viewer */}
             <div className="lg:col-span-8 xl:col-span-9 flex flex-col min-w-0">
-              <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-[#111621]">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-[#11121A]">
                 <div className="min-w-0">
                   <p className="font-mono text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
                     {activeFile.path}

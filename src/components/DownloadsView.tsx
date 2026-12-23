@@ -56,7 +56,7 @@ function renderStatusCell(status: DownloadStatus, labels: Record<DownloadStatus,
   switch (status) {
     case 'downloading':
       return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#D9531E] dark:text-orange-400 whitespace-nowrap">
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#C41930] dark:text-rose-400 whitespace-nowrap">
           <ArrowDown className="w-3.5 h-3.5 shrink-0" />
           {labels[status]}
         </span>
@@ -236,7 +236,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
   return (
     <div className="flex flex-col h-full min-h-0">
       {/* Compact metrics strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 border-b border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#111621]">
+      <div className="grid grid-cols-2 lg:grid-cols-4 border-b border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#11121A]">
         <div className="px-5 py-4 border-e border-b lg:border-b-0 border-slate-200/80 dark:border-white/[0.07] flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
@@ -258,20 +258,20 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
           >
             <defs>
               <linearGradient id="rd-spark-fill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#D9531E" stopOpacity="0.24" />
-                <stop offset="100%" stopColor="#D9531E" stopOpacity="0" />
+                <stop offset="0%" stopColor="#C41930" stopOpacity="0.24" />
+                <stop offset="100%" stopColor="#C41930" stopOpacity="0" />
               </linearGradient>
             </defs>
             <path d={sparklinePath.area} fill="url(#rd-spark-fill)" />
             <path
               d={sparklinePath.line}
               fill="none"
-              stroke="#D9531E"
+              stroke="#C41930"
               strokeWidth="2.2"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
-            <circle cx={sparklinePath.lastX} cy={sparklinePath.lastY} r="3" fill="#D9531E" />
+            <circle cx={sparklinePath.lastX} cy={sparklinePath.lastY} r="3" fill="#C41930" />
           </svg>
         </div>
 
@@ -293,7 +293,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
           <div className="mt-2 flex items-center gap-2.5">
             <div className="flex-1 h-1.5 rounded-full bg-slate-200/90 dark:bg-white/[0.08] overflow-hidden">
               <div
-                className="h-full bg-[#D9531E] rounded-full transition-all duration-300"
+                className="h-full bg-[#C41930] rounded-full transition-all duration-300"
                 style={{ width: `${globalProgressPct.toFixed(1)}%` }}
               />
             </div>
@@ -326,7 +326,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
             </p>
             <p className="text-[21px] leading-tight font-display font-semibold tracking-tight text-slate-900 dark:text-white mt-1 flex items-center gap-2">
               {engineRunning ? (
-                <Play className="w-4 h-4 text-[#D9531E] dark:text-orange-400 shrink-0" />
+                <Play className="w-4 h-4 text-[#C41930] dark:text-rose-400 shrink-0" />
               ) : (
                 <Pause className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
               )}
@@ -346,7 +346,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
       </div>
 
       {/* Action & Filter Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-2.5 border-b border-slate-200/90 dark:border-white/[0.08] bg-[#F3F5F8] dark:bg-[#0D111A]">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-2.5 border-b border-slate-200/90 dark:border-white/[0.08] bg-[#F8F6F4] dark:bg-[#0E0F16]">
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
@@ -360,7 +360,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
           <button
             type="button"
             onClick={onStopAll}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#161C29] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.07] hover:border-slate-300 dark:hover:border-white/[0.18] transition-colors whitespace-nowrap shrink-0 shadow-2xs"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#181924] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.07] hover:border-slate-300 dark:hover:border-white/[0.18] transition-colors whitespace-nowrap shrink-0 shadow-2xs"
           >
             <Square className="w-3.5 h-3.5" />
             {t.btnStopAll}
@@ -370,7 +370,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
             type="button"
             onClick={onClearCompleted}
             disabled={globalStats.completedFiles === 0}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#161C29] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.07] hover:border-slate-300 dark:hover:border-white/[0.18] disabled:opacity-45 disabled:pointer-events-none transition-colors whitespace-nowrap shrink-0 shadow-2xs"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#181924] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.07] hover:border-slate-300 dark:hover:border-white/[0.18] disabled:opacity-45 disabled:pointer-events-none transition-colors whitespace-nowrap shrink-0 shadow-2xs"
           >
             <Trash2 className="w-3.5 h-3.5" />
             {t.btnClearCompleted}
@@ -385,14 +385,14 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
               const url = URL.createObjectURL(blob);
               const a = document.createElement('a');
               a.href = url;
-              a.download = 'rdownloader-queue.crawljob';
+              a.download = 'blooddownloader-queue.crawljob';
               document.body.appendChild(a);
               a.click();
               document.body.removeChild(a);
               setTimeout(() => URL.revokeObjectURL(url), 1000);
             }}
             title="Exporter la file active au format JDownloader (.crawljob)"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#161C29] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.07] hover:border-slate-300 dark:hover:border-white/[0.18] disabled:opacity-45 disabled:pointer-events-none transition-colors whitespace-nowrap shrink-0 shadow-2xs"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#181924] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.07] hover:border-slate-300 dark:hover:border-white/[0.18] disabled:opacity-45 disabled:pointer-events-none transition-colors whitespace-nowrap shrink-0 shadow-2xs"
           >
             <FileDown className="w-3.5 h-3.5" />
             .crawljob
@@ -401,7 +401,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
           <div
             role="tablist"
             aria-label="Filtrer les téléchargements par statut"
-            className="inline-flex items-center p-0.5 rounded-lg bg-slate-200/75 dark:bg-[#161C29] border border-slate-200/60 dark:border-white/[0.06] sm:ms-1"
+            className="inline-flex items-center p-0.5 rounded-lg bg-slate-200/75 dark:bg-[#181924] border border-slate-200/60 dark:border-white/[0.06] sm:ms-1"
           >
             {(
               [
@@ -420,7 +420,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
                 onClick={() => setFilter(key)}
                 className={`px-2 py-1 text-xs font-medium rounded-md transition-all duration-150 whitespace-nowrap shrink-0 ${
                   filter === key
-                    ? 'bg-white dark:bg-[#232C40] text-slate-900 dark:text-white shadow-xs'
+                    ? 'bg-white dark:bg-[#252636] text-slate-900 dark:text-white shadow-xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
@@ -438,7 +438,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t.searchDownloadsPlaceholder}
             aria-label={t.searchDownloadsPlaceholder}
-            className="w-full h-8 ps-8.5 pe-7 text-xs rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#161C29] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-400 hover:border-slate-300 dark:hover:border-white/[0.18] transition-colors"
+            className="w-full h-8 ps-8.5 pe-7 text-xs rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#181924] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-400 hover:border-slate-300 dark:hover:border-white/[0.18] transition-colors"
           />
           {search && (
             <button
@@ -455,7 +455,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
 
       {/* Main Split: Tree-Table + Responsive File Inspector */}
       <div className="relative flex flex-1 min-h-0 overflow-hidden">
-        <div className="flex-1 overflow-auto bg-white dark:bg-[#111621]">
+        <div className="flex-1 overflow-auto bg-white dark:bg-[#11121A]">
           {filteredPackages.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 px-6 text-center">
               <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.08] flex items-center justify-center mb-3.5">
@@ -495,7 +495,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
             </div>
           ) : (
             <table className="w-full border-collapse text-left min-w-[780px]">
-              <thead className="sticky top-0 z-10 bg-[#F8FAFC] dark:bg-[#0D111A] border-b border-slate-200/90 dark:border-white/[0.08]">
+              <thead className="sticky top-0 z-10 bg-[#F4F1EE] dark:bg-[#0E0F16] border-b border-slate-200/90 dark:border-white/[0.08]">
                 <tr className="text-xs font-medium text-slate-600 dark:text-slate-400">
                   <th className="py-2.5 ps-4 pe-3 font-medium">{t.colPackageFile}</th>
                   <th className="py-2.5 px-3 font-medium w-36">{t.colHoster}</th>
@@ -513,7 +513,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
                   return (
                     <React.Fragment key={pkg.id}>
                       {/* Package Row */}
-                      <tr className="bg-slate-50/90 dark:bg-[#161C29]/90 hover:bg-slate-100/80 dark:hover:bg-[#1B2333] transition-colors duration-150">
+                      <tr className="bg-slate-50/90 dark:bg-[#181924]/90 hover:bg-slate-100/80 dark:hover:bg-[#1B2333] transition-colors duration-150">
                         <td className="py-3 ps-4 pe-3">
                           <div className="flex items-center gap-2 min-w-0">
                             <button
@@ -562,7 +562,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
                                     ? 'bg-emerald-600 dark:bg-emerald-500'
                                     : summary.status === 'error'
                                       ? 'bg-red-500'
-                                      : 'bg-[#D9531E]'
+                                      : 'bg-[#C41930]'
                                 }`}
                                 style={{ width: `${summary.progressPercent.toFixed(1)}%` }}
                               />
@@ -632,7 +632,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
                               key={item.id}
                               className={`transition-colors duration-150 ${
                                 isSelected
-                                  ? 'bg-orange-50/75 dark:bg-orange-500/12'
+                                  ? 'bg-rose-50/75 dark:bg-rose-500/12'
                                   : 'hover:bg-slate-50/90 dark:hover:bg-white/[0.03]'
                               }`}
                             >
@@ -644,7 +644,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
                                   }
                                   className="text-left block w-full min-w-0 group rounded-sm"
                                 >
-                                  <div className="text-[13px] font-medium text-slate-900 dark:text-slate-100 group-hover:text-[#D9531E] dark:group-hover:text-orange-400 transition-colors truncate">
+                                  <div className="text-[13px] font-medium text-slate-900 dark:text-slate-100 group-hover:text-[#C41930] dark:group-hover:text-rose-400 transition-colors truncate">
                                     {item.filename}
                                   </div>
                                   <div className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
@@ -691,7 +691,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
                                               ? 'bg-emerald-600 dark:bg-emerald-500'
                                               : item.status === 'error'
                                                 ? 'bg-red-500'
-                                                : 'bg-[#D9531E]'
+                                                : 'bg-[#C41930]'
                                           }`}
                                           style={{ width: `${Math.round(cp * 100)}%` }}
                                         />
@@ -722,7 +722,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
                                           ? 'Basculer vers le miroir suivant'
                                           : 'Réessayer le téléchargement'
                                       }
-                                      className="p-1.5 rounded-md text-[#D9531E] dark:text-orange-400 hover:bg-orange-50 dark:hover:bg-orange-500/15 transition-colors"
+                                      className="p-1.5 rounded-md text-[#C41930] dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-colors"
                                     >
                                       <RefreshCw className="w-3.5 h-3.5" />
                                     </button>
@@ -776,7 +776,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
             />
             <aside
               aria-label="Inspecteur de fichier"
-              className="absolute inset-y-0 end-0 z-30 2xl:static 2xl:z-auto flex w-84 max-w-[90vw] shrink-0 flex-col border-s border-slate-200/90 dark:border-white/[0.08] bg-[#F8FAFC] dark:bg-[#0D111A] shadow-2xl 2xl:shadow-none overflow-y-auto"
+              className="absolute inset-y-0 end-0 z-30 2xl:static 2xl:z-auto flex w-84 max-w-[90vw] shrink-0 flex-col border-s border-slate-200/90 dark:border-white/[0.08] bg-[#F4F1EE] dark:bg-[#0E0F16] shadow-2xl 2xl:shadow-none overflow-y-auto"
             >
               <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-200/80 dark:border-white/[0.08]">
                 <h3 className="font-display text-xs font-semibold text-slate-900 dark:text-white">
@@ -822,7 +822,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
                       <div key={idx} className="space-y-1">
                         <div className="h-2 rounded-xs bg-slate-200 dark:bg-white/[0.1] overflow-hidden">
                           <div
-                            className="h-full bg-[#D9531E] transition-all duration-300"
+                            className="h-full bg-[#C41930] transition-all duration-300"
                             style={{ width: `${Math.round(val * 100)}%` }}
                           />
                         </div>
@@ -848,8 +848,8 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
                           onClick={() => onSelectMirror(inspected.pkg.id, inspected.item.id, idx)}
                           className={`w-full text-left p-3 rounded-lg border transition-all duration-150 ${
                             isActive
-                              ? 'border-[#D9531E] bg-white dark:bg-[#161C29] ring-1 ring-inset ring-[#D9531E]/25'
-                              : 'border-slate-200 dark:border-white/[0.08] bg-white/70 dark:bg-[#111621] hover:border-slate-300 dark:hover:border-white/[0.18]'
+                              ? 'border-[#C41930] bg-white dark:bg-[#181924] ring-1 ring-inset ring-[#C41930]/25'
+                              : 'border-slate-200 dark:border-white/[0.08] bg-white/70 dark:bg-[#11121A] hover:border-slate-300 dark:hover:border-white/[0.18]'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
@@ -859,7 +859,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
                             <span
                               className={`text-[11px] ${
                                 isActive
-                                  ? 'text-[#D9531E] dark:text-orange-400 font-medium'
+                                  ? 'text-[#C41930] dark:text-rose-400 font-medium'
                                   : 'text-slate-500 dark:text-slate-400'
                               }`}
                             >
@@ -881,7 +881,7 @@ export const DownloadsView: React.FC<DownloadsViewProps> = ({
                       <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                       Empreinte SHA-256
                     </p>
-                    <p className="font-mono text-[11px] text-slate-700 dark:text-slate-300 break-all bg-white dark:bg-[#111621] p-2.5 rounded-lg border border-slate-200/90 dark:border-white/[0.08]">
+                    <p className="font-mono text-[11px] text-slate-700 dark:text-slate-300 break-all bg-white dark:bg-[#11121A] p-2.5 rounded-lg border border-slate-200/90 dark:border-white/[0.08]">
                       {inspected.item.sha256 ?? 'Calculée automatiquement à la fin du transfert'}
                     </p>
                   </div>

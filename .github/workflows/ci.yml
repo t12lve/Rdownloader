@@ -52,8 +52,8 @@ jobs:
           blood --version
           blood pkg fetch
           blood check
-          blood lint analytics.blood benchmark.blood containers.blood downloader.blood hosters.blood i18n.blood main.blood mcp.blood packagizer.blood smart_parser.blood util.blood rdownloader_tests.blood
+          blood lint analytics.blood benchmark.blood blooddownloader_tests.blood containers.blood downloader.blood hosters.blood i18n.blood main.blood mcp.blood packagizer.blood smart_parser.blood util.blood
           blood test
-          blood build -o rdownloader
-          ./rdownloader --version
-          printf '{"jsonrpc":"2.0","id":1,"method":"initialize"}\n' | ./rdownloader --mcp | grep -q "rdownloader-blood-mcp"
+          blood build -o blooddownloader
+          ./blooddownloader --version
+          printf '{"jsonrpc":"2.0","id":1,"method":"initialize"}\n' | ./blooddownloader --mcp | grep -q "blooddownloader-mcp"

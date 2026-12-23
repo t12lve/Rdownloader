@@ -56,31 +56,31 @@ const THEMES: Record<WrappedCardTheme, Palette> = {
     surface: 'rgba(255, 255, 255, 0.045)',
     surfaceBorder: 'rgba(255, 255, 255, 0.10)',
     gridLine: 'rgba(255, 255, 255, 0.045)',
-    textPrimary: '#F8FAFC',
+    textPrimary: '#F4F1EE',
     textSecondary: '#CBD5E1',
     textMuted: '#94A3B8',
-    accent: '#E85D22',
-    accentSoft: 'rgba(232, 93, 34, 0.18)',
-    accentGlow: 'rgba(232, 93, 34, 0.24)',
+    accent: '#C41930',
+    accentSoft: 'rgba(196, 25, 48, 0.18)',
+    accentGlow: 'rgba(196, 25, 48, 0.24)',
     barInactive: 'rgba(148, 163, 184, 0.28)',
-    barPeak: '#E85D22',
-    barTop: '#FB923C',
+    barPeak: '#C41930',
+    barTop: '#F43F5E',
   },
   arctic: {
-    bgStart: '#F8FAFC',
+    bgStart: '#F4F1EE',
     bgEnd: '#EEF2F7',
     surface: '#FFFFFF',
     surfaceBorder: 'rgba(15, 23, 42, 0.10)',
     gridLine: 'rgba(15, 23, 42, 0.045)',
-    textPrimary: '#0F172A',
+    textPrimary: '#09090D',
     textSecondary: '#334155',
     textMuted: '#64748B',
-    accent: '#D9531E',
-    accentSoft: 'rgba(217, 83, 30, 0.10)',
-    accentGlow: 'rgba(217, 83, 30, 0.14)',
+    accent: '#C41930',
+    accentSoft: 'rgba(196, 25, 48, 0.10)',
+    accentGlow: 'rgba(196, 25, 48, 0.14)',
     barInactive: 'rgba(148, 163, 184, 0.35)',
-    barPeak: '#D9531E',
-    barTop: '#F97316',
+    barPeak: '#C41930',
+    barTop: '#E1364D',
   },
   copper: {
     bgStart: '#140E0C',
@@ -91,11 +91,11 @@ const THEMES: Record<WrappedCardTheme, Palette> = {
     textPrimary: '#FFF7ED',
     textSecondary: '#FED7AA',
     textMuted: '#D6B6A0',
-    accent: '#F97316',
-    accentSoft: 'rgba(249, 115, 22, 0.20)',
-    accentGlow: 'rgba(249, 115, 22, 0.28)',
+    accent: '#E1364D',
+    accentSoft: 'rgba(212, 175, 122, 0.20)',
+    accentGlow: 'rgba(212, 175, 122, 0.28)',
     barInactive: 'rgba(254, 215, 170, 0.24)',
-    barPeak: '#F97316',
+    barPeak: '#E1364D',
     barTop: '#FDBA74',
   },
 };
@@ -121,7 +121,7 @@ function drawRoundedRect(
 function drawLogoMark(ctx: CanvasRenderingContext2D, x: number, y: number, size: number) {
   ctx.save();
   drawRoundedRect(ctx, x, y, size, size, size * 0.24);
-  ctx.fillStyle = '#0F172A';
+  ctx.fillStyle = '#09090D';
   ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,0.14)';
   ctx.lineWidth = Math.max(1.5, size * 0.03);
@@ -130,7 +130,7 @@ function drawLogoMark(ctx: CanvasRenderingContext2D, x: number, y: number, size:
   // Inner Rust-orange emblem chevron/R-arrow
   const cx = x + size / 2;
   const cy = y + size / 2;
-  ctx.strokeStyle = '#E85D22';
+  ctx.strokeStyle = '#C41930';
   ctx.lineWidth = size * 0.13;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
@@ -143,7 +143,7 @@ function drawLogoMark(ctx: CanvasRenderingContext2D, x: number, y: number, size:
   ctx.stroke();
 
   // Subtle horizontal Rust anchor bar
-  ctx.fillStyle = '#F8FAFC';
+  ctx.fillStyle = '#F4F1EE';
   drawRoundedRect(ctx, x + size * 0.26, cy - size * 0.30, size * 0.48, size * 0.08, size * 0.04);
   ctx.fill();
   ctx.restore();
@@ -151,7 +151,7 @@ function drawLogoMark(ctx: CanvasRenderingContext2D, x: number, y: number, size:
 
 /**
  * Renders a crisp, high-resolution, ready-to-share PNG data URL of the user's
- * RDownloader Wrapped annual recap with real volume metrics and 12-month bar chart.
+ * BloodDownloader Wrapped annual recap with real volume metrics and 12-month bar chart.
  */
 export function renderWrappedShareCard(
   summary: AnnualWrappedSummary,
@@ -217,7 +217,7 @@ export function renderWrappedShareCard(
   ctx.fillStyle = p.textPrimary;
   ctx.font = `700 ${format === 'landscape' ? 24 : 30}px "Plus Jakarta Sans", system-ui, sans-serif`;
   ctx.textBaseline = 'middle';
-  ctx.fillText('RDownloader', pad + logoSize + 16, pad + logoSize * 0.44);
+  ctx.fillText('BloodDownloader', pad + logoSize + 16, pad + logoSize * 0.44);
 
   ctx.fillStyle = p.accent;
   ctx.font = `600 ${format === 'landscape' ? 14 : 17}px "JetBrains Mono", monospace`;
@@ -501,9 +501,9 @@ export function renderWrappedShareCard(
   // Footer signature
   ctx.fillStyle = p.textMuted;
   ctx.font = `500 ${format === 'landscape' ? 13 : 16}px "JetBrains Mono", monospace`;
-  ctx.fillText('rdownloader · Rust Natif Windows / Linux / macOS', pad, height - pad * 0.48);
+  ctx.fillText('blooddownloader · Blood Natif Windows / Linux / macOS', pad, height - pad * 0.48);
   ctx.textAlign = 'right';
-  ctx.fillText(`#RDownloaderWrapped${summary.year}`, width - pad, height - pad * 0.48);
+  ctx.fillText(`#BloodDownloaderWrapped${summary.year}`, width - pad, height - pad * 0.48);
   ctx.textAlign = 'left';
 
   return canvas.toDataURL('image/png');

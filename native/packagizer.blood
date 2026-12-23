@@ -1,4 +1,4 @@
-namespace rdownloader
+namespace blooddownloader
 
 @derive(Copy, std.Eq, std.Json)
 pub enum Priority {

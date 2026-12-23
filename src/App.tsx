@@ -76,12 +76,12 @@ import { createSeedVolumeLogs, type VolumeLogEntry } from './core/volumeAnalytic
 import { downloadRustProjectZip } from './rustExport/rustProjectFiles';
 
 const STORAGE_KEYS = {
-  packages: 'rdownloader_packages_v1',
-  rules: 'rdownloader_rules_v1',
-  hosters: 'rdownloader_hosters_v1',
-  settings: 'rdownloader_settings_v1',
-  benchmark: 'rdownloader_benchmark_v1',
-  volumeLogs: 'rdownloader_volume_logs_v1',
+  packages: 'blooddownloader_packages_v2',
+  rules: 'blooddownloader_rules_v2',
+  hosters: 'blooddownloader_hosters_v2',
+  settings: 'blooddownloader_settings_v2',
+  benchmark: 'blooddownloader_benchmark_v2',
+  volumeLogs: 'blooddownloader_volume_logs_v2',
 };
 
 function loadJson<T>(key: string, fallback: T): T {
@@ -211,8 +211,10 @@ export default function App() {
     }
     if (settings.theme === 'dark') {
       document.documentElement.classList.add('dark');
+      document.documentElement.style.colorScheme = 'dark';
     } else {
       document.documentElement.classList.remove('dark');
+      document.documentElement.style.colorScheme = 'light';
     }
     document.documentElement.lang = langMeta.code;
     document.documentElement.dir = langMeta.dir;
@@ -787,14 +789,14 @@ export default function App() {
         aria-current={active ? 'page' : undefined}
         className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-lg text-[13px] transition-all duration-150 whitespace-nowrap ${
           active
-            ? 'bg-orange-50/90 dark:bg-orange-500/12 text-[#C24515] dark:text-orange-300 font-semibold ring-1 ring-inset ring-orange-200/80 dark:ring-orange-500/25'
+            ? 'bg-rose-50/90 dark:bg-rose-500/12 text-[#9E1426] dark:text-rose-300 font-semibold ring-1 ring-inset ring-rose-200/80 dark:ring-rose-500/25'
             : 'text-slate-600 dark:text-slate-300 font-medium hover:bg-slate-100/90 dark:hover:bg-white/[0.05] hover:text-slate-900 dark:hover:text-white'
         }`}
       >
         <span className="flex items-center gap-2.5 min-w-0">
           <Icon
             className={`w-4 h-4 shrink-0 transition-colors ${
-              active ? 'text-[#D9531E] dark:text-orange-400' : 'text-slate-400 dark:text-slate-400'
+              active ? 'text-[#C41930] dark:text-rose-400' : 'text-slate-400 dark:text-slate-400'
             }`}
           />
           <span className="truncate">{label}</span>
@@ -802,7 +804,7 @@ export default function App() {
         {count !== undefined && (
           <span
             className={`font-mono text-[11px] tabular-nums ${
-              active ? 'text-[#C24515] dark:text-orange-300' : 'text-slate-500 dark:text-slate-400'
+              active ? 'text-[#9E1426] dark:text-rose-300' : 'text-slate-500 dark:text-slate-400'
             }`}
           >
             {count}
@@ -813,7 +815,7 @@ export default function App() {
   };
 
   const renderSidebarContent = () => (
-    <div className="flex flex-col h-full bg-white dark:bg-[#111621] border-e border-slate-200/90 dark:border-white/[0.08]">
+    <div className="flex flex-col h-full bg-white dark:bg-[#11121A] border-e border-slate-200/90 dark:border-white/[0.08]">
       {/* Brand Mark */}
       <div className="h-14 px-4 flex items-center justify-between border-b border-slate-200/80 dark:border-white/[0.07] shrink-0">
         <button
@@ -826,7 +828,7 @@ export default function App() {
         >
           <RDownloaderLogo size={28} />
           <span className="font-display text-[15px] font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
-            RDownloader
+            BloodDownloader
           </span>
         </button>
         <button
@@ -857,7 +859,7 @@ export default function App() {
       </nav>
 
       {/* Sidebar Footer: Live Guards (Clipboard + Anti-Sleep) + Speed + Language + Theme */}
-      <div className="p-3.5 border-t border-slate-200/80 dark:border-white/[0.07] space-y-2.5 text-xs bg-slate-50/70 dark:bg-[#0D111A]">
+      <div className="p-3.5 border-t border-slate-200/80 dark:border-white/[0.07] space-y-2.5 text-xs bg-slate-50/70 dark:bg-[#0E0F16]">
         {/* Live System Guards: Clipboard Monitor + Anti-Sleep/Lock */}
         <div className="space-y-1.5">
           <button
@@ -880,7 +882,7 @@ export default function App() {
             className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] font-medium transition-all duration-150 ${
               settings.clipboardMonitoring
                 ? 'border-emerald-300/80 dark:border-emerald-500/35 bg-emerald-50/80 dark:bg-emerald-500/12 text-emerald-800 dark:text-emerald-300'
-                : 'border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#161C29] text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-white/[0.16]'
+                : 'border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#181924] text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-white/[0.16]'
             }`}
           >
             <span className="inline-flex items-center gap-1.5 min-w-0">
@@ -923,8 +925,8 @@ export default function App() {
             }
             className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] font-medium transition-all duration-150 ${
               settings.preventSleep
-                ? 'border-[#D9531E]/60 dark:border-orange-500/45 bg-orange-50/85 dark:bg-orange-500/14 text-[#C24515] dark:text-orange-300'
-                : 'border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#161C29] text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-white/[0.16]'
+                ? 'border-[#C41930]/60 dark:border-rose-500/45 bg-rose-50/85 dark:bg-rose-500/14 text-[#9E1426] dark:text-rose-300'
+                : 'border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#181924] text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-white/[0.16]'
             }`}
           >
             <span className="inline-flex items-center gap-1.5 min-w-0">
@@ -935,7 +937,7 @@ export default function App() {
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
                   wakeLockStatus === 'active_wakelock' || wakeLockStatus === 'active_fallback'
-                    ? 'bg-[#D9531E]'
+                    ? 'bg-[#C41930]'
                     : wakeLockStatus === 'standby'
                       ? 'bg-amber-500'
                       : 'bg-slate-300 dark:bg-slate-600'
@@ -967,7 +969,7 @@ export default function App() {
             value={settings.language}
             onChange={(e) => handleUpdateSettings({ language: e.target.value as LanguageCode })}
             aria-label={t.languageLabel}
-            className="flex-1 min-w-0 h-9 px-2.5 text-xs rounded-lg border border-slate-200 dark:border-white/[0.1] bg-white dark:bg-[#161C29] text-slate-800 dark:text-slate-100 hover:border-slate-300 dark:hover:border-white/[0.18] transition-colors"
+            className="flex-1 min-w-0 h-9 px-2.5 text-xs rounded-lg border border-slate-200 dark:border-white/[0.1] bg-white dark:bg-[#181924] text-slate-800 dark:text-slate-100 hover:border-slate-300 dark:hover:border-white/[0.18] transition-colors"
           >
             {SUPPORTED_LANGUAGES.map((lang) => (
               <option key={lang.code} value={lang.code}>
@@ -982,7 +984,7 @@ export default function App() {
             }
             aria-label={settings.theme === 'dark' ? t.themeLight : t.themeDark}
             title={settings.theme === 'dark' ? t.themeLight : t.themeDark}
-            className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-white/[0.1] bg-white dark:bg-[#161C29] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.08] hover:text-slate-900 dark:hover:text-white transition-colors shrink-0"
+            className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-white/[0.1] bg-white dark:bg-[#181924] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.08] hover:text-slate-900 dark:hover:text-white transition-colors shrink-0"
           >
             {settings.theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
@@ -992,7 +994,7 @@ export default function App() {
   );
 
   return (
-    <div className="h-screen w-screen overflow-hidden flex bg-[#F3F5F8] dark:bg-[#090C12] text-slate-900 dark:text-slate-100">
+    <div className="h-screen w-screen overflow-hidden flex bg-[#F8F6F4] dark:bg-[#09090D] text-slate-900 dark:text-slate-100">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-[248px] shrink-0 h-full">{renderSidebarContent()}</aside>
 
@@ -1012,7 +1014,7 @@ export default function App() {
       {/* Main Content Viewport */}
       <div className="flex-1 flex flex-col min-w-0 h-full">
         {/* Top Bar */}
-        <header className="h-14 px-4 lg:px-6 border-b border-slate-200/90 dark:border-white/[0.08] bg-white/95 dark:bg-[#111621]/95 backdrop-blur-md flex items-center justify-between gap-4 shrink-0">
+        <header className="h-14 px-4 lg:px-6 border-b border-slate-200/90 dark:border-white/[0.08] bg-white/95 dark:bg-[#11121A]/95 backdrop-blur-md flex items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -1093,7 +1095,7 @@ export default function App() {
               }
               className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
                 settings.preventSleep
-                  ? 'border-[#D9531E]/60 dark:border-orange-500/45 bg-orange-50/80 dark:bg-orange-500/14 text-[#C24515] dark:text-orange-300'
+                  ? 'border-[#C41930]/60 dark:border-rose-500/45 bg-rose-50/80 dark:bg-rose-500/14 text-[#9E1426] dark:text-rose-300'
                   : 'border-slate-200 dark:border-white/[0.1] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
