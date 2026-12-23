@@ -3,6 +3,7 @@ import path from 'node:path';
 import JSZip from 'jszip';
 import { RDOWNLOADER_LOGO_SVG } from '../src/components/RDownloaderLogo';
 import { BUILTIN_HOSTER_PLUGINS } from '../src/core/hosterRegistry';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS } from '../src/core/i18n';
 import {
   RDOWNLOADER_VERSION,
   base64ToUint8Array,
@@ -17,7 +18,6 @@ import {
 } from '../src/core/installerBuilder';
 import { RDOWNLOADER_ICO_BASE64 } from '../src/core/installerIconData';
 import { DEFAULT_PACKAGIZER_RULES } from '../src/core/seedData';
-import { buildRustProjectFiles } from '../src/rustExport/rustProjectFiles';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
@@ -31,23 +31,57 @@ async function main(): Promise<void> {
   const icoBytes = base64ToUint8Array(RDOWNLOADER_ICO_BASE64);
   const logoSvg = `${RDOWNLOADER_LOGO_SVG.trim()}\n`;
 
-  // 1. Materialize native Rust crate in native/
-  const rustFiles = buildRustProjectFiles(BUILTIN_HOSTER_PLUGINS, DEFAULT_PACKAGIZER_RULES);
-  for (const file of rustFiles) {
-    if (
-      file.path === 'Cargo.toml' ||
-      file.path === 'build.rs' ||
-      file.path.startsWith('src/') ||
-      file.path.startsWith('assets/')
-    ) {
-      let content = file.content;
-      if (file.path === 'Cargo.toml') {
-        // [profile.release] lives in the workspace root Cargo.toml
-        content = content.replace(/\n\[profile\.release\][\s\S]*$/, '\n');
-      }
-      writeFileEnsureDir(path.join('native', file.path), content);
-    }
-  }
+  // 1. Synchronize shared JSON & SVG assets consumed by the native Blood application in native/assets/
+  const hostersJson = JSON.stringify(
+    BUILTIN_HOSTER_PLUGINS.map((h) => ({
+      id: h.id,
+      name: h.name,
+      domains: h.domains,
+      category: h.category,
+      supports_resume: h.supportsResume,
+      max_chunks: h.maxChunks,
+      supports_debrid: h.supportsDebrid,
+      is_decrypter: h.isDecrypter,
+      enabled: h.enabled,
+    })),
+    null,
+    2
+  );
+  const rulesJson = JSON.stringify(
+    DEFAULT_PACKAGIZER_RULES.map((r) => ({
+      id: r.id,
+      name: r.name,
+      enabled: r.enabled,
+      match_domain: r.matchDomain,
+      match_extension: r.matchExtension,
+      match_filename_pattern: r.matchFilenamePattern,
+      only_archives: r.onlyArchives,
+      action_subfolder: r.actionSubfolder,
+      action_priority: r.actionPriority,
+      action_auto_extract: r.actionAutoExtract,
+      action_verify_sha256: r.actionVerifySha256,
+      action_ignore: r.actionIgnore,
+    })),
+    null,
+    2
+  );
+  const localesJson = JSON.stringify(
+    {
+      languages: SUPPORTED_LANGUAGES.map((l) => ({
+        code: l.code,
+        native_name: l.nativeName,
+        dir: l.dir,
+      })),
+      translations: TRANSLATIONS,
+    },
+    null,
+    2
+  );
+
+  writeFileEnsureDir('native/assets/hosters_registry.json', `${hostersJson}\n`);
+  writeFileEnsureDir('native/assets/packagizer_rules.json', `${rulesJson}\n`);
+  writeFileEnsureDir('native/assets/locales.json', `${localesJson}\n`);
+  writeFileEnsureDir('native/assets/rdownloader-logo.svg', logoSvg);
 
   // 2. Synchronize installer scripts & icons
   const nsi = buildNsisInstallerScript(RDOWNLOADER_VERSION);
@@ -110,7 +144,7 @@ async function main(): Promise<void> {
   writeFileEnsureDir('.github/workflows/deploy-pages.yml', buildGitHubActionsPagesYml());
   writeFileEnsureDir('.github/workflows/release-installer.yml', buildGitHubActionsReleaseYml());
 
-  console.log('Synchronized native/, installer/, docs/, public/docs/, and .github/workflows/ cleanly.');
+  console.log('Synchronized native/assets/, installer/, docs/, public/docs/, and .github/workflows/ cleanly.');
 }
 
 void main();

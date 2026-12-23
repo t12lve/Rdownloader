@@ -1,0 +1,204 @@
+namespace rdownloader
+
+@derive(std.Json, std.Eq)
+pub struct HosterPlugin {
+    pub id: str,
+    pub name: str,
+    pub domains: Vec<str>,
+    pub category: str,
+    pub supports_resume: bool,
+    pub max_chunks: u64,
+    pub supports_debrid: bool,
+    pub is_decrypter: bool,
+    pub enabled: bool,
+}
+
+pub struct HosterRegistry {
+    pub plugins: Vec<HosterPlugin>,
+}
+
+priv fn make_builtin_hoster(
+    id: str,
+    name: str,
+    domains: Vec<str>,
+    category: str,
+    max_chunks: u64,
+    supports_debrid: bool,
+) -> HosterPlugin {
+    HosterPlugin {
+        id: id.clone(),
+        name: name.clone(),
+        domains: domains.clone(),
+        category: category.clone(),
+        supports_resume: true,
+        max_chunks,
+        supports_debrid,
+        is_decrypter: false,
+        enabled: true,
+    }
+}
+
+/// Fallback catalog used when assets/hosters_registry.json is not adjacent to the binary.
+pub fn builtin_fallback_hosters() -> Vec<HosterPlugin> {
+    [
+        make_builtin_hoster("1fichier", "1Fichier", ["1fichier.com", "alterupload.com", "cjoint.net", "desfichiers.com", "dfichiers.com", "megadl.fr"], "Hébergeurs de fichiers", 8, true),
+        make_builtin_hoster("rapidgator", "Rapidgator", ["rapidgator.net", "rg.to"], "Hébergeurs de fichiers", 4, true),
+        make_builtin_hoster("mega", "MEGA", ["mega.nz", "mega.co.nz"], "Cloud & Stockage", 8, true),
+        make_builtin_hoster("gofile", "Gofile", ["gofile.io"], "Hébergeurs de fichiers", 8, false),
+        make_builtin_hoster("pixeldrain", "Pixeldrain", ["pixeldrain.com"], "Hébergeurs de fichiers", 8, true),
+        make_builtin_hoster("mediafire", "MediaFire", ["mediafire.com"], "Hébergeurs de fichiers", 8, true),
+        make_builtin_hoster("turbobit", "Turbobit", ["turbobit.net", "turbobit.cc"], "Hébergeurs de fichiers", 4, true),
+        make_builtin_hoster("nitroflare", "NitroFlare", ["nitroflare.com"], "Hébergeurs de fichiers", 4, true),
+        make_builtin_hoster("katfile", "KatFile", ["katfile.com"], "Hébergeurs de fichiers", 4, true),
+        make_builtin_hoster("realdebrid", "Real-Debrid", ["real-debrid.com", "rdb.so"], "Débrideurs & Premium", 16, true),
+        make_builtin_hoster("alldebrid", "AllDebrid", ["alldebrid.com", "alldebrid.fr"], "Débrideurs & Premium", 16, true),
+        make_builtin_hoster("github", "GitHub Releases", ["github.com", "githubusercontent.com"], "Dépôts & Open Source", 16, false),
+        make_builtin_hoster("huggingface", "HuggingFace Hub", ["huggingface.co", "hf.co"], "IA & Datasets", 16, false),
+        make_builtin_hoster("ubuntu", "Ubuntu Mirrors", ["releases.ubuntu.com", "ubuntu.com"], "Miroirs Linux & ISO", 16, false),
+        make_builtin_hoster("archive_org", "Internet Archive", ["archive.org"], "Archives & Médias", 8, false),
+    ]
+}
+
+/// Loads the full 149-hoster catalog from assets/hosters_registry.json (falling back cleanly if absent).
+pub fn load_hoster_registry() -> HosterRegistry needs { std.sys.Fs } {
+    let candidates = [
+        "assets/hosters_registry.json",
+        "native/assets/hosters_registry.json",
+        "../assets/hosters_registry.json",
+    ]
+    for path in candidates {
+        let maybe_text: Option<str> = try std.sys.Fs.read_text(path)
+        if maybe_text is .Some(raw) {
+            if (try std.json.decode<Vec<HosterPlugin>>(raw)) is .Ok(parsed) {
+                if !parsed.is_empty() {
+                    return HosterRegistry { plugins: parsed }
+                }
+            }
+        }
+    }
+    HosterRegistry { plugins: builtin_fallback_hosters() }
+}
+
+/// Loads a hoster registry directly from a JSON string.
+pub fn parse_hoster_registry_json(raw_json: str) -> HosterRegistry fails { std.json.Bad } {
+    let plugins = std.json.decode<Vec<HosterPlugin>>(raw_json)?
+    HosterRegistry { plugins }
+}
+
+/// Resolves the matching enabled hoster plugin name for a URL (subdomains included).
+pub fn resolve_hoster_name(registry: HosterRegistry, url_str: str) -> Option<str> {
+    let host = extract_host(url_str)
+    if host.is_empty() {
+        return .None
+    }
+    for plugin in registry.plugins {
+        if !plugin.enabled {
+            continue
+        }
+        for domain in plugin.domains {
+            let d = ascii_lower(domain)
+            let suffix = ".${d}"
+            if host == d || host.ends_with(suffix) {
+                return .Some(plugin.name.clone())
+            }
+        }
+    }
+    .None
+}
+
+/// Resolves the maximum recommended chunk count for a URL's hoster (defaults to 8).
+pub fn resolve_hoster_max_chunks(registry: HosterRegistry, url_str: str) -> u64 {
+    let host = extract_host(url_str)
+    if host.is_empty() {
+        return 8
+    }
+    for plugin in registry.plugins {
+        if !plugin.enabled {
+            continue
+        }
+        for domain in plugin.domains {
+            let d = ascii_lower(domain)
+            let suffix = ".${d}"
+            if host == d || host.ends_with(suffix) {
+                return plugin.max_chunks
+            }
+        }
+    }
+    8
+}
+
+/// Imports custom domains into the registry without duplicates, returning the number added.
+pub fn import_hoster_domains(
+    mut registry: HosterRegistry,
+    domains: Vec<str>,
+    category: str,
+) -> u64 {
+    let added: u64 = 0
+    for raw in domains {
+        let domain = ascii_lower(raw.trim())
+        if domain.is_empty() || !domain.contains(".") {
+            continue
+        }
+        let exists = false
+        for plugin in registry.plugins {
+            for existing in plugin.domains {
+                if ascii_lower(existing) == domain {
+                    exists = true
+                    break
+                }
+            }
+            if exists {
+                break
+            }
+        }
+        if exists {
+            continue
+        }
+        let display = match (try domain.find(".")) {
+            .Ok(dot) => domain[0..dot].clone()
+            .Err(_) => domain.clone()
+        }
+        let clean_id = domain.replace(".", "_")
+        registry.plugins.push(HosterPlugin {
+            id: "custom_${clean_id}",
+            name: display,
+            domains: [domain],
+            category: category.clone(),
+            supports_resume: true,
+            max_chunks: 6,
+            supports_debrid: false,
+            is_decrypter: false,
+            enabled: true,
+        })
+        added += 1
+    }
+    added
+}
+
+/// Filters the registry by a case-insensitive substring query (up to max_results items).
+pub fn search_hosters(registry: HosterRegistry, query: str, max_results: u64) -> Vec<HosterPlugin> {
+    let q = ascii_lower(query.trim())
+    let out: Vec<HosterPlugin> = []
+    for plugin in registry.plugins {
+        if out.len() >= max_results {
+            break
+        }
+        if q.is_empty() {
+            out.push(plugin.clone())
+        } else {
+            let matched = ascii_lower(plugin.name).contains(q) || ascii_lower(plugin.category).contains(q)
+            if !matched {
+                for dom in plugin.domains {
+                    if ascii_lower(dom).contains(q) {
+                        matched = true
+                        break
+                    }
+                }
+            }
+            if matched {
+                out.push(plugin.clone())
+            }
+        }
+    }
+    out
+}

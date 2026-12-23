@@ -1,18 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  buildGitHubActionsPagesYml,
+  buildGitHubActionsReleaseYml,
   buildGitHubPagesHtml,
   buildNsisInstallerScript,
   buildWindowsPowerShellInstaller,
   base64ToUint8Array,
 } from './installerBuilder';
-import { BUILTIN_HOSTER_PLUGINS } from './hosterRegistry';
-import { DEFAULT_PACKAGIZER_RULES } from './seedData';
-import { buildRustProjectFiles } from '../rustExport/rustProjectFiles';
 import { RDOWNLOADER_ICO_BASE64 } from './installerIconData';
 
 test('NSIS installer targets Program Files, embeds logo .ico, and writes classic Windows uninstaller', () => {
-  const nsi = buildNsisInstallerScript('1.0.0');
+  const nsi = buildNsisInstallerScript('2.0.0');
   assert.ok(nsi.includes('$PROGRAMFILES64\\${APP_NAME}'));
   assert.ok(nsi.includes('!define MUI_ICON "${APP_ICON}"'));
   assert.ok(nsi.includes('!define MUI_UNICON "${APP_ICON}"'));
@@ -25,7 +24,7 @@ test('NSIS installer targets Program Files, embeds logo .ico, and writes classic
 });
 
 test('PowerShell installer supports Program Files installation, logo icon, and classic uninstall', () => {
-  const ps1 = buildWindowsPowerShellInstaller('1.0.0');
+  const ps1 = buildWindowsPowerShellInstaller('2.0.0');
   assert.ok(ps1.includes('$env:ProgramFiles'));
   assert.ok(ps1.includes('rdownloader.ico'));
   assert.ok(ps1.includes('Uninstall.cmd'));
@@ -46,10 +45,11 @@ test('Generated Windows .ico binary has valid ICO header signature', () => {
   assert.ok(bytes[4] >= 4);
 });
 
-test('GitHub Pages HTML presents real RDownloader product features, preview screenshot, and zero brand-charter slop', () => {
-  const html = buildGitHubPagesHtml('1.0.0');
+test('GitHub Pages HTML presents real RDownloader Blood native features, preview screenshot, and zero brand-charter slop', () => {
+  const html = buildGitHubPagesHtml('2.0.0');
   // Core product messaging & real interface preview
   assert.ok(html.includes('Téléchargez à plein débit'));
+  assert.ok(html.includes('Blood'));
   assert.ok(html.includes('./app-preview.png'));
   assert.ok(html.includes('./app-preview.webp'));
   assert.ok(html.includes('fetchpriority="high"'));
@@ -70,26 +70,20 @@ test('GitHub Pages HTML presents real RDownloader product features, preview scre
   assert.ok(!html.includes('POLARITÉ'));
 });
 
-test('Exported Rust project includes all module declarations and Rust 2024 safe FFI syntax', () => {
-  const files = buildRustProjectFiles(BUILTIN_HOSTER_PLUGINS, DEFAULT_PACKAGIZER_RULES);
-  const paths = new Set(files.map((f) => f.path));
-  for (const required of [
-    'Cargo.toml',
-    'build.rs',
-    'src/main.rs',
-    'src/engine/mod.rs',
-    'src/linkgrabber/mod.rs',
-    'src/mcp/mod.rs',
-    'src/plugins/mod.rs',
-    'src/ui/mod.rs',
-    'assets/hosters_registry.json',
-    'assets/packagizer_rules.json',
-    'assets/locales.json',
-  ]) {
-    assert.ok(paths.has(required), `Missing required Rust project file: ${required}`);
-  }
-  const powerRs = files.find((f) => f.path === 'src/engine/power.rs')!;
-  assert.ok(powerRs.content.includes('unsafe extern "system"'));
-  const mcpRs = files.find((f) => f.path === 'src/mcp/server.rs')!;
-  assert.ok(mcpRs.content.includes('"rdownloader_test_packagizer" =>'));
+test('GitHub Actions workflows avoid fragile macos-latest runners and deprecated Node 20 actions', () => {
+  const releaseYml = buildGitHubActionsReleaseYml();
+  const pagesYml = buildGitHubActionsPagesYml();
+
+  assert.ok(!releaseYml.includes('macos-latest'), 'Release workflow must not block on fragile macos-latest runner');
+  assert.ok(!releaseYml.includes('@v4'), 'Release workflow must use Node 24-compatible action versions');
+  assert.ok(releaseYml.includes('actions/checkout@v7'));
+  assert.ok(releaseYml.includes('actions/upload-artifact@v7'));
+  assert.ok(releaseYml.includes('actions/download-artifact@v8'));
+  assert.ok(releaseYml.includes('blood build -o rdownloader'));
+  assert.ok(releaseYml.includes('if: always()'));
+
+  assert.ok(!pagesYml.includes('@v4'), 'Pages workflow must use Node 24-compatible action versions');
+  assert.ok(pagesYml.includes('actions/checkout@v7'));
+  assert.ok(pagesYml.includes('actions/configure-pages@v6'));
+  assert.ok(pagesYml.includes('enablement: true'));
 });

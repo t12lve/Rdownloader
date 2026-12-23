@@ -1,0 +1,161 @@
+namespace rdownloader
+
+@derive(Copy, std.Eq, std.Json)
+pub enum PerformanceProfile {
+    Discret,
+    Moyen,
+    Max,
+}
+
+@derive(Copy, std.Eq, std.Json)
+pub enum StorageTier {
+    Hdd,
+    SsdSata,
+    Nvme,
+}
+
+@derive(Copy, std.Eq, std.Json)
+pub struct ProfileConfig {
+    pub profile: PerformanceProfile,
+    pub max_concurrent_downloads: u64,
+    pub max_chunks_per_file: u64,
+    pub speed_limit_kbps: u64,
+}
+
+@derive(std.Json, std.Eq)
+pub struct BenchmarkReport {
+    pub disk_write_mbps: u64,
+    pub disk_random_iops: u64,
+    pub storage_tier: StorageTier,
+    pub network_download_mbps: u64,
+    pub network_latency_ms: u64,
+    pub recommended: PerformanceProfile,
+    pub profiles: Vec<ProfileConfig>,
+}
+
+/// Classifies storage tier and builds calibrated Discret / Moyen / Max profiles.
+pub fn build_benchmark_report(
+    disk_write_mbps: u64,
+    disk_random_iops: u64,
+    network_download_mbps: u64,
+    network_latency_ms: u64,
+) -> BenchmarkReport {
+    let tier: StorageTier = if disk_write_mbps >= 600 && disk_random_iops >= 15_000 {
+        .Nvme
+    } else if disk_write_mbps >= 180 && disk_random_iops >= 4_000 {
+        .SsdSata
+    } else {
+        .Hdd
+    }
+
+    let measured_kbps = (network_download_mbps * 1000) / 8
+    let discret_kbps = if measured_kbps / 4 > 512 { measured_kbps / 4 } else { 512 }
+    let moyen_kbps = if network_download_mbps >= 20 { (measured_kbps * 7) / 10 } else { 0 }
+
+    let (moy_c, moy_ch, max_c, max_ch) = match tier {
+        .Hdd => (2u64, 4u64, 3u64, 6u64)
+        .SsdSata => (3u64, 8u64, 5u64, 12u64)
+        .Nvme => (4u64, 8u64, 8u64, 16u64)
+    }
+
+    let profiles: Vec<ProfileConfig> = [
+        ProfileConfig {
+            profile: .Discret,
+            max_concurrent_downloads: 1,
+            max_chunks_per_file: 2,
+            speed_limit_kbps: discret_kbps,
+        },
+        ProfileConfig {
+            profile: .Moyen,
+            max_concurrent_downloads: moy_c,
+            max_chunks_per_file: moy_ch,
+            speed_limit_kbps: moyen_kbps,
+        },
+        ProfileConfig {
+            profile: .Max,
+            max_concurrent_downloads: max_c,
+            max_chunks_per_file: max_ch,
+            speed_limit_kbps: 0,
+        },
+    ]
+
+    let recommended: PerformanceProfile = if network_download_mbps < 25 || network_latency_ms >= 120 || disk_write_mbps < 60 {
+        .Discret
+    } else if (tier == .Nvme || tier == .SsdSata) && disk_write_mbps >= 320 && network_download_mbps >= 150 && network_latency_ms < 60 {
+        .Max
+    } else {
+        .Moyen
+    }
+
+    BenchmarkReport {
+        disk_write_mbps,
+        disk_random_iops,
+        storage_tier: tier,
+        network_download_mbps,
+        network_latency_ms,
+        recommended,
+        profiles,
+    }
+}
+
+/// Runs a real local disk write + random 4K IOPS benchmark on target_dir and returns calibrated profiles.
+pub fn run_disk_benchmark(
+    target_dir: str,
+    estimated_net_mbps: u64,
+    estimated_latency_ms: u64,
+) -> BenchmarkReport needs { std.sys.Fs, std.sys.Clock } fails { std.sys.IoError } {
+    if !target_dir.is_empty() && target_dir != "." {
+        std.sys.Fs.make_dir_all(target_dir)?
+    }
+    let bench_path = std.path.join(target_dir, ".rdownloader_blood_bench.tmp")
+
+    // 1. Sequential write (8 MiB in 1 MiB blocks) + sync
+    let block_size: u64 = 1_048_576
+    let block_bytes = std.bytes.Bytes.with_capacity(block_size)
+    for _ in 0..block_size {
+        block_bytes.push_byte(165u8)
+    }
+    let block_slice = block_bytes.view_of()
+
+    let t0 = std.sys.Clock.now()
+    {
+        let fd = std.sys.Fs.open(bench_path, .Truncate)?
+        defer std.sys.Fs.close_quiet(move fd)
+        for _ in 0..8u64 {
+            std.sys.Fs.write_all(fd, block_slice)?
+        }
+        std.sys.Fs.sync(fd, .Ordered)?
+    }
+    let t1 = std.sys.Clock.now()
+    let seq_ns = if t1 > t0 { t1 - t0 } else { 5_000_000 }
+    let seq_ns_safe = if seq_ns < 1_000_000 { 1_000_000 } else { seq_ns }
+    // 8 MiB / (seq_ns / 1e9) = (8 * 1e9) / seq_ns MB/s
+    let disk_write_mbps = (8_000_000_000u64) / seq_ns_safe
+
+    // 2. Random 4 KiB writes via write_at (pwrite)
+    let page_bytes = std.bytes.Bytes.with_capacity(4096)
+    for _ in 0..4096u64 {
+        page_bytes.push_byte(90u8)
+    }
+    let page_slice = page_bytes.view_of()
+    let ops: u64 = 64
+
+    let r0 = std.sys.Clock.now()
+    {
+        let fd = std.sys.Fs.open(bench_path, .ReadWrite)?
+        defer std.sys.Fs.close_quiet(move fd)
+        for i in 0..ops {
+            let offset = (i * 4096 * 37) % (7 * 1_048_576)
+            let _ = std.sys.Fs.write_at(fd, offset, page_slice)?
+        }
+        std.sys.Fs.sync(fd, .Ordered)?
+    }
+    let r1 = std.sys.Clock.now()
+    std.sys.Fs.remove(bench_path)?
+
+    let rand_ns = if r1 > r0 { r1 - r0 } else { 1_000_000 }
+    let rand_ns_safe = if rand_ns < 500_000 { 500_000 } else { rand_ns }
+    let disk_random_iops = (ops * 1_000_000_000u64) / rand_ns_safe
+
+    build_benchmark_report(disk_write_mbps, disk_random_iops, estimated_net_mbps, estimated_latency_ms)
+}

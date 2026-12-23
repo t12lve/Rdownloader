@@ -3,6 +3,9 @@ build/
 dist/
 dist-installer/
 target/
+.blood/
+native/rdownloader
+native/rdownloader.exe
 coverage/
 .DS_Store
 *.log

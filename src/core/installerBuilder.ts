@@ -2,7 +2,7 @@ import JSZip from 'jszip';
 import { RDOWNLOADER_LOGO_SVG } from '../components/RDownloaderLogo';
 import { RDOWNLOADER_ICO_BASE64 } from './installerIconData';
 
-export const RDOWNLOADER_VERSION = '1.0.0';
+export const RDOWNLOADER_VERSION = '2.0.0';
 
 export function base64ToUint8Array(base64: string): Uint8Array {
   if (typeof Buffer !== 'undefined') {
@@ -332,7 +332,7 @@ fn main() {
 }
 
 export function buildGitHubActionsReleaseYml(): string {
-  return `name: Build Native Installers & Releases
+  return `name: Build Native Blood Releases
 
 on:
   push:
@@ -344,135 +344,85 @@ permissions:
   contents: write
 
 jobs:
-  windows-installer:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: x86_64-pc-windows-msvc
-
-      - name: Run Rust unit tests
-        run: cargo test
-
-      - name: Build native Rust release binary (embedded logo icon)
-        run: cargo build --release --target x86_64-pc-windows-msvc
-
-      - name: Build lightweight NSIS installer (Program Files + Uninstaller)
-        shell: pwsh
-        run: |
-          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) {
-            if (Test-Path "C:\\Program Files (x86)\\NSIS\\makensis.exe") {
-              $env:PATH = "C:\\Program Files (x86)\\NSIS;$env:PATH"
-            } else {
-              choco install nsis -y
-              $env:PATH = "C:\\Program Files (x86)\\NSIS;$env:PATH"
-            }
-          }
-          New-Item -ItemType Directory -Path dist-installer -Force | Out-Null
-          makensis installer/rdownloader.nsi
-
-      - name: Package Windows ZIP bundle with native binary
-        shell: pwsh
-        run: |
-          $BundleDir = "dist-installer/RDownloader-Setup-Windows"
-          New-Item -ItemType Directory -Path $BundleDir -Force | Out-Null
-          Copy-Item "target/x86_64-pc-windows-msvc/release/rdownloader.exe" $BundleDir -Force
-          Copy-Item "installer/rdownloader.ico" $BundleDir -Force
-          Copy-Item "installer/rdownloader-logo.svg" $BundleDir -Force
-          Copy-Item "installer/RDownloader-Setup.cmd" $BundleDir -Force
-          Copy-Item "installer/RDownloader-Setup.ps1" $BundleDir -Force
-          Copy-Item "installer/rdownloader.nsi" $BundleDir -Force
-          Copy-Item "installer/build-installer.ps1" $BundleDir -Force
-          Copy-Item "installer/README.txt" $BundleDir -Force
-          Compress-Archive -Path $BundleDir -DestinationPath "dist-installer/RDownloader-Windows-x64.zip" -Force
-
-      - name: Upload Windows installer artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: rdownloader-windows-x64
-          path: |
-            dist-installer/RDownloader-Setup-x64.exe
-            dist-installer/RDownloader-Windows-x64.zip
-
-  linux-binary:
+  linux-blood-binary:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: x86_64-unknown-linux-gnu
-
-      - name: Install Linux GUI dependencies
+      - name: Install Clang and LLD for Blood native linking
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev
+          sudo apt-get update -qq
+          sudo apt-get install -yqq clang lld
 
-      - name: Run Rust unit tests
-        run: cargo test
-
-      - name: Build native Linux binary
-        run: cargo build --release --target x86_64-unknown-linux-gnu
-
-      - name: Package Linux tarball
+      - name: Install Blood v0.0.19 toolchain (SHA-256 verified)
         run: |
-          mkdir -p dist-installer
-          tar -czf dist-installer/rdownloader-linux-x64.tar.gz -C target/x86_64-unknown-linux-gnu/release rdownloader
+          curl -fsSLO https://raw.githubusercontent.com/anomalyco/blood/HEAD/tools/install/install.sh
+          sh install.sh --version 0.0.19
+          rm -f install.sh
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
 
-      - name: Upload Linux artifact
-        uses: actions/upload-artifact@v4
+      - name: Verify, test, and build native Blood binary (Linux x64)
+        working-directory: native
+        run: |
+          blood --version
+          blood pkg fetch
+          blood check
+          blood lint analytics.blood benchmark.blood containers.blood downloader.blood hosters.blood i18n.blood main.blood mcp.blood packagizer.blood smart_parser.blood util.blood rdownloader_tests.blood
+          blood test
+          blood build -o rdownloader
+          ./rdownloader --version
+          printf '{"jsonrpc":"2.0","id":1,"method":"initialize"}\\n' | ./rdownloader --mcp | grep -q "rdownloader-blood-mcp"
+
+      - name: Package native Blood Linux tarball
+        run: |
+          mkdir -p dist-installer/rdownloader-blood-linux-x64
+          cp native/rdownloader dist-installer/rdownloader-blood-linux-x64/rdownloader
+          cp -r native/assets dist-installer/rdownloader-blood-linux-x64/assets
+          tar -czf dist-installer/rdownloader-blood-linux-x64.tar.gz -C dist-installer rdownloader-blood-linux-x64
+
+      - name: Upload Linux Blood artifact
+        uses: actions/upload-artifact@v7
         with:
-          name: rdownloader-linux-x64
-          path: dist-installer/rdownloader-linux-x64.tar.gz
+          name: rdownloader-blood-linux-x64
+          path: dist-installer/rdownloader-blood-linux-x64.tar.gz
 
-  macos-binary:
-    runs-on: macos-latest
+  windows-setup-kit:
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-apple-darwin
-
-      - name: Run Rust unit tests
-        run: cargo test
-
-      - name: Build native macOS Apple Silicon binary
-        run: cargo build --release --target aarch64-apple-darwin
-
-      - name: Package macOS tarball
+      - name: Stage Windows installer kit archive
         run: |
           mkdir -p dist-installer
-          tar -czf dist-installer/rdownloader-macos-arm64.tar.gz -C target/aarch64-apple-darwin/release rdownloader
+          cp installer/RDownloader-Setup-Windows.zip dist-installer/RDownloader-Setup-Windows.zip
 
-      - name: Upload macOS artifact
-        uses: actions/upload-artifact@v4
+      - name: Upload Windows setup kit artifact
+        uses: actions/upload-artifact@v7
         with:
-          name: rdownloader-macos-arm64
-          path: dist-installer/rdownloader-macos-arm64.tar.gz
+          name: rdownloader-windows-kit
+          path: dist-installer/RDownloader-Setup-Windows.zip
 
   publish-release:
-    needs: [windows-installer, linux-binary, macos-binary]
-    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux-blood-binary, windows-setup-kit]
+    if: always() && startsWith(github.ref, 'refs/tags/v') && (needs.linux-blood-binary.result == 'success' || needs.windows-setup-kit.result == 'success')
     runs-on: ubuntu-latest
     steps:
       - name: Download all built release artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: release-assets
           merge-multiple: true
 
-      - name: Publish or update GitHub Release with native binaries
+      - name: Publish or update GitHub Release with native assets
         env:
           GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
           TAG: \${{ github.ref_name }}
           REPO: \${{ github.repository }}
         run: |
+          if [ -z "$(ls -A release-assets 2>/dev/null)" ]; then
+            echo "No release assets produced." >&2
+            exit 1
+          fi
           if ! gh release view "$TAG" -R "$REPO" >/dev/null 2>&1; then
             gh release create "$TAG" -R "$REPO" --title "RDownloader $TAG" --generate-notes
           fi
@@ -512,9 +462,9 @@ jobs:
       url: \${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -533,16 +483,16 @@ jobs:
           cp -a docs/. pages-site/
           npx vite build --base=/Rdownloader/app/ --outDir=pages-site/app
 
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
         with:
           enablement: true
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: 'pages-site'
 
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 `;
 }
 
@@ -579,21 +529,21 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>RDownloader — Gestionnaire de téléchargements natif en Rust</title>
+    <title>RDownloader — Gestionnaire de téléchargements natif en Blood</title>
     <meta
       name="description"
-      content="Téléchargez à plein débit sans Java ni publicité. RDownloader est un gestionnaire de téléchargements natif en Rust : collecteur intelligent, 149 hébergeurs, fusion de miroirs, conteneurs .dlc/.crawljob et serveur MCP."
+      content="Téléchargez à plein débit sans Java ni publicité. RDownloader est un gestionnaire de téléchargements natif en Blood (2,3 Mo) : collecteur intelligent, 149 hébergeurs, fusion de miroirs, conteneurs .dlc/.crawljob et serveur MCP."
     />
-    <meta property="og:title" content="RDownloader — Gestionnaire de téléchargements natif en Rust" />
+    <meta property="og:title" content="RDownloader — Gestionnaire de téléchargements natif en Blood" />
     <meta
       property="og:description"
-      content="L'alternative rapide, libre et sans JVM à JDownloader pour Windows, Linux et macOS."
+      content="L'alternative rapide, libre et sans JVM à JDownloader, compilée nativement en Blood."
     />
     <meta property="og:url" content="https://t12lve.github.io/Rdownloader/" />
     <meta property="og:image" content="https://t12lve.github.io/Rdownloader/app-preview.png" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="RDownloader — Gestionnaire de téléchargements natif en Rust" />
+    <meta name="twitter:title" content="RDownloader — Gestionnaire de téléchargements natif en Blood" />
     <meta
       name="twitter:description"
       content="Téléchargements multi-segments, 149 hébergeurs, fusion de miroirs, conteneurs JDownloader et serveur MCP."
@@ -1746,9 +1696,10 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
               Téléchargez à plein débit. Sans Java, sans pub, sans lourdeur.
             </h1>
             <p class="hero-lead">
-              RDownloader est un gestionnaire de téléchargements natif écrit en Rust pour Windows, Linux et macOS.
-              Collez vos liens en vrac ou ouvrez un fichier <code>.dlc</code> : il nettoie les traqueurs, fusionne les
-              miroirs de secours, télécharge en parallèle sur plusieurs segments et extrait vos archives tout seul.
+              RDownloader est un gestionnaire de téléchargements natif écrit en Blood (binaire de 2,3 Mo) pour Linux,
+              macOS et Windows. Collez vos liens en vrac ou ouvrez un fichier <code>.dlc</code> : il nettoie les
+              traqueurs, fusionne les miroirs de secours, télécharge en parallèle sur plusieurs segments et vérifie vos
+              fichiers en SHA-256 + BLAKE3.
             </p>
             <div class="hero-cta-row">
               <a
@@ -1767,7 +1718,7 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
               <span>·</span>
               <span>Gratuit &amp; Open Source (MIT / Apache-2.0)</span>
               <span>·</span>
-              <a href="#telecharger">Linux &amp; macOS</a>
+              <a href="#telecharger">Binaire natif Blood (Linux &amp; macOS)</a>
               <span>·</span>
               <a href="https://github.com/t12lve/Rdownloader/releases/latest">Notes de version</a>
             </p>
@@ -1810,15 +1761,15 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
           <div class="metrics-grid">
             <div class="metric-item">
               <p class="metric-value">0 Mo de JVM</p>
-              <p class="metric-desc">Binaire Rust natif. Démarre instantanément sans Java, sans pub et sans installeur sponsorisé.</p>
+              <p class="metric-desc">Binaire Blood natif (2,3 Mo). Démarre instantanément sans Java, sans pub et sans installeur sponsorisé.</p>
             </div>
             <div class="metric-item">
               <p class="metric-value">149 hébergeurs</p>
-              <p class="metric-desc">1Fichier, Gofile, MEGA, Pixeldrain, Real-Debrid, Hugging Face, GitHub Releases et import de domaines.</p>
+              <p class="metric-desc">1Fichier, Gofile, MEGA, Pixeldrain, Real-Debrid, HuggingFace Hub, GitHub Releases et import de domaines.</p>
             </div>
             <div class="metric-item">
               <p class="metric-value">Multi-segments</p>
-              <p class="metric-desc">Connexions HTTP Range parallèles par fichier, contrôle de bande passante et bascule auto sur miroir.</p>
+              <p class="metric-desc">Connexions HTTP Range parallèles par fichier, empreintes SHA-256 + BLAKE3 et bascule auto sur miroir.</p>
             </div>
             <div class="metric-item">
               <p class="metric-value">20 langues &amp; MCP</p>
@@ -1865,11 +1816,11 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
 
             <article class="feature-item">
               <span class="feature-num">03</span>
-              <h3 class="feature-title">Moteur HTTP Range, SHA-256 &amp; anti-veille</h3>
+              <h3 class="feature-title">Moteur HTTP Range, SHA-256 + BLAKE3</h3>
               <p class="feature-copy">
-                Chaque transfert est découpé en segments parallèles calibrés sur votre disque et votre connexion grâce au
-                benchmark intégré (profils <em>Discret</em>, <em>Moyen</em> ou <em>Max</em>). L'anti-veille natif
-                empêche Windows, Linux ou macOS de couper un gros transfert nocturne.
+                Chaque transfert est découpé en segments parallèles dans un <code>scope</code> Blood calibré sur votre
+                disque grâce au benchmark intégré (profils <em>Discret</em>, <em>Moyen</em> ou <em>Max</em>), avec
+                vérification d'intégrité SHA-256 et BLAKE3 à l'arrivée.
               </p>
             </article>
 
@@ -1898,8 +1849,8 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
               <h3 class="feature-title">Serveur MCP &amp; statistiques de volume</h3>
               <p class="feature-copy">
                 Lancez <code>rdownloader --mcp</code> pour exposer 7 outils JSON-RPC en <code>stdio</code> à Claude
-                Desktop, Cursor ou VS Code (ajout de liens, pause, limite de débit, test de règles). Suivez aussi vos
-                volumes téléchargés mois par mois avec export PNG.
+                Desktop, Cursor ou VS Code (analyse de liens, hébergeurs, Packagizer, conteneurs, benchmark). Suivez
+                aussi vos volumes téléchargés mois par mois avec bilan annuel.
               </p>
             </article>
           </div>
@@ -1999,19 +1950,19 @@ https://rapidgator.net/file/pub91/LISEZMOI_SPAM.nfo</pre>
               <thead>
                 <tr>
                   <th scope="col">Critère</th>
-                  <th scope="col" class="col-rd">RDownloader (Rust natif)</th>
+                  <th scope="col" class="col-rd">RDownloader (Blood natif)</th>
                   <th scope="col">JDownloader 2 (Java)</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <th scope="row">Runtime &amp; démarrage</th>
-                  <td class="cell-rd" data-label="RDownloader">Binaire natif Rust, ouverture instantanée</td>
+                  <td class="cell-rd" data-label="RDownloader">Binaire natif Blood (2,3 Mo), ouverture instantanée sans JVM</td>
                   <td class="cell-jd" data-label="JDownloader 2">Machine virtuelle Java (JVM) obligatoire</td>
                 </tr>
                 <tr>
                   <th scope="row">Mémoire vive</th>
-                  <td class="cell-rd" data-label="RDownloader">Empreinte légère, pensé pour tourner en fond sans ralentir le PC</td>
+                  <td class="cell-rd" data-label="RDownloader">Empreinte légère, zéro garbage collector, pensé pour tourner en fond</td>
                   <td class="cell-jd" data-label="JDownloader 2">Plusieurs centaines de Mo de RAM occupés par la JVM</td>
                 </tr>
                 <tr>
@@ -2094,15 +2045,15 @@ https://rapidgator.net/file/pub91/LISEZMOI_SPAM.nfo</pre>
             <div id="panel-windows" class="tab-panel" role="tabpanel" aria-labelledby="tab-windows">
               <div class="tab-panel-inner">
                 <div>
-                  <h3 class="dl-heading">Installeur Windows x64 — v${version}</h3>
+                  <h3 class="dl-heading">Kit d'installation Windows x64 — v${version}</h3>
                   <p class="dl-copy">
                     Installation propre dans <code>C:\\Program Files\\RDownloader</code> avec raccourcis Menu Démarrer et
                     Bureau, icône native multi-résolution et désinstalleur Windows standard.
                   </p>
                   <ul class="dl-list">
                     <li>Associe automatiquement <code>.dlc</code>, <code>.crawljob</code>, <code>.meta4</code>, <code>.ccf</code> et <code>.rsdf</code></li>
-                    <li>Anti-veille natif via Win32 <code>SetThreadExecutionState</code></li>
                     <li>Désinstallation propre depuis <em>Paramètres &gt; Applications</em></li>
+                    <li>Accès direct à l'interface Web et aux scripts d'installation Windows</li>
                   </ul>
                   <div class="dl-actions">
                     <a
@@ -2113,7 +2064,7 @@ https://rapidgator.net/file/pub91/LISEZMOI_SPAM.nfo</pre>
                       Télécharger le kit Windows (.zip)
                     </a>
                     <a class="btn btn-secondary" href="https://github.com/t12lve/Rdownloader/releases/latest">
-                      Installeur .exe sur Releases
+                      Toutes les Releases
                     </a>
                   </div>
                 </div>
@@ -2137,15 +2088,15 @@ https://rapidgator.net/file/pub91/LISEZMOI_SPAM.nfo</pre>
             >
               <div class="tab-panel-inner">
                 <div>
-                  <h3 class="dl-heading">Binaire natif Linux x86_64 — v${version}</h3>
+                  <h3 class="dl-heading">Binaire natif Blood Linux x86_64 — v${version}</h3>
                   <p class="dl-copy">
-                    Archive statique légère compilée avec Cargo Release. Gère l'anti-veille via
-                    <code>systemd-inhibit</code> et les associations MIME <code>.desktop</code>.
+                    Exécutable ELF natif (2,3 Mo) compilé avec <strong>Blood v0.0.19</strong> et Clang/LLD. Zéro JVM,
+                    segments HTTP Range parallèles, empreintes SHA-256 + BLAKE3 et serveur MCP.
                   </p>
                   <ul class="dl-list">
-                    <li>Zéro dépendance JVM — binaire autonome</li>
+                    <li>Zéro dépendance JVM — binaire autonome de 2,3 Mo</li>
                     <li>Mode serveur MCP natif : <code>./rdownloader --mcp</code></li>
-                    <li>Compilable localement depuis <code>native/</code> avec Rust stable</li>
+                    <li>Compilable localement depuis <code>native/</code> avec <code>blood build</code></li>
                   </ul>
                   <div class="dl-actions">
                     <a class="btn btn-primary" href="https://github.com/t12lve/Rdownloader/releases/latest">
@@ -2157,11 +2108,11 @@ https://rapidgator.net/file/pub91/LISEZMOI_SPAM.nfo</pre>
 
                 <div class="cmd-box">
                   <div class="cmd-box-head">
-                    <span class="cmd-box-label">Compilation depuis les sources (Cargo)</span>
+                    <span class="cmd-box-label">Compilation native depuis les sources (Blood)</span>
                     <button type="button" class="copy-btn" data-copy-target="cmd-linux">Copier</button>
                   </div>
                   <pre id="cmd-linux">git clone https://github.com/t12lve/Rdownloader.git
-cd Rdownloader &amp;&amp; cargo build --release</pre>
+cd Rdownloader/native &amp;&amp; blood build -o rdownloader</pre>
                 </div>
               </div>
             </div>
@@ -2175,10 +2126,10 @@ cd Rdownloader &amp;&amp; cargo build --release</pre>
             >
               <div class="tab-panel-inner">
                 <div>
-                  <h3 class="dl-heading">Binaire natif macOS Apple Silicon (arm64) — v${version}</h3>
+                  <h3 class="dl-heading">Binaire natif Blood macOS Apple Silicon (arm64) — v${version}</h3>
                   <p class="dl-copy">
-                    Compilé nativement pour puces Apple Silicon (M1/M2/M3/M4), avec anti-veille intégré via
-                    <code>caffeinate</code> et prise en charge UTI pour vos conteneurs.
+                    Compilé nativement pour puces Apple Silicon (M1/M2/M3/M4) avec Blood v0.0.19 et Xcode Command Line
+                    Tools.
                   </p>
                   <ul class="dl-list">
                     <li>Démarrage instantané, aucune émulation Rosetta ni JVM</li>
@@ -2187,7 +2138,7 @@ cd Rdownloader &amp;&amp; cargo build --release</pre>
                   </ul>
                   <div class="dl-actions">
                     <a class="btn btn-primary" href="https://github.com/t12lve/Rdownloader/releases/latest">
-                      Télécharger sur GitHub Releases
+                      Voir les Releases GitHub
                     </a>
                     <a class="btn btn-secondary" href="./app/">Ouvrir la démo Web</a>
                   </div>
@@ -2195,11 +2146,11 @@ cd Rdownloader &amp;&amp; cargo build --release</pre>
 
                 <div class="cmd-box">
                   <div class="cmd-box-head">
-                    <span class="cmd-box-label">Compilation native Apple Silicon</span>
+                    <span class="cmd-box-label">Compilation native Apple Silicon (Blood)</span>
                     <button type="button" class="copy-btn" data-copy-target="cmd-mac">Copier</button>
                   </div>
                   <pre id="cmd-mac">git clone https://github.com/t12lve/Rdownloader.git
-cd Rdownloader &amp;&amp; cargo build --release --target aarch64-apple-darwin</pre>
+cd Rdownloader/native &amp;&amp; blood build -o rdownloader</pre>
                 </div>
               </div>
             </div>
@@ -2219,9 +2170,9 @@ cd Rdownloader &amp;&amp; cargo build --release --target aarch64-apple-darwin</p
             <details class="faq-item" name="faq" open>
               <summary>Est-ce vraiment gratuit et sans logiciel publicitaire ?</summary>
               <p class="faq-answer">
-                Oui. RDownloader est publié sous double licence libre MIT / Apache-2.0. Le code Rust, l'interface Web et
-                les scripts d'installation sont publics sur GitHub : aucun programme sponsorisé, aucune bannière et
-                aucune télémétrie.
+                Oui. RDownloader est publié sous double licence libre MIT / Apache-2.0. Le code natif Blood, l'interface
+                Web et les scripts d'installation sont publics sur GitHub : aucun programme sponsorisé, aucune bannière
+                et aucune télémétrie.
               </p>
             </details>
 

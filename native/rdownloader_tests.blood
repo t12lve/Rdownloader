@@ -1,0 +1,216 @@
+namespace rdownloader
+
+test "hosters registry loads all 149 hosters and resolves subdomains" {
+    provide { std.sys.Host } {
+        let reg = load_hoster_registry()
+        assert reg.plugins.len() >= 140
+        assert resolve_hoster_name(reg, "https://dl2.1fichier.com/?abc123") == .Some("1Fichier")
+        assert resolve_hoster_name(reg, "https://rg.to/file/99/archive.rar") == .Some("Rapidgator")
+        assert resolve_hoster_name(reg, "https://huggingface.co/meta-llama/model.gguf") == .Some("HuggingFace Hub")
+
+        let added = import_hoster_domains(mut reg, ["custom-cloud.example", "1fichier.com", "invalid"], "Custom")
+        assert added == 1
+        assert resolve_hoster_name(reg, "https://cdn.custom-cloud.example/file.bin") == .Some("custom-cloud")
+    }
+}
+
+test "smart parser strips trackers, removes duplicates, merges mirrors, groups RAR parts, and filters NFO" {
+    let reg = HosterRegistry { plugins: builtin_fallback_hosters() }
+    let pkgz = PackagizerEngine { rules: default_packagizer_rules() }
+    let input = """
+        https://1fichier.com/?a=1&filename=Pack_4K.part1.rar&utm_source=forum&fbclid=xyz#top
+        https://gofile.io/d/xyz/Pack_4K.part1.rar
+        https://1fichier.com/?a=1&filename=Pack_4K.part1.rar&utm_source=forum
+        https://1fichier.com/?a=2&filename=Pack_4K.part2.rar
+        https://rapidgator.net/file/pub/README_PROMO.nfo
+        https://releases.ubuntu.com/26.04/ubuntu-26.04-desktop-amd64.iso?ref=mail
+    """
+    let report = analyze_text(input, reg, pkgz, true)
+    assert report.raw_urls == 6
+    assert report.exact_duplicates_removed == 1
+    assert report.mirrors_merged == 1
+    assert report.ignored_by_rules == 1
+    assert report.packages.len() == 2
+
+    let found_pack = false
+    let found_iso = false
+    for pkg in report.packages {
+        if pkg.name == "Pack 4K" {
+            found_pack = true
+            assert pkg.auto_extract
+            assert pkg.destination_subfolder == "Archives"
+            assert pkg.items.len() == 2
+            assert pkg.items[0].mirrors.len() == 2
+            assert pkg.items[0].archive_part == .Some(1)
+            assert pkg.items[1].archive_part == .Some(2)
+        }
+        if pkg.destination_subfolder == "Systèmes" {
+            found_iso = true
+            assert pkg.priority == .High
+            assert pkg.items[0].verify_sha256
+        }
+    }
+    assert found_pack
+    assert found_iso
+}
+
+test "containers parse and round-trip .crawljob and .meta4 cleanly" {
+    let reg = HosterRegistry { plugins: builtin_fallback_hosters() }
+    let pkgz = PackagizerEngine { rules: default_packagizer_rules() }
+    let report = analyze_text(
+        "https://1fichier.com/?x=1&filename=Blender.part1.rar\nhttps://gofile.io/d/1/Blender.part1.rar",
+        reg,
+        pkgz,
+        true,
+    )
+
+    let cj = export_crawljob(report.packages)
+    let parsed_cj = parse_container_text("demo.crawljob", cj)
+    assert parsed_cj.format == ".crawljob"
+    assert parsed_cj.package_name == .Some("Blender")
+    assert parsed_cj.urls.len() == 2
+
+    let m4 = export_meta4(report.packages)
+    let parsed_m4 = parse_container_text("demo.meta4", m4)
+    assert parsed_m4.format == ".meta4"
+    assert parsed_m4.package_name == .Some("Blender.part1.rar")
+    assert parsed_m4.urls.len() == 2
+}
+
+test "downloader fails over from broken primary mirror to working multi-segment mirror offline" {
+    let ok_headers = http.ClientHeaders.new()
+    ok_headers.set("Content-Length", "16")?
+    ok_headers.set("Accept-Ranges", "bytes")?
+
+    let stub_cfg = http.ClientStubConfig.empty()
+        .with_route(http.StubRoute {
+            method: .Some(.Head),
+            matcher: .Url { url: "https://broken.example/file.bin" },
+            reply: .Ok { status: 503u16 },
+        })
+        .with_route(http.StubRoute {
+            method: .Some(.Head),
+            matcher: .Url { url: "https://mirror.example/file.bin" },
+            reply: .Ok { status: 200u16, headers: ok_headers },
+        })
+        .with_route(http.StubRoute {
+            method: .Some(.Get),
+            matcher: .Url { url: "https://mirror.example/file.bin" },
+            reply: .Ok { status: 206u16, body: std.bytes.of_str("ABCDEFGH") },
+        })
+
+    provide { std.sys.MemFs, std.tasks.Tasks.Deterministic, http.Client.Stub(move stub_cfg) } {
+        let cfg = ChunkDownloadConfig {
+            max_chunks: 2,
+            min_chunk_threshold: 8,
+            destination: "downloads/file.bin",
+            verify_sha256: true,
+        }
+        let res = download_with_mirrors(
+            ["https://broken.example/file.bin", "https://mirror.example/file.bin"],
+            cfg,
+        )?
+        assert res.url == "https://mirror.example/file.bin"
+        assert res.mirrors_tried == 2
+        assert res.chunks_used == 2
+        assert res.bytes_written == 16
+        assert res.sha256.is_some()
+        assert res.blake3.len() == 64
+        let saved = std.sys.Fs.read_text("downloads/file.bin")?
+        assert saved == "ABCDEFGHABCDEFGH"
+    }
+}
+
+test "analytics JSONL log and annual wrapped work in MemFs" {
+    provide { std.sys.MemFs } {
+        append_volume_log("logs/vol.jsonl", VolumeLogEntry {
+            year: 2026,
+            month: 3,
+            filename: "ubuntu.iso",
+            hoster: "Ubuntu Mirrors",
+            bytes: 3_200_000_000,
+            avg_speed_bps: 42_000_000,
+        })?
+        append_volume_log("logs/vol.jsonl", VolumeLogEntry {
+            year: 2026,
+            month: 11,
+            filename: "dataset.tar.zst",
+            hoster: "Hugging Face",
+            bytes: 8_400_000_000,
+            avg_speed_bps: 95_000_000,
+        })?
+        let loaded = read_volume_logs("logs/vol.jsonl")?
+        assert loaded.len() == 2
+        let wrapped = compute_annual_wrapped(loaded, 2026)
+        assert wrapped.total_files == 2
+        assert wrapped.total_bytes == 11_600_000_000
+        assert wrapped.peak_month == 11
+        assert wrapped.peak_month_bytes == 8_400_000_000
+    }
+}
+
+test "benchmark classifies NVMe and HDD profiles and runs cleanly in MemFs" {
+    let nvme = build_benchmark_report(1200, 45_000, 600, 12)
+    assert nvme.storage_tier == .Nvme
+    assert nvme.recommended == .Max
+    assert nvme.profiles.len() == 3
+
+    let hdd = build_benchmark_report(50, 200, 20, 140)
+    assert hdd.storage_tier == .Hdd
+    assert hdd.recommended == .Discret
+
+    provide { std.sys.MemFs, std.sys.Clock.Fixed } {
+        let rep = run_disk_benchmark("bench_dir", 250, 20)?
+        assert rep.profiles.len() == 3
+    }
+}
+
+test "i18n exposes 20 world languages with RTL detection" {
+    let langs = supported_languages()
+    assert langs.len() == 20
+    assert !is_rtl_language("fr")
+    assert !is_rtl_language("en")
+    assert is_rtl_language("ar")
+    assert is_rtl_language("ur")
+}
+
+test "MCP JSON-RPC server handles initialize, tools/list, resources/read, and tools/call" {
+    let reg = HosterRegistry { plugins: builtin_fallback_hosters() }
+    let pkgz = PackagizerEngine { rules: default_packagizer_rules() }
+
+    let r1 = handle_mcp_request("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\"}", mut reg, pkgz)
+    assert r1 is .Some(_)
+    let r1_str = r1 ?? ""
+    assert r1_str.contains("rdownloader-blood-mcp")
+
+    let r2 = handle_mcp_request("{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}", mut reg, pkgz) ?? ""
+    assert r2.contains("rdownloader_analyze_links")
+    assert r2.contains("rdownloader_test_packagizer")
+
+    let r3 = handle_mcp_request(
+        "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"rdownloader_test_packagizer\",\"arguments\":{\"url\":\"https://releases.ubuntu.com/26.04/ubuntu.iso\"}}}",
+        mut reg,
+        pkgz,
+    ) ?? ""
+    assert r3.contains("Systèmes")
+    assert r3.contains("verify_sha256")
+
+    let r4 = handle_mcp_request(
+        "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"resources/read\",\"params\":{\"uri\":\"rdownloader://hosters/registry\"}}",
+        mut reg,
+        pkgz,
+    ) ?? ""
+    assert r4.contains("1Fichier")
+}
+
+test "property: strip_tracking_params is idempotent on generated URLs" (seed: u64, mut random: std.Tape) {
+    let id = random.pick(10_000)
+    let raw = "https://1fichier.com/?id=${id}&utm_source=forum&fbclid=abc#frag"
+    let once = strip_tracking_params(raw)
+    let twice = strip_tracking_params(once)
+    assert once == twice
+    assert !once.contains("utm_source")
+    assert !once.contains("fbclid")
+    assert !once.contains("#frag")
+    assert once.contains("id=${id}")
+}

@@ -1,0 +1,218 @@
+namespace rdownloader
+
+@derive(std.Eq)
+pub struct DownloadError {
+    pub message: str,
+}
+
+@derive(std.Eq)
+pub struct ChunkDownloadConfig {
+    pub max_chunks: u64 = 8,
+    pub min_chunk_threshold: u64 = 2_097_152,
+    pub destination: str,
+    pub verify_sha256: bool = true,
+}
+
+@derive(std.Json, std.Eq)
+pub struct DownloadResult {
+    pub url: str,
+    pub destination: str,
+    pub bytes_written: u64,
+    pub chunks_used: u64,
+    pub mirrors_tried: u64,
+    pub sha256: Option<str>,
+    pub blake3: str,
+}
+
+@derive(Copy, std.Eq)
+priv struct ChunkSpec {
+    pub start: u64,
+    pub end: u64,
+}
+
+priv struct ChunkPayload {
+    pub start: u64,
+    pub data: Vec<u8>,
+}
+
+priv fn fetch_chunk_range(url: str, start: u64, end: u64) -> ChunkPayload needs { http.Client } fails { DownloadError } {
+    let range_val = "bytes=${start}-${end}"
+    let req = try {
+        http.ClientRequest.get(url).with_header("Range", range_val)?
+    } catch {
+        _ => fail DownloadError { message: "En-tête Range invalide" }
+    }
+    let resp = try {
+        http.Client.execute(req)?
+    } catch {
+        http.ClientError.Request { .. } => fail DownloadError { message: "Échec réseau sur segment ${start}-${end}" }
+        http.ClientError.Response { status, .. } => fail DownloadError { message: "Erreur HTTP ${status} sur segment ${start}-${end}" }
+    }
+    if resp.status != 206u16 && resp.status != 200u16 {
+        fail DownloadError { message: "Statut HTTP inattendu ${resp.status} sur segment ${start}-${end}" }
+    }
+    ChunkPayload { start, data: resp.body }
+}
+
+priv fn ensure_parent_dir(dest_path: str) needs { std.sys.Fs } fails { DownloadError } {
+    if (try std.path.parent(dest_path)) is .Ok(parent) {
+        if !parent.is_empty() && parent != "." {
+            try {
+                std.sys.Fs.make_dir_all(parent)?
+            } catch {
+                std.sys.IoError { .. } => fail DownloadError { message: "Impossible de créer le dossier ${parent}" }
+            }
+        }
+    }
+}
+
+priv fn write_file_bytes(dest_path: str, move data: Vec<u8>) needs { std.sys.Fs } fails { DownloadError } {
+    ensure_parent_dir(dest_path)?
+    try {
+        std.sys.Fs.write(dest_path, data)?
+    } catch {
+        std.sys.IoError { .. } => fail DownloadError { message: "Impossible d'écrire ${dest_path}" }
+    }
+}
+
+priv fn download_single_url(
+    url: str,
+    cfg: ChunkDownloadConfig,
+) -> (u64, u64, Vec<u8>) needs { http.Client, std.tasks.Tasks } fails { DownloadError } {
+    // Probe with HEAD to inspect Content-Length and Accept-Ranges
+    let head_resp = try {
+        http.Client.execute(http.ClientRequest.head(url))?
+    } catch {
+        http.ClientError.Request { .. } => fail DownloadError { message: "Erreur réseau HEAD sur ${url}" }
+        http.ClientError.Response { status, .. } => fail DownloadError { message: "Erreur HTTP ${status} sur HEAD ${url}" }
+    }
+
+    if head_resp.status < 200u16 || head_resp.status >= 300u16 {
+        fail DownloadError { message: "HEAD HTTP ${head_resp.status} sur ${url}" }
+    }
+
+    let total_size: u64 = match head_resp.headers.get("content-length") {
+        .Some(v) => std.num.parse_u64(v.trim()) ?? 0
+        .None => 0
+    }
+    let accept_ranges = match head_resp.headers.get("accept-ranges") {
+        .Some(v) => ascii_lower(v.trim()).contains("bytes")
+        .None => false
+    }
+
+    let eff_chunks = if cfg.max_chunks > 16 { 16 } else { cfg.max_chunks }
+    let use_multi = accept_ranges && total_size >= cfg.min_chunk_threshold && eff_chunks > 1
+
+    if !use_multi {
+        let resp = try {
+            http.Client.execute(http.ClientRequest.get(url))?
+        } catch {
+            http.ClientError.Request { .. } => fail DownloadError { message: "Échec GET sur ${url}" }
+            http.ClientError.Response { status, .. } => fail DownloadError { message: "HTTP ${status} sur GET ${url}" }
+        }
+        if resp.status < 200u16 || resp.status >= 300u16 {
+            fail DownloadError { message: "HTTP ${resp.status} sur ${url}" }
+        }
+        let n = resp.body.len()
+        return (n, 1, resp.body)
+    }
+
+    // Build byte-range chunk table
+    let chunk_size = total_size / eff_chunks
+    let specs: Vec<ChunkSpec> = []
+    for i in 0..eff_chunks {
+        let start = i * chunk_size
+        let end = if i == eff_chunks - 1 { total_size - 1 } else { start + chunk_size - 1 }
+        specs.push(ChunkSpec { start, end })
+    }
+
+    // Download all chunks concurrently in a structured task scope
+    let chunks: Vec<ChunkPayload> = []
+    let first_err: Option<DownloadError> = .None
+    scope(max_concurrency = 16) {
+        let tasks = Vec.new_linear<std.tasks.Task<ChunkPayload, DownloadError>>()
+        for spec in specs {
+            let s = spec.start
+            let e = spec.end
+            let t = fork { fetch_chunk_range(url, s, e)? }
+            tasks.push_linear(move t)
+        }
+        for t in move tasks {
+            let res = std.tasks.Task.join(move t)
+            match move res {
+                .Ok(payload) => chunks.push(move payload)
+                .Err(err) => {
+                    if first_err.is_none() {
+                        first_err = .Some(err)
+                    }
+                }
+            }
+        }
+    }
+    if first_err is .Some(err) {
+        fail err
+    }
+
+    // Sort chunks by byte offset and assemble contiguous payload
+    chunks.sort_by { a, b =>
+        if a.start < b.start {
+            Ordering.Less
+        } else if a.start > b.start {
+            Ordering.Greater
+        } else {
+            Ordering.Equal
+        }
+    }
+
+    let assembled = std.bytes.Bytes.with_capacity(total_size)
+    for chunk in chunks {
+        assembled.push_bytes(chunk.data)
+    }
+    let out_vec = std.bytes.Bytes.into_vec(move assembled)
+    let written = out_vec.len()
+    (written, eff_chunks, out_vec)
+}
+
+/// Downloads a file across ordered failover mirrors using parallel HTTP Range segments
+/// when supported, writes the verified file to disk, and returns SHA-256 + BLAKE3 digests.
+pub fn download_with_mirrors(
+    mirror_urls: Vec<str>,
+    cfg: ChunkDownloadConfig,
+) -> DownloadResult needs { http.Client, std.sys.Fs, std.tasks.Tasks } fails { DownloadError } {
+    if mirror_urls.is_empty() {
+        fail DownloadError { message: "Aucun miroir disponible" }
+    }
+
+    let last_err = "Aucun miroir disponible"
+    let tried: u64 = 0
+
+    for url in mirror_urls {
+        tried += 1
+        let attempt = try download_single_url(url, cfg)
+        match move attempt {
+            .Ok((written, chunks_used, data)) => {
+                let sha_hex: Option<str> = if cfg.verify_sha256 {
+                    .Some(hex_bytes32(std.crypto.sha256(data)))
+                } else {
+                    .None
+                }
+                let b3_hex = hex_bytes32(std.hash.blake3(data))
+                write_file_bytes(cfg.destination, move data)?
+                return DownloadResult {
+                    url: url.clone(),
+                    destination: cfg.destination.clone(),
+                    bytes_written: written,
+                    chunks_used,
+                    mirrors_tried: tried,
+                    sha256: sha_hex,
+                    blake3: b3_hex,
+                }
+            }
+            .Err(err) => {
+                last_err = err.message
+            }
+        }
+    }
+
+    fail DownloadError { message: last_err }
+}

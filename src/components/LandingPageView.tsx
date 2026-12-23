@@ -107,7 +107,7 @@ const SCENARIOS: Record<
 const COMPARE_ROWS = [
   {
     label: 'Runtime & démarrage',
-    rd: 'Binaire natif Rust, ouverture instantanée',
+    rd: 'Binaire natif Blood (2,3 Mo), ouverture instantanée sans JVM',
     jd: 'Machine virtuelle Java (JVM) obligatoire',
   },
   {
@@ -162,27 +162,27 @@ const PLATFORM_TABS: Record<
   },
   linux: {
     tabLabel: 'Linux (x64)',
-    heading: `Binaire natif Linux x86_64 — v${RDOWNLOADER_VERSION}`,
-    copy: 'Archive légère compilée avec Cargo Release. Anti-veille natif via systemd-inhibit et associations MIME .desktop.',
+    heading: `Binaire natif Blood Linux x86_64 — v${RDOWNLOADER_VERSION}`,
+    copy: 'Exécutable ELF natif (2,3 Mo) compilé avec Blood + Clang/LLD. Zéro JVM, HTTP Range parallèle, empreintes SHA-256 + BLAKE3 et serveur MCP intégré.',
     bullets: [
-      'Zéro dépendance JVM — binaire autonome',
-      'Mode serveur MCP intégré : ./rdownloader --mcp',
-      'Compilable localement depuis native/ avec Rust stable',
+      'Zéro dépendance JVM — binaire natif autonome de 2,3 Mo',
+      'Mode serveur MCP natif : ./rdownloader --mcp',
+      'Compilable localement depuis native/ avec blood build',
     ],
-    cmdLabel: 'Compilation depuis les sources (Cargo)',
-    cmd: 'git clone https://github.com/t12lve/Rdownloader.git\ncd Rdownloader && cargo build --release',
+    cmdLabel: 'Compilation native depuis les sources (Blood)',
+    cmd: 'git clone https://github.com/t12lve/Rdownloader.git\ncd Rdownloader/native && blood build -o rdownloader',
   },
   macos: {
     tabLabel: 'macOS (Apple Silicon)',
-    heading: `Binaire natif macOS Apple Silicon (arm64) — v${RDOWNLOADER_VERSION}`,
-    copy: 'Compilé nativement pour puces Apple Silicon, avec anti-veille intégré via caffeinate et prise en charge UTI.',
+    heading: `Binaire natif Blood macOS Apple Silicon (arm64) — v${RDOWNLOADER_VERSION}`,
+    copy: 'Compilé nativement pour puces Apple Silicon avec Blood v0.0.19 et Xcode Command Line Tools.',
     bullets: [
       'Démarrage instantané, aucune émulation Rosetta ni JVM',
       'Compatible Claude Desktop & Cursor via rdownloader --mcp',
       'Code source ouvert vérifiable sur GitHub',
     ],
-    cmdLabel: 'Compilation native Apple Silicon',
-    cmd: 'git clone https://github.com/t12lve/Rdownloader.git\ncd Rdownloader && cargo build --release --target aarch64-apple-darwin',
+    cmdLabel: 'Compilation native Apple Silicon (Blood)',
+    cmd: 'git clone https://github.com/t12lve/Rdownloader.git\ncd Rdownloader/native && blood build -o rdownloader',
   },
 };
 
@@ -265,10 +265,10 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ onNotify }) =>
             Téléchargez à plein débit. Sans Java, sans pub, sans lourdeur.
           </h1>
           <p className="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed">
-            RDownloader est un gestionnaire de téléchargements natif écrit en Rust pour Windows, Linux et macOS. Collez
-            vos liens en vrac ou ouvrez un fichier <code className="font-mono text-sm bg-slate-200/70 px-1.5 py-0.5 rounded">.dlc</code> :
+            RDownloader est un gestionnaire de téléchargements natif écrit en Blood (binaire de 2,3 Mo) pour Linux,
+            macOS et Windows. Collez vos liens en vrac ou ouvrez un fichier <code className="font-mono text-sm bg-slate-200/70 px-1.5 py-0.5 rounded">.dlc</code> :
             il nettoie les traqueurs, fusionne les miroirs de secours, télécharge en parallèle sur plusieurs segments et
-            extrait vos archives tout seul.
+            vérifie vos fichiers en SHA-256 + BLAKE3.
           </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <button
@@ -285,7 +285,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ onNotify }) =>
               rel="noopener noreferrer"
               className="px-5 py-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-900 text-sm font-semibold transition-colors"
             >
-              Releases GitHub (Windows / Linux / macOS)
+              Releases GitHub (Blood natif)
             </a>
           </div>
         </div>
@@ -323,19 +323,19 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ onNotify }) =>
           <div className="py-6 sm:px-5 first:sm:pl-0">
             <p className="text-xl font-extrabold text-slate-900 tracking-tight">0 Mo de JVM</p>
             <p className="mt-1 text-xs text-slate-600 leading-relaxed">
-              Binaire Rust natif. Démarrage instantané, sans Java ni publicité.
+              Binaire Blood natif (2,3 Mo). Démarrage instantané, sans Java ni publicité.
             </p>
           </div>
           <div className="py-6 sm:px-5">
             <p className="text-xl font-extrabold text-slate-900 tracking-tight">149 hébergeurs</p>
             <p className="mt-1 text-xs text-slate-600 leading-relaxed">
-              1Fichier, Gofile, MEGA, Pixeldrain, Real-Debrid, Hugging Face, GitHub…
+              1Fichier, Gofile, MEGA, Pixeldrain, Real-Debrid, HuggingFace Hub, GitHub…
             </p>
           </div>
           <div className="py-6 sm:px-5">
             <p className="text-xl font-extrabold text-slate-900 tracking-tight">Multi-segments</p>
             <p className="mt-1 text-xs text-slate-600 leading-relaxed">
-              Requêtes HTTP Range parallèles + bascule auto sur miroir de secours.
+              Requêtes HTTP Range parallèles + empreintes SHA-256 &amp; BLAKE3.
             </p>
           </div>
           <div className="py-6 sm:px-5 last:sm:pr-0">
@@ -456,7 +456,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ onNotify }) =>
             <thead>
               <tr className="bg-slate-100 border-b border-slate-200">
                 <th scope="col" className="px-4 py-3 font-bold text-slate-900">Critère</th>
-                <th scope="col" className="px-4 py-3 font-bold text-[#c2410c]">RDownloader (Rust natif)</th>
+                <th scope="col" className="px-4 py-3 font-bold text-[#c2410c]">RDownloader (Blood natif)</th>
                 <th scope="col" className="px-4 py-3 font-bold text-slate-700">JDownloader 2 (Java)</th>
               </tr>
             </thead>

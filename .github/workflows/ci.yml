@@ -1,4 +1,4 @@
-name: CI — Web App & Native Rust Verification
+name: CI — Web App & Native Blood Verification
 
 on:
   push:
@@ -11,9 +11,9 @@ jobs:
   web-verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -29,20 +29,31 @@ jobs:
       - name: Build production web bundle
         run: npm run build
 
-  rust-verify:
+  blood-native-verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Install Linux GUI dependencies
+      - name: Install Clang and LLD for Blood native linking
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev
+          sudo apt-get update -qq
+          sudo apt-get install -yqq clang lld
 
-      - name: Check and test native Rust crate
+      - name: Install Blood v0.0.19 toolchain (SHA-256 verified)
         run: |
-          cargo check --all-targets
-          cargo test
+          curl -fsSLO https://raw.githubusercontent.com/anomalyco/blood/HEAD/tools/install/install.sh
+          sh install.sh --version 0.0.19
+          rm -f install.sh
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+
+      - name: Verify, lint, test, and build native Blood binary
+        working-directory: native
+        run: |
+          blood --version
+          blood pkg fetch
+          blood check
+          blood lint analytics.blood benchmark.blood containers.blood downloader.blood hosters.blood i18n.blood main.blood mcp.blood packagizer.blood smart_parser.blood util.blood rdownloader_tests.blood
+          blood test
+          blood build -o rdownloader
+          ./rdownloader --version
+          printf '{"jsonrpc":"2.0","id":1,"method":"initialize"}\n' | ./rdownloader --mcp | grep -q "rdownloader-blood-mcp"

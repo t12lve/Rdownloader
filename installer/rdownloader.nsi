@@ -5,7 +5,7 @@ Unicode True
 !include "x64.nsh"
 
 !define APP_NAME "RDownloader"
-!define APP_VERSION "1.0.0"
+!define APP_VERSION "2.0.0"
 !define APP_PUBLISHER "RDownloader Contributors"
 !define APP_EXE "rdownloader.exe"
 !define APP_ICON "rdownloader.ico"

@@ -1,0 +1,333 @@
+namespace rdownloader
+
+/// Converts ASCII uppercase bytes (A-Z) to lowercase while preserving UTF-8 bytes intact.
+pub fn ascii_lower(s: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(s.len())
+    for i in 0..s.len() {
+        let b = s.byte(i)
+        if b >= 65u8 && b <= 90u8 {
+            out.push_byte(b + 32u8)
+        } else {
+            out.push_byte(b)
+        }
+    }
+    out.to_str() ?? s.clone()
+}
+
+/// Encodes a 32-byte digest (SHA-256 or BLAKE3) as a 64-character lowercase hex string.
+pub fn hex_bytes32(digest: [u8; 32]) -> str {
+    let out = std.bytes.Bytes.with_capacity(64)
+    for i in 0..32u64 {
+        let b = digest[i].to_u64()
+        out.push_byte(std.enc.hex_digit_lower(b >> 4u64))
+        out.push_byte(std.enc.hex_digit_lower(b & 15u64))
+    }
+    out.to_str() ?? ""
+}
+
+/// Formats a byte count into human-readable French units (o, Ko, Mo, Go, To).
+pub fn format_bytes(bytes: u64) -> str {
+    if bytes >= 1_099_511_627_776 {
+        let whole = bytes / 1_099_511_627_776
+        let tenths = ((bytes % 1_099_511_627_776) * 10) / 1_099_511_627_776
+        "${whole}.${tenths} To"
+    } else if bytes >= 1_073_741_824 {
+        let whole = bytes / 1_073_741_824
+        let tenths = ((bytes % 1_073_741_824) * 10) / 1_073_741_824
+        "${whole}.${tenths} Go"
+    } else if bytes >= 1_048_576 {
+        let whole = bytes / 1_048_576
+        let tenths = ((bytes % 1_048_576) * 10) / 1_048_576
+        "${whole}.${tenths} Mo"
+    } else if bytes >= 1024 {
+        let kb = bytes / 1024
+        "${kb} Ko"
+    } else {
+        "${bytes} o"
+    }
+}
+
+priv fn is_url_byte(b: u8) -> bool {
+    if b <= 32u8 || b >= 127u8 {
+        return false
+    }
+    // Reject HTML/markdown/quote wrappers: " ' < > ( ) [ ] { } ` \ | ^
+    if b == 34u8 || b == 39u8 || b == 60u8 || b == 62u8 || b == 40u8 || b == 41u8 {
+        return false
+    }
+    if b == 91u8 || b == 93u8 || b == 123u8 || b == 125u8 || b == 96u8 || b == 92u8 || b == 124u8 || b == 94u8 {
+        return false
+    }
+    true
+}
+
+priv fn is_trailing_punct(b: u8) -> bool {
+    b == 41u8 || b == 44u8 || b == 46u8 || b == 59u8 || b == 33u8 || b == 63u8
+}
+
+/// Extracts all http://, https://, and ftp:// URLs from arbitrary raw text or HTML.
+pub fn extract_raw_urls(raw: str) -> Vec<str> {
+    let urls: Vec<str> = []
+    let lower = ascii_lower(raw)
+    let n = raw.len()
+    let i: u64 = 0
+    while i < n {
+        let is_http = lower.matches_at(i, "http://")
+        let is_https = lower.matches_at(i, "https://")
+        let is_ftp = lower.matches_at(i, "ftp://")
+        if is_http || is_https || is_ftp {
+            let start = i
+            let end = i
+            while end < n && is_url_byte(raw.byte(end)) {
+                end += 1
+            }
+            while end > start && is_trailing_punct(raw.byte(end - 1)) {
+                end -= 1
+            }
+            let min_len: u64 = if is_https { 9 } else if is_http { 8 } else { 7 }
+            if end - start >= min_len {
+                urls.push(raw[start..end].clone())
+            }
+            i = end
+        } else {
+            i += 1
+        }
+    }
+    urls
+}
+
+priv fn is_tracking_param(key_lower: str) -> bool {
+    if key_lower.starts_with("utm_") {
+        return true
+    }
+    key_lower == "fbclid" || key_lower == "gclid" || key_lower == "dclid" || key_lower == "msclkid" || key_lower == "ref" || key_lower == "si" || key_lower == "feature"
+}
+
+/// Removes tracking query parameters (utm_*, fbclid, gclid, ref, si, feature) and URL fragments.
+pub fn strip_tracking_params(raw_url: str) -> str {
+    let trimmed = raw_url.trim()
+    // Strip #fragment first
+    let no_frag = match (try trimmed.find("#")) {
+        .Ok(pos) => trimmed[0..pos].clone()
+        .Err(_) => trimmed.clone()
+    }
+    let q_pos = match (try no_frag.find("?")) {
+        .Ok(pos) => pos
+        .Err(_) => return no_frag
+    }
+    let base = no_frag[0..q_pos].clone()
+    let query = no_frag[q_pos + 1..no_frag.len()].clone()
+    let parts = query.split("&")
+    let kept: Vec<str> = []
+    for part in parts {
+        if part.is_empty() {
+            continue
+        }
+        let key = match (try part.find("=")) {
+            .Ok(eq) => part[0..eq].clone()
+            .Err(_) => part.clone()
+        }
+        let key_lower = ascii_lower(key)
+        if !is_tracking_param(key_lower) {
+            kept.push(part.clone())
+        }
+    }
+    if kept.is_empty() {
+        base
+    } else {
+        let joined = std.text.join(kept, "&")
+        "${base}?${joined}"
+    }
+}
+
+/// Extracts the normalized lowercase hostname from a URL (strips leading www. and :port).
+pub fn extract_host(url_str: str) -> str {
+    let scheme_end = match (try url_str.find("://")) {
+        .Ok(pos) => pos + 3
+        .Err(_) => 0u64
+    }
+    let rest = url_str[scheme_end..url_str.len()].clone()
+    let end = rest.len()
+    for i in 0..rest.len() {
+        let b = rest.byte(i)
+        if b == 47u8 || b == 63u8 || b == 35u8 {
+            end = i
+            break
+        }
+    }
+    let authority = rest[0..end].clone()
+    // Strip userinfo@ if present
+    let host_port = match (try authority.rfind("@")) {
+        .Ok(at) => authority[at + 1..authority.len()].clone()
+        .Err(_) => authority.clone()
+    }
+    // Strip :port
+    let host_raw = match (try host_port.find(":")) {
+        .Ok(colon) => host_port[0..colon].clone()
+        .Err(_) => host_port.clone()
+    }
+    let lower = ascii_lower(host_raw)
+    lower.strip_prefix("www.") ?? lower
+}
+
+/// Extracts a human-readable filename from query parameters (?filename=...) or the URL path.
+pub fn extract_filename(url_str: str) -> str {
+    let no_frag = match (try url_str.find("#")) {
+        .Ok(pos) => url_str[0..pos].clone()
+        .Err(_) => url_str.clone()
+    }
+    let path_part = match (try no_frag.find("?")) {
+        .Ok(q_pos) => {
+            let query = no_frag[q_pos + 1..no_frag.len()].clone()
+            let pairs = query.split("&")
+            for pair in pairs {
+                if (try pair.find("=")) is .Ok(eq) {
+                    let k = ascii_lower(pair[0..eq].clone())
+                    let v = pair[eq + 1..pair.len()].clone()
+                    if (k == "filename" || k == "file" || k == "name") && !v.is_empty() {
+                        let decoded = ""
+                        std.enc.push_percent_decode_lossy(mut decoded, v)
+                        if !decoded.trim().is_empty() {
+                            return decoded.trim()
+                        }
+                    }
+                }
+            }
+            no_frag[0..q_pos].clone()
+        }
+        .Err(_) => no_frag.clone()
+    }
+    let scheme_end = match (try path_part.find("://")) {
+        .Ok(pos) => pos + 3
+        .Err(_) => 0u64
+    }
+    let after_scheme = path_part[scheme_end..path_part.len()].clone()
+    let first_slash = match (try after_scheme.find("/")) {
+        .Ok(pos) => pos + 1
+        .Err(_) => return "fichier_telecharge.bin"
+    }
+    let path = after_scheme[first_slash..after_scheme.len()].clone()
+    let segs = path.split("/")
+    let last_non_empty = ""
+    for seg in segs {
+        if !seg.is_empty() {
+            last_non_empty = seg.clone()
+        }
+    }
+    if last_non_empty.is_empty() {
+        return "fichier_telecharge.bin"
+    }
+    let decoded = ""
+    std.enc.push_percent_decode_lossy(mut decoded, last_non_empty)
+    let clean = decoded.trim()
+    if clean.is_empty() {
+        "fichier_telecharge.bin"
+    } else {
+        clean
+    }
+}
+
+/// Extracts the lowercase file extension without the leading dot.
+pub fn extract_extension(filename: str) -> str {
+    match (try filename.rfind(".")) {
+        .Ok(pos) => {
+            if pos + 1 < filename.len() {
+                let tail = filename[pos + 1..filename.len()].clone()
+                ascii_lower(tail)
+            } else {
+                ""
+            }
+        }
+        .Err(_) => ""
+    }
+}
+
+/// Normalizes underscores, dots, and repeated spaces into a clean package name.
+pub fn normalize_pkg_name(raw: str) -> str {
+    let b = std.text.Builder.new()
+    let prev_space = true
+    for i in 0..raw.len() {
+        let ch = raw.byte(i)
+        if ch == 95u8 || ch == 46u8 || ch == 32u8 || ch == 9u8 {
+            if !prev_space {
+                b.push_str(" ")
+                prev_space = true
+            }
+        } else {
+            if ch < 128u8 {
+                b.push_byte(ch)
+                prev_space = false
+            } else {
+                if raw.is_char_boundary(i) {
+                    let dec = std.text.decode_char(raw, i)
+                    let _ = b.push_scalar(dec.c)
+                    prev_space = false
+                }
+            }
+        }
+    }
+    std.text.Builder.finish(move b).trim()
+}
+
+/// Parsed multi-part archive info (.partN.rar or .7z.001 / .zip.001 / .rar.001 / .tar.001).
+@derive(std.Eq)
+pub struct ArchivePartInfo {
+    pub group: str,
+    pub part: u64,
+}
+
+priv fn is_all_digits(s: str) -> bool {
+    if s.is_empty() {
+        return false
+    }
+    for i in 0..s.len() {
+        let b = s.byte(i)
+        if b < 48u8 || b > 57u8 {
+            return false
+        }
+    }
+    true
+}
+
+/// Detects multi-part archive naming patterns (.part1.rar, .7z.001, .zip.002, .tar.001, .rar.001).
+pub fn detect_archive_part(filename: str) -> Option<ArchivePartInfo> {
+    let lower = ascii_lower(filename)
+    // Pattern 1: <base>.part<digits>.rar
+    if lower.ends_with(".rar") {
+        let before_rar = filename[0..filename.len() - 4].clone()
+        let lower_before = lower[0..lower.len() - 4].clone()
+        if (try lower_before.rfind(".part")) is .Ok(p_idx) {
+            let num_str = before_rar[p_idx + 5..before_rar.len()].clone()
+            if is_all_digits(num_str) && p_idx > 0 {
+                let parsed: Option<u64> = try std.num.parse_u64(num_str)
+                if parsed is .Some(part_num) {
+                    let base = normalize_pkg_name(before_rar[0..p_idx].clone())
+                    return .Some(ArchivePartInfo { group: base, part: part_num })
+                }
+            }
+        }
+    }
+    // Pattern 2: <base>.(7z|zip|tar|rar).<2-3 digits>
+    if (try lower.rfind(".")) is .Ok(last_dot) {
+        let num_part = lower[last_dot + 1..lower.len()].clone()
+        if (num_part.len() == 2 || num_part.len() == 3) && is_all_digits(num_part) {
+            let prefix_lower = lower[0..last_dot].clone()
+            let prefix_orig = filename[0..last_dot].clone()
+            let trim_len: u64 = if prefix_lower.ends_with(".7z") {
+                3
+            } else if prefix_lower.ends_with(".zip") || prefix_lower.ends_with(".tar") || prefix_lower.ends_with(".rar") {
+                4
+            } else {
+                0
+            }
+            if trim_len > 0 && prefix_orig.len() > trim_len {
+                let parsed: Option<u64> = try std.num.parse_u64(num_part)
+                if parsed is .Some(part_num) {
+                    let base = normalize_pkg_name(prefix_orig[0..prefix_orig.len() - trim_len].clone())
+                    return .Some(ArchivePartInfo { group: base, part: part_num })
+                }
+            }
+        }
+    }
+    .None
+}

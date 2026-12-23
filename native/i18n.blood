@@ -1,0 +1,45 @@
+namespace rdownloader
+
+@derive(std.Json, std.Eq)
+pub struct LanguageMeta {
+    pub code: str,
+    pub native_name: str,
+    pub dir: str,
+}
+
+/// Returns all 20 world languages supported by RDownloader, including RTL scripts (Arabic & Urdu).
+pub fn supported_languages() -> Vec<LanguageMeta> {
+    [
+        LanguageMeta { code: "fr", native_name: "Français", dir: "ltr" },
+        LanguageMeta { code: "en", native_name: "English", dir: "ltr" },
+        LanguageMeta { code: "zh", native_name: "中文 (简体)", dir: "ltr" },
+        LanguageMeta { code: "hi", native_name: "हिन्दी", dir: "ltr" },
+        LanguageMeta { code: "es", native_name: "Español", dir: "ltr" },
+        LanguageMeta { code: "ar", native_name: "العربية", dir: "rtl" },
+        LanguageMeta { code: "bn", native_name: "বাংলা", dir: "ltr" },
+        LanguageMeta { code: "pt", native_name: "Português", dir: "ltr" },
+        LanguageMeta { code: "ru", native_name: "Русский", dir: "ltr" },
+        LanguageMeta { code: "ur", native_name: "اردو", dir: "rtl" },
+        LanguageMeta { code: "id", native_name: "Bahasa Indonesia", dir: "ltr" },
+        LanguageMeta { code: "de", native_name: "Deutsch", dir: "ltr" },
+        LanguageMeta { code: "ja", native_name: "日本語", dir: "ltr" },
+        LanguageMeta { code: "sw", native_name: "Kiswahili", dir: "ltr" },
+        LanguageMeta { code: "mr", native_name: "मराठी", dir: "ltr" },
+        LanguageMeta { code: "te", native_name: "తెలుగు", dir: "ltr" },
+        LanguageMeta { code: "tr", native_name: "Türkçe", dir: "ltr" },
+        LanguageMeta { code: "ta", native_name: "தமிழ்", dir: "ltr" },
+        LanguageMeta { code: "vi", native_name: "Tiếng Việt", dir: "ltr" },
+        LanguageMeta { code: "ko", native_name: "한국어", dir: "ltr" },
+    ]
+}
+
+/// Returns true if the given language code uses right-to-left (RTL) text layout.
+pub fn is_rtl_language(code: str) -> bool {
+    let lower = ascii_lower(code.trim())
+    for lang in supported_languages() {
+        if lang.code == lower {
+            return lang.dir == "rtl"
+        }
+    }
+    false
+}

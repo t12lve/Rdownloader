@@ -1,0 +1,114 @@
+namespace rdownloader
+
+@derive(std.Json, std.Eq)
+pub struct ParsedContainer {
+    pub format: str,
+    pub package_name: Option<str>,
+    pub urls: Vec<str>,
+}
+
+/// Parses JDownloader container contents (.crawljob, .meta4, .metalink, .dlc, .ccf, .rsdf, .jdc, .txt).
+pub fn parse_container_text(filename: str, raw: str) -> ParsedContainer {
+    let ext = extract_extension(filename)
+    let fmt = if ext.is_empty() { ".txt" } else { ".${ext}" }
+
+    let package_name: Option<str> = .None
+    let combined = raw.clone()
+
+    if ext == "crawljob" {
+        for line in raw.lines() {
+            let trimmed = line.trim()
+            if (try trimmed.strip_prefix("packageName=")) is .Ok(rest) {
+                let name = rest.trim()
+                if !name.is_empty() {
+                    package_name = .Some(name)
+                }
+            }
+        }
+    } else if ext == "dlc" {
+        // Attempt Base64 decode of lightweight DLC / container payload if plain URLs are encoded
+        let trimmed = raw.trim()
+        if (try std.enc.base64_decode_vec(std.bytes.of_str(trimmed), .Standard)) is .Ok(decoded_bytes) {
+            if (try std.text.from_utf8_slice(decoded_bytes)) is .Ok(decoded_text) {
+                combined.push("\n")
+                combined.push(decoded_text)
+            }
+        }
+    } else if ext == "meta4" || ext == "metalink" {
+        // Extract first <file name="..."> attribute if present
+        if (try raw.find("<file name=\"")) is .Ok(pos) {
+            let start = pos + 12
+            if (try raw.find_from("\"", start)) is .Ok(end_rel) {
+                if end_rel > start {
+                    package_name = .Some(raw[start..end_rel].clone())
+                }
+            }
+        }
+    }
+
+    let extracted = extract_raw_urls(combined)
+    let seen: Set<str> = Set.new()
+    let unique_urls: Vec<str> = []
+    for u in move extracted {
+        if seen.insert(u.clone()) {
+            unique_urls.push(move u)
+        }
+    }
+    unique_urls.sort()
+
+    ParsedContainer {
+        format: fmt,
+        package_name,
+        urls: unique_urls,
+    }
+}
+
+/// Loads and parses a JDownloader container file from disk.
+pub fn load_container_file(path: str) -> ParsedContainer needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let raw = std.sys.Fs.read_text(path)?
+    parse_container_text(path, raw)
+}
+
+/// Exports analyzed packages to JDownloader .crawljob format.
+pub fn export_crawljob(packages: Vec<SmartPackage>) -> str {
+    let b = std.text.Builder.new()
+    for pkg in packages {
+        b.push_line("enabled=true")
+        b.push_line("autoStart=TRUE")
+        b.push_line("autoConfirm=TRUE")
+        b.push_line("packageName=${pkg.name}")
+        if !pkg.destination_subfolder.is_empty() {
+            b.push_line("downloadFolder=<jd:packagename>/${pkg.destination_subfolder}")
+        }
+        let urls: Vec<str> = []
+        for item in pkg.items {
+            for m in item.mirrors {
+                urls.push(m.url.clone())
+            }
+        }
+        let joined = std.text.join(urls, " ")
+        b.push_line("text=${joined}")
+        b.push_line("")
+    }
+    std.text.Builder.finish(move b)
+}
+
+/// Exports analyzed packages to RFC 5854 Metalink v4 (.meta4) XML with multi-mirror URLs.
+pub fn export_meta4(packages: Vec<SmartPackage>) -> str {
+    let b = std.text.Builder.new()
+    b.push_line("<?xml version=\"1.0\" encoding=\"UTF-8\"?>")
+    b.push_line("<metalink xmlns=\"urn:ietf:params:xml:ns:metalink\">")
+    for pkg in packages {
+        for item in pkg.items {
+            b.push_line("  <file name=\"${item.filename}\">")
+            let prio: u64 = 1
+            for m in item.mirrors {
+                b.push_line("    <url priority=\"${prio}\">${m.url}</url>")
+                prio += 1
+            }
+            b.push_line("  </file>")
+        }
+    }
+    b.push_line("</metalink>")
+    std.text.Builder.finish(move b)
+}

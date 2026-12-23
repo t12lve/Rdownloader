@@ -1,0 +1,188 @@
+namespace rdownloader
+
+@derive(std.Json, std.Eq)
+pub struct MirrorSource {
+    pub url: str,
+    pub hoster_name: str,
+}
+
+@derive(std.Json, std.Eq)
+pub struct SmartLinkItem {
+    pub filename: str,
+    pub primary_url: str,
+    pub hoster_name: str,
+    pub mirrors: Vec<MirrorSource>,
+    pub archive_group: Option<str>,
+    pub archive_part: Option<u64>,
+    pub priority: Priority,
+    pub verify_sha256: bool,
+    pub auto_extract: bool,
+    pub subfolder: str,
+}
+
+@derive(std.Json, std.Eq)
+pub struct SmartPackage {
+    pub name: str,
+    pub destination_subfolder: str,
+    pub priority: Priority,
+    pub auto_extract: bool,
+    pub items: Vec<SmartLinkItem>,
+}
+
+@derive(std.Json, std.Eq)
+pub struct AnalysisReport {
+    pub raw_urls: u64,
+    pub exact_duplicates_removed: u64,
+    pub mirrors_merged: u64,
+    pub ignored_by_rules: u64,
+    pub packages: Vec<SmartPackage>,
+}
+
+priv fn base_stem_before_dot(filename: str) -> str {
+    match (try filename.find(".")) {
+        .Ok(pos) => {
+            if pos > 0 {
+                filename[0..pos].clone()
+            } else {
+                filename.clone()
+            }
+        }
+        .Err(_) => filename.clone()
+    }
+}
+
+/// Runs the full LinkGrabber pipeline on arbitrary noisy text or HTML:
+/// URL extraction -> tracking cleanup -> exact dedup -> hoster lookup -> Packagizer rules
+/// -> multi-hoster mirror merging -> multi-part archive grouping & deterministic sorting.
+pub fn analyze_text(
+    raw_input: str,
+    registry: HosterRegistry,
+    packagizer: PackagizerEngine,
+    merge_mirrors: bool,
+) -> AnalysisReport {
+    let raw_urls = extract_raw_urls(raw_input)
+    let seen_urls: Set<str> = Set.new()
+    let items_list: Vec<SmartLinkItem> = []
+    let key_to_idx: Map<str, u64> = Map.new()
+
+    let exact_dups: u64 = 0
+    let mirrors_merged: u64 = 0
+    let ignored_count: u64 = 0
+
+    for raw_url in raw_urls {
+        let cleaned = strip_tracking_params(raw_url)
+        let key_url = ascii_lower(cleaned)
+        if !seen_urls.insert(move key_url) {
+            exact_dups += 1
+            continue
+        }
+
+        let hoster_name = resolve_hoster_name(registry, cleaned) ?? "Direct HTTP"
+        let filename = extract_filename(cleaned)
+        let part_info = detect_archive_part(filename)
+        let is_arch_part = part_info.is_some()
+        let arch_group: Option<str> = match part_info {
+            .Some(info) => .Some(info.group.clone())
+            .None => .None
+        }
+        let arch_part: Option<u64> = match part_info {
+            .Some(info) => .Some(info.part)
+            .None => .None
+        }
+
+        let decision = evaluate_packagizer(packagizer, cleaned, filename, is_arch_part)
+        if decision.ignored {
+            ignored_count += 1
+            continue
+        }
+
+        let mirror = MirrorSource {
+            url: cleaned.clone(),
+            hoster_name: hoster_name.clone(),
+        }
+
+        let fname_low = ascii_lower(filename)
+        let dedupe_key = if merge_mirrors {
+            fname_low
+        } else {
+            let idx_num = items_list.len()
+            "${fname_low}::${idx_num}"
+        }
+
+        if (key_to_idx.lookup(dedupe_key)) is .Some(existing_idx) {
+            items_list[existing_idx].mirrors.push(move mirror)
+            mirrors_merged += 1
+            continue
+        }
+
+        let new_idx = items_list.len()
+        key_to_idx.insert(move dedupe_key, new_idx)
+        items_list.push(SmartLinkItem {
+            filename,
+            primary_url: cleaned,
+            hoster_name,
+            mirrors: [mirror],
+            archive_group: arch_group,
+            archive_part: arch_part,
+            priority: decision.priority,
+            verify_sha256: decision.verify_sha256,
+            auto_extract: decision.auto_extract,
+            subfolder: decision.subfolder,
+        })
+    }
+
+    let packages: Vec<SmartPackage> = []
+    let pkg_to_idx: Map<str, u64> = Map.new()
+
+    for item in move items_list {
+        let group_name = match item.archive_group {
+            .Some(g) => g.clone()
+            .None => normalize_pkg_name(base_stem_before_dot(item.filename))
+        }
+        let g_low = ascii_lower(group_name)
+        let s_low = ascii_lower(item.subfolder)
+        let pkg_key = "${g_low}::${s_low}"
+
+        if (pkg_to_idx.lookup(pkg_key)) is .Some(p_idx) {
+            if item.auto_extract {
+                packages[p_idx].auto_extract = true
+            }
+            packages[p_idx].items.push(move item)
+        } else {
+            let p_idx = packages.len()
+            pkg_to_idx.insert(move pkg_key, p_idx)
+            let dest = item.subfolder.clone()
+            let prio = item.priority
+            let auto_ex = item.auto_extract
+            packages.push(SmartPackage {
+                name: group_name,
+                destination_subfolder: dest,
+                priority: prio,
+                auto_extract: auto_ex,
+                items: [item],
+            })
+        }
+    }
+
+    for pkg in mut packages {
+        pkg.items.sort_by { a, b =>
+            let pa = a.archive_part ?? std.u64.MAX
+            let pb = b.archive_part ?? std.u64.MAX
+            if pa < pb {
+                Ordering.Less
+            } else if pa > pb {
+                Ordering.Greater
+            } else {
+                std.text.cmp(a.filename, b.filename)
+            }
+        }
+    }
+
+    AnalysisReport {
+        raw_urls: raw_urls.len(),
+        exact_duplicates_removed: exact_dups,
+        mirrors_merged,
+        ignored_by_rules: ignored_count,
+        packages,
+    }
+}

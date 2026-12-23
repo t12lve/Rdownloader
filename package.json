@@ -1,7 +1,7 @@
 {
   "name": "rdownloader",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Gestionnaire de téléchargements multiplateforme natif Rust (Windows, Linux, macOS) avec interface web interactive, collecteur de liens intelligent, Packagizer et serveur MCP.",
   "type": "module",
   "scripts": {

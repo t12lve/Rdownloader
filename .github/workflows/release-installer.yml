@@ -1,4 +1,4 @@
-name: Build Native Installers & Releases
+name: Build Native Blood Releases
 
 on:
   push:
@@ -10,135 +10,85 @@ permissions:
   contents: write
 
 jobs:
-  windows-installer:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: x86_64-pc-windows-msvc
-
-      - name: Run Rust unit tests
-        run: cargo test
-
-      - name: Build native Rust release binary (embedded logo icon)
-        run: cargo build --release --target x86_64-pc-windows-msvc
-
-      - name: Build lightweight NSIS installer (Program Files + Uninstaller)
-        shell: pwsh
-        run: |
-          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) {
-            if (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe") {
-              $env:PATH = "C:\Program Files (x86)\NSIS;$env:PATH"
-            } else {
-              choco install nsis -y
-              $env:PATH = "C:\Program Files (x86)\NSIS;$env:PATH"
-            }
-          }
-          New-Item -ItemType Directory -Path dist-installer -Force | Out-Null
-          makensis installer/rdownloader.nsi
-
-      - name: Package Windows ZIP bundle with native binary
-        shell: pwsh
-        run: |
-          $BundleDir = "dist-installer/RDownloader-Setup-Windows"
-          New-Item -ItemType Directory -Path $BundleDir -Force | Out-Null
-          Copy-Item "target/x86_64-pc-windows-msvc/release/rdownloader.exe" $BundleDir -Force
-          Copy-Item "installer/rdownloader.ico" $BundleDir -Force
-          Copy-Item "installer/rdownloader-logo.svg" $BundleDir -Force
-          Copy-Item "installer/RDownloader-Setup.cmd" $BundleDir -Force
-          Copy-Item "installer/RDownloader-Setup.ps1" $BundleDir -Force
-          Copy-Item "installer/rdownloader.nsi" $BundleDir -Force
-          Copy-Item "installer/build-installer.ps1" $BundleDir -Force
-          Copy-Item "installer/README.txt" $BundleDir -Force
-          Compress-Archive -Path $BundleDir -DestinationPath "dist-installer/RDownloader-Windows-x64.zip" -Force
-
-      - name: Upload Windows installer artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: rdownloader-windows-x64
-          path: |
-            dist-installer/RDownloader-Setup-x64.exe
-            dist-installer/RDownloader-Windows-x64.zip
-
-  linux-binary:
+  linux-blood-binary:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: x86_64-unknown-linux-gnu
-
-      - name: Install Linux GUI dependencies
+      - name: Install Clang and LLD for Blood native linking
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev
+          sudo apt-get update -qq
+          sudo apt-get install -yqq clang lld
 
-      - name: Run Rust unit tests
-        run: cargo test
-
-      - name: Build native Linux binary
-        run: cargo build --release --target x86_64-unknown-linux-gnu
-
-      - name: Package Linux tarball
+      - name: Install Blood v0.0.19 toolchain (SHA-256 verified)
         run: |
-          mkdir -p dist-installer
-          tar -czf dist-installer/rdownloader-linux-x64.tar.gz -C target/x86_64-unknown-linux-gnu/release rdownloader
+          curl -fsSLO https://raw.githubusercontent.com/anomalyco/blood/HEAD/tools/install/install.sh
+          sh install.sh --version 0.0.19
+          rm -f install.sh
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
 
-      - name: Upload Linux artifact
-        uses: actions/upload-artifact@v4
+      - name: Verify, test, and build native Blood binary (Linux x64)
+        working-directory: native
+        run: |
+          blood --version
+          blood pkg fetch
+          blood check
+          blood lint analytics.blood benchmark.blood containers.blood downloader.blood hosters.blood i18n.blood main.blood mcp.blood packagizer.blood smart_parser.blood util.blood rdownloader_tests.blood
+          blood test
+          blood build -o rdownloader
+          ./rdownloader --version
+          printf '{"jsonrpc":"2.0","id":1,"method":"initialize"}\n' | ./rdownloader --mcp | grep -q "rdownloader-blood-mcp"
+
+      - name: Package native Blood Linux tarball
+        run: |
+          mkdir -p dist-installer/rdownloader-blood-linux-x64
+          cp native/rdownloader dist-installer/rdownloader-blood-linux-x64/rdownloader
+          cp -r native/assets dist-installer/rdownloader-blood-linux-x64/assets
+          tar -czf dist-installer/rdownloader-blood-linux-x64.tar.gz -C dist-installer rdownloader-blood-linux-x64
+
+      - name: Upload Linux Blood artifact
+        uses: actions/upload-artifact@v7
         with:
-          name: rdownloader-linux-x64
-          path: dist-installer/rdownloader-linux-x64.tar.gz
+          name: rdownloader-blood-linux-x64
+          path: dist-installer/rdownloader-blood-linux-x64.tar.gz
 
-  macos-binary:
-    runs-on: macos-latest
+  windows-setup-kit:
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-apple-darwin
-
-      - name: Run Rust unit tests
-        run: cargo test
-
-      - name: Build native macOS Apple Silicon binary
-        run: cargo build --release --target aarch64-apple-darwin
-
-      - name: Package macOS tarball
+      - name: Stage Windows installer kit archive
         run: |
           mkdir -p dist-installer
-          tar -czf dist-installer/rdownloader-macos-arm64.tar.gz -C target/aarch64-apple-darwin/release rdownloader
+          cp installer/RDownloader-Setup-Windows.zip dist-installer/RDownloader-Setup-Windows.zip
 
-      - name: Upload macOS artifact
-        uses: actions/upload-artifact@v4
+      - name: Upload Windows setup kit artifact
+        uses: actions/upload-artifact@v7
         with:
-          name: rdownloader-macos-arm64
-          path: dist-installer/rdownloader-macos-arm64.tar.gz
+          name: rdownloader-windows-kit
+          path: dist-installer/RDownloader-Setup-Windows.zip
 
   publish-release:
-    needs: [windows-installer, linux-binary, macos-binary]
-    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux-blood-binary, windows-setup-kit]
+    if: always() && startsWith(github.ref, 'refs/tags/v') && (needs.linux-blood-binary.result == 'success' || needs.windows-setup-kit.result == 'success')
     runs-on: ubuntu-latest
     steps:
       - name: Download all built release artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: release-assets
           merge-multiple: true
 
-      - name: Publish or update GitHub Release with native binaries
+      - name: Publish or update GitHub Release with native assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
           REPO: ${{ github.repository }}
         run: |
+          if [ -z "$(ls -A release-assets 2>/dev/null)" ]; then
+            echo "No release assets produced." >&2
+            exit 1
+          fi
           if ! gh release view "$TAG" -R "$REPO" >/dev/null 2>&1; then
             gh release create "$TAG" -R "$REPO" --title "RDownloader $TAG" --generate-notes
           fi

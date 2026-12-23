@@ -1,0 +1,337 @@
+namespace rdownloader
+
+priv const APP_VERSION: str = "2.0.0"
+
+priv fn print_help() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let text = """
+RDownloader v2.0.0 — Gestionnaire de téléchargements natif en Blood
+
+USAGE:
+  rdownloader <commande> [options]
+
+COMMANDES:
+  analyze [--json | --crawljob | --meta4] [--no-merge] [texte|fichier...]
+      Analyse des liens bruts (ou stdin) : nettoie les traqueurs, déduplique,
+      fusionne les miroirs, regroupe les archives multi-parties et applique Packagizer.
+
+  download [--out FICHIER] [--chunks N] [--log JOURNAL.jsonl] [--no-sha256] <url> [miroir2...]
+      Télécharge un fichier en segments HTTP Range parallèles avec bascule automatique
+      sur les miroirs de secours et empreintes SHA-256 + BLAKE3.
+
+  open <fichier.dlc|.crawljob|.meta4|.ccf|.rsdf|.jdc> [--json]
+  --open-container <fichier>
+      Charge un conteneur JDownloader et analyse l'ensemble de ses liens.
+
+  hosters [recherche]
+      Interroge le catalogue complet des 149 hébergeurs pris en charge.
+
+  languages
+      Liste les 20 langues prises en charge (incluant détection RTL).
+
+  benchmark [dossier]
+      Mesure le stockage local (séquentiel + 4K aléatoire) et calibre Discret / Moyen / Max.
+
+  wrapped <année> <journal.jsonl>
+      Calcule le bilan annuel (volume total, mois de pic) depuis un journal JSONL.
+
+  --mcp
+      Démarre le serveur MCP JSON-RPC 2.0 sur stdio (7 outils + 2 ressources).
+
+  --version, -V     Affiche la version native Blood
+  --help, -h        Affiche cette aide
+"""
+    std.sys.Stdio.write_out(text)?
+}
+
+priv fn render_analysis_text(report: AnalysisReport) -> str {
+    let b = std.text.Builder.new()
+    b.push_line("RDownloader LinkGrabber — ${report.raw_urls} URLs lues | ${report.packages.len()} paquet(s) | ${report.mirrors_merged} miroir(s) fusionné(s) | ${report.exact_duplicates_removed} doublon(s) | ${report.ignored_by_rules} ignoré(s)")
+    b.push_line("")
+    for pkg in report.packages {
+        let dest = if pkg.destination_subfolder.is_empty() { "Téléchargements/" } else { "${pkg.destination_subfolder}/" }
+        let extract_tag = if pkg.auto_extract { " · extraction auto" } else { "" }
+        let prio = priority_label(pkg.priority)
+        b.push_line("▸ ${pkg.name}  [${dest} · priorité ${prio}${extract_tag}]")
+        for item in pkg.items {
+            let m_count = item.mirrors.len()
+            let sha_tag = if item.verify_sha256 { " · SHA-256" } else { "" }
+            b.push_line("    - ${item.filename}  (${item.hoster_name}, ${m_count} miroir(s)${sha_tag})")
+        }
+    }
+    std.text.Builder.finish(move b)
+}
+
+priv fn cmd_analyze(args: Vec<str>) -> u8 needs { std.sys.Stdio, std.sys.Fs } fails { std.sys.IoError } {
+    let out_fmt = "text"
+    let merge_mirrors = true
+    let inputs: Vec<str> = []
+
+    for i in 1..args.len() {
+        let a = args[i]
+        if a == "--json" {
+            out_fmt = "json"
+        } else if a == "--crawljob" {
+            out_fmt = "crawljob"
+        } else if a == "--meta4" {
+            out_fmt = "meta4"
+        } else if a == "--no-merge" {
+            merge_mirrors = false
+        } else {
+            inputs.push(a.clone())
+        }
+    }
+
+    let raw_text = ""
+    if inputs.is_empty() {
+        let buf = std.bytes.Bytes.new()
+        while std.sys.Stdio.read_in(mut buf)? > 0 {}
+        raw_text = buf.to_str() ?? ""
+    } else if inputs.len() == 1 && !inputs[0].contains("://") {
+        let path = inputs[0]
+        raw_text = try {
+            std.sys.Fs.read_text(path)?
+        } catch {
+            std.sys.IoError { .. } => path.clone()
+            std.Malformed { .. } => path.clone()
+        }
+    } else {
+        raw_text = std.text.join(inputs, "\n")
+    }
+
+    let registry = load_hoster_registry()
+    let packagizer = load_packagizer_engine()
+    let report = analyze_text(raw_text, registry, packagizer, merge_mirrors)
+
+    if out_fmt == "json" {
+        std.sys.Stdio.write_out("${std.json.encode(report)}\n")?
+    } else if out_fmt == "crawljob" {
+        std.sys.Stdio.write_out(export_crawljob(report.packages))?
+    } else if out_fmt == "meta4" {
+        std.sys.Stdio.write_out(export_meta4(report.packages))?
+    } else {
+        std.sys.Stdio.write_out(render_analysis_text(report))?
+    }
+    0u8
+}
+
+priv fn cmd_open_container(args: Vec<str>) -> u8 needs { std.sys.Stdio, std.sys.Fs } fails { std.sys.IoError } {
+    let as_json = false
+    let path = ""
+    for i in 1..args.len() {
+        let a = args[i]
+        if a == "--json" {
+            as_json = true
+        } else if path.is_empty() {
+            path = a.clone()
+        }
+    }
+    if path.is_empty() {
+        std.sys.Stdio.eprintln("Erreur : chemin de conteneur manquant.")
+        return 1u8
+    }
+    let parsed = try {
+        load_container_file(path)?
+    } catch {
+        std.sys.IoError { .. } => {
+            std.sys.Stdio.eprintln("Erreur : impossible de lire ${path}")
+            return 1u8
+        }
+        std.Malformed { .. } => {
+            std.sys.Stdio.eprintln("Erreur : encodage UTF-8 invalide dans ${path}")
+            return 1u8
+        }
+    }
+
+    let registry = load_hoster_registry()
+    let packagizer = load_packagizer_engine()
+    let joined = std.text.join(parsed.urls, "\n")
+    let report = analyze_text(joined, registry, packagizer, true)
+
+    if as_json {
+        std.sys.Stdio.write_out("${std.json.encode(report)}\n")?
+    } else {
+        let pkg_hint = parsed.package_name ?? "(auto)"
+        std.sys.Stdio.write_out("Conteneur ${parsed.format} — paquet : ${pkg_hint} (${parsed.urls.len()} URLs)\n")?
+        std.sys.Stdio.write_out(render_analysis_text(report))?
+    }
+    0u8
+}
+
+priv fn cmd_hosters(args: Vec<str>) -> u8 needs { std.sys.Stdio, std.sys.Fs } fails { std.sys.IoError } {
+    let query = if args.len() > 1 { args[1].clone() } else { "" }
+    let registry = load_hoster_registry()
+    let matched = search_hosters(registry, query, 50)
+    let b = std.text.Builder.new()
+    b.push_line("RDownloader — Catalogue d'hébergeurs (${matched.len()} affichés / ${registry.plugins.len()} au total)")
+    for h in matched {
+        let doms = std.text.join(h.domains, ", ")
+        b.push_line("  • ${h.name} [${h.category}] — ${h.max_chunks} segments — ${doms}")
+    }
+    std.sys.Stdio.write_out(std.text.Builder.finish(move b))?
+    0u8
+}
+
+priv fn cmd_languages() -> u8 needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let langs = supported_languages()
+    let b = std.text.Builder.new()
+    b.push_line("RDownloader — ${langs.len()} langues prises en charge :")
+    for lang in langs {
+        let dir_label = if is_rtl_language(lang.code) { "RTL" } else { "LTR" }
+        b.push_line("  • ${lang.code}  ${lang.native_name} [${dir_label}]")
+    }
+    std.sys.Stdio.write_out(std.text.Builder.finish(move b))?
+    0u8
+}
+
+priv fn cmd_benchmark(args: Vec<str>) -> u8 needs { std.sys.Stdio, std.sys.Fs, std.sys.Clock } fails { std.sys.IoError } {
+    let target_dir = if args.len() > 1 { args[1].clone() } else { "." }
+    let report = run_disk_benchmark(target_dir, 300, 18)?
+    std.sys.Stdio.write_out("${std.json.encode(report)}\n")?
+    0u8
+}
+
+priv fn cmd_wrapped(args: Vec<str>) -> u8 needs { std.sys.Stdio, std.sys.Fs } fails { std.sys.IoError } {
+    if args.len() < 3 {
+        std.sys.Stdio.eprintln("Usage : rdownloader wrapped <année> <journal.jsonl>")
+        return 1u8
+    }
+    let year = std.num.parse_i64(args[1]) ?? 2026
+    let log_path = args[2]
+    let entries = try {
+        read_volume_logs(log_path)?
+    } catch {
+        std.sys.IoError { .. } => {
+            std.sys.Stdio.eprintln("Erreur : impossible de lire ${log_path}")
+            return 1u8
+        }
+        std.Malformed { .. } => {
+            std.sys.Stdio.eprintln("Erreur : fichier journal malformé ${log_path}")
+            return 1u8
+        }
+    }
+    let wrapped = compute_annual_wrapped(entries, year)
+    let pretty_total = format_bytes(wrapped.total_bytes)
+    std.sys.Stdio.eprintln("Wrapped ${year} : ${pretty_total} (${wrapped.total_files} fichiers, pic mois ${wrapped.peak_month})")
+    std.sys.Stdio.write_out("${std.json.encode(wrapped)}\n")?
+    0u8
+}
+
+priv fn cmd_download(args: Vec<str>) -> u8 needs { http.Client, std.sys.Fs, std.sys.Stdio, std.tasks.Tasks } fails { std.sys.IoError } {
+    let out_path = ""
+    let log_path = ""
+    let chunks: u64 = 0
+    let verify_sha = true
+    let urls: Vec<str> = []
+
+    let i: u64 = 1
+    while i < args.len() {
+        let a = args[i]
+        if a == "--out" && i + 1 < args.len() {
+            out_path = args[i + 1].clone()
+            i += 2
+        } else if a == "--log" && i + 1 < args.len() {
+            log_path = args[i + 1].clone()
+            i += 2
+        } else if a == "--chunks" && i + 1 < args.len() {
+            chunks = std.num.parse_u64(args[i + 1]) ?? 8
+            i += 2
+        } else if a == "--no-sha256" {
+            verify_sha = false
+            i += 1
+        } else {
+            urls.push(a.clone())
+            i += 1
+        }
+    }
+
+    if urls.is_empty() {
+        std.sys.Stdio.eprintln("Usage : rdownloader download [--out FICHIER] [--chunks N] [--log JOURNAL.jsonl] <url> [miroir2...]")
+        return 1u8
+    }
+    let registry = load_hoster_registry()
+    if out_path.is_empty() {
+        out_path = extract_filename(urls[0])
+    }
+    if chunks == 0 {
+        chunks = resolve_hoster_max_chunks(registry, urls[0])
+    }
+
+    let cfg = ChunkDownloadConfig {
+        max_chunks: chunks,
+        min_chunk_threshold: 2_097_152,
+        destination: out_path,
+        verify_sha256: verify_sha,
+    }
+    let res = try download_with_mirrors(urls, cfg)
+    match move res {
+        .Ok(info) => {
+            if !log_path.is_empty() {
+                let hoster = resolve_hoster_name(registry, info.url) ?? "Direct HTTP"
+                let entry = VolumeLogEntry {
+                    year: 2026,
+                    month: 12,
+                    filename: extract_filename(info.destination),
+                    hoster,
+                    bytes: info.bytes_written,
+                    avg_speed_bps: 0,
+                }
+                try {
+                    append_volume_log(log_path, entry)?
+                } catch {
+                    std.sys.IoError { .. } => std.sys.Stdio.eprintln("Avertissement : impossible d'écrire le journal ${log_path}")
+                    std.Malformed { .. } => std.sys.Stdio.eprintln("Avertissement : journal ${log_path} non UTF-8")
+                }
+            }
+            std.sys.Stdio.write_out("${std.json.encode(info)}\n")?
+            0u8
+        }
+        .Err(err) => {
+            std.sys.Stdio.eprintln("Échec du téléchargement : ${err.message}")
+            1u8
+        }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { http.Client.Host } {
+        let args = std.os.args()
+        let code = try {
+            if args.is_empty() {
+                print_help()?
+                0u8
+            } else {
+                let first = args[0]
+                if first == "--version" || first == "-V" {
+                    std.sys.Stdio.write_out("RDownloader ${APP_VERSION} (native Blood)\n")?
+                    0u8
+                } else if first == "--help" || first == "-h" {
+                    print_help()?
+                    0u8
+                } else if first == "--mcp" {
+                    run_mcp_stdio()?
+                    0u8
+                } else if first == "analyze" {
+                    cmd_analyze(args)?
+                } else if first == "open" || first == "--open-container" {
+                    cmd_open_container(args)?
+                } else if first == "hosters" {
+                    cmd_hosters(args)?
+                } else if first == "languages" {
+                    cmd_languages()?
+                } else if first == "benchmark" {
+                    cmd_benchmark(args)?
+                } else if first == "wrapped" {
+                    cmd_wrapped(args)?
+                } else if first == "download" {
+                    cmd_download(args)?
+                } else {
+                    std.sys.Stdio.eprintln("Commande inconnue : ${first}. Utilisez --help.")
+                    1u8
+                }
+            }
+        } catch {
+            std.sys.IoError { .. } => 1u8
+        }
+        code
+    }
+}

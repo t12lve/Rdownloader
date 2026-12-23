@@ -1,4 +1,4 @@
-# RDownloader 1.0.0 — Installeur Rapide & Léger Windows (Program Files + Uninstaller classique)
+# RDownloader 2.0.0 — Installeur Rapide & Léger Windows (Program Files + Uninstaller classique)
 param(
   [switch]$Uninstall,
   [switch]$Silent
@@ -6,7 +6,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $AppName = "RDownloader"
-$AppVersion = "1.0.0"
+$AppVersion = "2.0.0"
 $Publisher = "RDownloader Contributors"
 $InstallDir = Join-Path $env:ProgramFiles $AppName
 $UninstRegPath = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\$AppName"

@@ -1,4 +1,4 @@
-RDownloader 1.0.0 — Kit d'installation Windows rapide & léger
+RDownloader 2.0.0 — Kit d'installation Windows rapide & léger
 ====================================================================
 
 Contenu :

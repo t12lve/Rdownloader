@@ -1,0 +1,256 @@
+namespace rdownloader
+
+@derive(Copy, std.Eq, std.Json)
+pub enum Priority {
+    High,
+    Normal,
+    Low,
+}
+
+pub fn priority_label(p: Priority) -> str {
+    match p {
+        .High => "high"
+        .Normal => "normal"
+        .Low => "low"
+    }
+}
+
+@derive(std.Json, std.Eq)
+pub struct PackagizerRule {
+    pub id: str,
+    pub name: str,
+    pub enabled: bool,
+    pub match_domain: str,
+    pub match_extension: str,
+    pub match_filename_pattern: str,
+    pub only_archives: bool,
+    pub action_subfolder: str,
+    pub action_priority: str,
+    pub action_auto_extract: bool,
+    pub action_verify_sha256: bool,
+    pub action_ignore: bool,
+}
+
+@derive(std.Json, std.Eq)
+pub struct RuleDecision {
+    pub subfolder: str,
+    pub priority: Priority,
+    pub auto_extract: bool,
+    pub verify_sha256: bool,
+    pub ignored: bool,
+}
+
+pub struct PackagizerEngine {
+    pub rules: Vec<PackagizerRule>,
+}
+
+/// Default Packagizer rules embedded as fallback when assets/packagizer_rules.json is absent.
+pub fn default_packagizer_rules() -> Vec<PackagizerRule> {
+    [
+        PackagizerRule {
+            id: "rule_iso_systems",
+            name: "Images ISO & Systèmes",
+            enabled: true,
+            match_domain: "",
+            match_extension: "iso,img,dmg",
+            match_filename_pattern: "",
+            only_archives: false,
+            action_subfolder: "Systèmes",
+            action_priority: "high",
+            action_auto_extract: false,
+            action_verify_sha256: true,
+            action_ignore: false,
+        },
+        PackagizerRule {
+            id: "rule_archives_extract",
+            name: "Archives multi-parties → Extraction auto",
+            enabled: true,
+            match_domain: "",
+            match_extension: "rar,7z,zip",
+            match_filename_pattern: "",
+            only_archives: true,
+            action_subfolder: "Archives",
+            action_priority: "normal",
+            action_auto_extract: true,
+            action_verify_sha256: false,
+            action_ignore: false,
+        },
+        PackagizerRule {
+            id: "rule_github_dev",
+            name: "Releases GitHub & Outils Dev",
+            enabled: true,
+            match_domain: "github.com,rust-lang.org,blood-lang.org",
+            match_extension: "",
+            match_filename_pattern: "",
+            only_archives: false,
+            action_subfolder: "Développement",
+            action_priority: "high",
+            action_auto_extract: true,
+            action_verify_sha256: true,
+            action_ignore: false,
+        },
+        PackagizerRule {
+            id: "rule_ai_models",
+            name: "Modèles IA (GGUF / Safetensors)",
+            enabled: true,
+            match_domain: "huggingface.co",
+            match_extension: "gguf,safetensors,onnx",
+            match_filename_pattern: "",
+            only_archives: false,
+            action_subfolder: "Modèles_IA",
+            action_priority: "normal",
+            action_auto_extract: false,
+            action_verify_sha256: true,
+            action_ignore: false,
+        },
+        PackagizerRule {
+            id: "rule_ignore_junk",
+            name: "Ignorer fichiers NFO et publicités",
+            enabled: true,
+            match_domain: "",
+            match_extension: "nfo,url,txt",
+            match_filename_pattern: "(readme|sample|pub|promo|\\.nfo$)",
+            only_archives: false,
+            action_subfolder: "",
+            action_priority: "keep",
+            action_auto_extract: false,
+            action_verify_sha256: false,
+            action_ignore: true,
+        },
+    ]
+}
+
+/// Loads Packagizer rules from assets/packagizer_rules.json with built-in fallback.
+pub fn load_packagizer_engine() -> PackagizerEngine needs { std.sys.Fs } {
+    let candidates = [
+        "assets/packagizer_rules.json",
+        "native/assets/packagizer_rules.json",
+        "../assets/packagizer_rules.json",
+    ]
+    for path in candidates {
+        let maybe_text: Option<str> = try std.sys.Fs.read_text(path)
+        if maybe_text is .Some(raw) {
+            if (try std.json.decode<Vec<PackagizerRule>>(raw)) is .Ok(rules) {
+                if !rules.is_empty() {
+                    return PackagizerEngine { rules }
+                }
+            }
+        }
+    }
+    PackagizerEngine { rules: default_packagizer_rules() }
+}
+
+priv fn matches_filename_pattern(filename: str, pattern: str) -> bool {
+    let pat = pattern.trim()
+    if pat.is_empty() {
+        return true
+    }
+    let clean = if pat.starts_with("(") && pat.ends_with(")") && pat.len() >= 2 {
+        pat[1..pat.len() - 1].clone()
+    } else {
+        pat.clone()
+    }
+    let fname_lower = ascii_lower(filename)
+    let alts = clean.split("|")
+    for alt in alts {
+        let tok = ascii_lower(alt.trim()).replace("\\.", ".")
+        if tok.is_empty() {
+            continue
+        }
+        if tok.ends_with("$") && tok.len() > 1 {
+            let suffix = tok[0..tok.len() - 1].clone()
+            if fname_lower.ends_with(suffix) {
+                return true
+            }
+        } else if tok.starts_with("^") && tok.len() > 1 {
+            let prefix = tok[1..tok.len()].clone()
+            if fname_lower.starts_with(prefix) {
+                return true
+            }
+        } else if fname_lower.contains(tok) {
+            return true
+        }
+    }
+    false
+}
+
+/// Evaluates all enabled Packagizer rules in order against a URL and filename.
+pub fn evaluate_packagizer(
+    engine: PackagizerEngine,
+    url_str: str,
+    filename: str,
+    is_archive_part: bool,
+) -> RuleDecision {
+    let hostname = extract_host(url_str)
+    let ext = extract_extension(filename)
+    let is_archive = is_archive_part || ext == "zip" || ext == "rar" || ext == "7z" || ext == "gz" || ext == "xz" || ext == "zst"
+
+    let decision = RuleDecision {
+        subfolder: "",
+        priority: .Normal,
+        auto_extract: is_archive,
+        verify_sha256: false,
+        ignored: false,
+    }
+
+    for rule in engine.rules {
+        if !rule.enabled {
+            continue
+        }
+        if !rule.match_domain.trim().is_empty() {
+            let domain_matched = for d in rule.match_domain.split(",") {
+                let needle = ascii_lower(d.trim())
+                if !needle.is_empty() && hostname.contains(needle) {
+                    break true
+                }
+            } else {
+                false
+            }
+            if !domain_matched {
+                continue
+            }
+        }
+        if !rule.match_extension.trim().is_empty() {
+            let ext_matched = for raw_ext in rule.match_extension.split(",") {
+                let candidate = ascii_lower(raw_ext.trim())
+                let clean_ext = candidate.strip_prefix(".") ?? candidate
+                if !clean_ext.is_empty() && clean_ext == ext {
+                    break true
+                }
+            } else {
+                false
+            }
+            if !ext_matched {
+                continue
+            }
+        }
+        if !matches_filename_pattern(filename, rule.match_filename_pattern) {
+            continue
+        }
+        if rule.only_archives && !is_archive {
+            continue
+        }
+
+        if rule.action_ignore {
+            decision.ignored = true
+        }
+        if !rule.action_subfolder.trim().is_empty() {
+            decision.subfolder = rule.action_subfolder.trim()
+        }
+        if rule.action_priority == "high" {
+            decision.priority = .High
+        } else if rule.action_priority == "low" {
+            decision.priority = .Low
+        } else if rule.action_priority == "normal" {
+            decision.priority = .Normal
+        }
+        if rule.action_auto_extract {
+            decision.auto_extract = true
+        }
+        if rule.action_verify_sha256 {
+            decision.verify_sha256 = true
+        }
+    }
+
+    decision
+}
