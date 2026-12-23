@@ -112,6 +112,10 @@ async function main(): Promise<void> {
   writeFileEnsureDir('native/assets/locales.json', `${localesJson}\n`);
   writeFileEnsureDir('native/assets/blooddownloader-logo.svg', logoSvg);
 
+  writeFileEnsureDir('desktop/assets/hosters_registry.json', `${hostersJson}\n`);
+  writeFileEnsureDir('desktop/assets/packagizer_rules.json', `${rulesJson}\n`);
+  writeFileEnsureDir('desktop/assets/locales.json', `${localesJson}\n`);
+
   // 2. Synchronize installer scripts & icons
   const nsi = buildNsisInstallerScript(BLOODDOWNLOADER_VERSION);
   const ps1 = buildWindowsPowerShellInstaller(BLOODDOWNLOADER_VERSION);

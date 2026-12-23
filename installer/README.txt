@@ -1,4 +1,4 @@
-BloodDownloader 2.1.0 — Kit d'installation Windows rapide & léger
+BloodDownloader 2.2.0 — Kit d'installation Windows rapide & léger
 ======================================================================
 
 Contenu :

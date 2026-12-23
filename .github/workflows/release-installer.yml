@@ -1,4 +1,4 @@
-name: Build Native Blood Releases
+name: Build Multi-OS Native Installers & Releases
 
 on:
   push:
@@ -10,15 +10,23 @@ permissions:
   contents: write
 
 jobs:
-  linux-blood-binary:
+  build-all-os-installers:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install Clang and LLD for Blood native linking
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.24'
+
+      - name: Install Clang, LLD, NSIS, mingw windres, and xorriso
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -yqq clang lld
+          sudo apt-get install -yqq clang lld nsis binutils-mingw-w64-x86-64 xorriso
 
       - name: Install Blood v0.0.19 toolchain (SHA-256 verified)
         run: |
@@ -27,59 +35,47 @@ jobs:
           rm -f install.sh
           echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
 
-      - name: Verify, test, and build native Blood binary (Linux x64)
-        working-directory: native
+      - name: Install Node dependencies & verify TypeScript + Blood + Go tests
         run: |
-          blood --version
-          blood pkg fetch
-          blood check
-          blood lint analytics.blood benchmark.blood blooddownloader_tests.blood containers.blood downloader.blood hosters.blood i18n.blood main.blood mcp.blood packagizer.blood smart_parser.blood util.blood
-          blood test
-          blood build -o blooddownloader
-          ./blooddownloader --version
-          printf '{"jsonrpc":"2.0","id":1,"method":"initialize"}\n' | ./blooddownloader --mcp | grep -q "blooddownloader-mcp"
+          npm install --no-audit --no-fund
+          npm run lint
+          npm test
+          (cd native && blood pkg fetch && blood check && blood lint analytics.blood benchmark.blood blooddownloader_tests.blood containers.blood downloader.blood hosters.blood i18n.blood main.blood mcp.blood packagizer.blood smart_parser.blood util.blood && blood test)
+          (cd desktop && go test -v ./...)
 
-      - name: Package native Blood Linux tarball
+      - name: Compile native binaries and build Windows (.exe), Linux (.deb/.tar.gz), and macOS (.dmg) installers
         run: |
-          mkdir -p dist-installer/blooddownloader-linux-x64
-          cp native/blooddownloader dist-installer/blooddownloader-linux-x64/blooddownloader
-          cp -r native/assets dist-installer/blooddownloader-linux-x64/assets
-          tar -czf dist-installer/blooddownloader-linux-x64.tar.gz -C dist-installer blooddownloader-linux-x64
+          REL_VERSION="${GITHUB_REF_NAME#v}"
+          if [ -z "$REL_VERSION" ] || [ "$REL_VERSION" = "main" ]; then
+            REL_VERSION="2.2.0"
+          fi
+          bash scripts/build-installers.sh "$REL_VERSION"
 
-      - name: Upload Linux Blood artifact
+      - name: Upload multi-OS installer artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: blooddownloader-linux-x64
-          path: dist-installer/blooddownloader-linux-x64.tar.gz
-
-  windows-setup-kit:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Stage Windows installer kit archive
-        run: |
-          mkdir -p dist-installer
-          cp installer/BloodDownloader-Setup-Windows.zip dist-installer/BloodDownloader-Setup-Windows.zip
-
-      - name: Upload Windows setup kit artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: blooddownloader-windows-kit
-          path: dist-installer/BloodDownloader-Setup-Windows.zip
+          name: blooddownloader-installers
+          path: |
+            dist-installer/BloodDownloader-Setup-x64.exe
+            dist-installer/BloodDownloader-windows-x64-portable.zip
+            dist-installer/BloodDownloader-linux-x64.deb
+            dist-installer/BloodDownloader-linux-x64.tar.gz
+            dist-installer/BloodDownloader-macos-arm64.dmg
+            dist-installer/BloodDownloader-macos-x64.dmg
+            dist-installer/SHA256SUMS.txt
 
   publish-release:
-    needs: [linux-blood-binary, windows-setup-kit]
-    if: always() && startsWith(github.ref, 'refs/tags/v') && (needs.linux-blood-binary.result == 'success' || needs.windows-setup-kit.result == 'success')
+    needs: [build-all-os-installers]
+    if: always() && startsWith(github.ref, 'refs/tags/v') && needs.build-all-os-installers.result == 'success'
     runs-on: ubuntu-latest
     steps:
-      - name: Download all built release artifacts
+      - name: Download all built installer artifacts
         uses: actions/download-artifact@v8
         with:
           path: release-assets
           merge-multiple: true
 
-      - name: Publish or update GitHub Release with native assets
+      - name: Publish or update GitHub Release with all OS installers
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}

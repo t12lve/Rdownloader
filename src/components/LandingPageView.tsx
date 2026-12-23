@@ -148,45 +148,61 @@ const PLATFORM_TABS: Record<
     heading: string;
     copy: string;
     bullets: string[];
+    primaryLabel: string;
+    primaryHref: string;
+    secondaryLabel: string;
+    secondaryHref: string;
     cmdLabel: string;
     cmd: string;
   }
 > = {
   windows: {
     tabLabel: 'Windows (x64)',
-    heading: `Installeur Windows x64 — v${BLOODDOWNLOADER_VERSION}`,
-    copy: 'Installation propre dans C:\\Program Files\\BloodDownloader avec icône rubis multi-résolution, raccourcis Menu Démarrer/Bureau et désinstalleur Windows standard.',
+    heading: `Installeur Windows x64 (.exe) — v${BLOODDOWNLOADER_VERSION}`,
+    copy: 'Installeur NSIS compilé installant BloodDownloader.exe (GUI Dracula sans console) et blooddownloader-cli.exe (CLI + MCP) dans C:\\Program Files\\BloodDownloader.',
     bullets: [
+      'Vrai exécutable natif Windows x64 avec icône rubis embarquée',
       'Associe automatiquement .dlc, .crawljob, .meta4, .ccf et .rsdf',
-      'Anti-veille natif via Win32 SetThreadExecutionState',
       'Désinstallation propre depuis Paramètres > Applications',
     ],
-    cmdLabel: 'PowerShell (installation rapide)',
-    cmd: 'powershell -ExecutionPolicy Bypass -File .\\BloodDownloader-Setup.ps1',
+    primaryLabel: 'Télécharger BloodDownloader-Setup-x64.exe',
+    primaryHref: 'https://github.com/t12lve/Rdownloader/releases/latest/download/BloodDownloader-Setup-x64.exe',
+    secondaryLabel: 'Version portable (.zip)',
+    secondaryHref: 'https://github.com/t12lve/Rdownloader/releases/latest/download/BloodDownloader-windows-x64-portable.zip',
+    cmdLabel: 'Installation silencieuse ou MCP (PowerShell)',
+    cmd: '.\\BloodDownloader-Setup-x64.exe /S\n& "C:\\Program Files\\BloodDownloader\\blooddownloader-cli.exe" --mcp',
   },
   linux: {
     tabLabel: 'Linux (x64)',
-    heading: `Binaire natif Blood Linux x86_64 — v${BLOODDOWNLOADER_VERSION}`,
-    copy: 'Exécutable ELF natif (2,3 Mo) compilé avec Blood + Clang/LLD. Zéro JVM, HTTP Range parallèle, empreintes SHA-256 + BLAKE3 et serveur MCP intégré.',
+    heading: `Paquet Linux .deb & Archive universelle — v${BLOODDOWNLOADER_VERSION}`,
+    copy: 'Inclut le binaire natif compilé en Blood (/usr/bin/blooddownloader, 2,3 Mo), le lanceur desktop (/usr/bin/blooddownloader-app), l’icône rubis et les associations MIME.',
     bullets: [
-      'Zéro dépendance JVM — binaire natif autonome de 2,3 Mo',
-      'Mode serveur MCP natif : ./blooddownloader --mcp',
-      'Compilable localement depuis native/ avec blood build',
+      'Installeur natif Debian / Ubuntu / Mint (.deb) avec lanceur Bureau',
+      'Archive universelle (.tar.gz + ./install.sh) pour Arch, Fedora, openSUSE',
+      'Mode serveur MCP natif : blooddownloader --mcp',
     ],
-    cmdLabel: 'Compilation native depuis les sources (Blood)',
-    cmd: 'git clone https://github.com/t12lve/Rdownloader.git\ncd Rdownloader/native && blood build -o blooddownloader',
+    primaryLabel: 'Télécharger BloodDownloader-linux-x64.deb',
+    primaryHref: 'https://github.com/t12lve/Rdownloader/releases/latest/download/BloodDownloader-linux-x64.deb',
+    secondaryLabel: 'Archive universelle (.tar.gz)',
+    secondaryHref: 'https://github.com/t12lve/Rdownloader/releases/latest/download/BloodDownloader-linux-x64.tar.gz',
+    cmdLabel: 'Ubuntu / Debian (.deb)',
+    cmd: 'curl -LO https://github.com/t12lve/Rdownloader/releases/latest/download/BloodDownloader-linux-x64.deb\nsudo apt install ./BloodDownloader-linux-x64.deb',
   },
   macos: {
-    tabLabel: 'macOS (Apple Silicon)',
-    heading: `Binaire natif Blood macOS Apple Silicon (arm64) — v${BLOODDOWNLOADER_VERSION}`,
-    copy: 'Compilé nativement pour puces Apple Silicon avec Blood v0.0.19 et Xcode Command Line Tools.',
+    tabLabel: 'macOS (Apple Silicon & Intel)',
+    heading: `Image disque macOS (.dmg) — v${BLOODDOWNLOADER_VERSION}`,
+    copy: 'Image disque .dmg contenant le bundle natif BloodDownloader.app (icône rubis .icns, interface Dracula embarquée et serveur MCP).',
     bullets: [
-      'Démarrage instantané, aucune émulation Rosetta ni JVM',
-      'Compatible Claude Desktop & Cursor via blooddownloader --mcp',
-      'Code source ouvert vérifiable sur GitHub',
+      'Glisser-déposer direct de BloodDownloader.app dans Applications',
+      'Binaires Mach-O natifs Apple Silicon (arm64) et Intel (x64)',
+      'Compatible Claude Desktop & Cursor via BloodDownloader --mcp',
     ],
-    cmdLabel: 'Compilation native Apple Silicon (Blood)',
-    cmd: 'git clone https://github.com/t12lve/Rdownloader.git\ncd Rdownloader/native && blood build -o blooddownloader',
+    primaryLabel: 'Télécharger macOS Apple Silicon (.dmg)',
+    primaryHref: 'https://github.com/t12lve/Rdownloader/releases/latest/download/BloodDownloader-macos-arm64.dmg',
+    secondaryLabel: 'macOS Intel x64 (.dmg)',
+    secondaryHref: 'https://github.com/t12lve/Rdownloader/releases/latest/download/BloodDownloader-macos-x64.dmg',
+    cmdLabel: 'Terminal macOS (premier lancement & MCP)',
+    cmd: 'xattr -dr com.apple.quarantine /Applications/BloodDownloader.app\n/Applications/BloodDownloader.app/Contents/MacOS/BloodDownloader --mcp',
   },
 };
 
@@ -588,24 +604,31 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ onNotify }) =>
                 ))}
               </ul>
               <div className="mt-5 flex flex-wrap gap-2.5">
-                {platform === 'windows' ? (
+                <a
+                  href={activePlatform.primaryHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rd-btn-primary px-4 py-2.5 rounded-lg text-xs font-semibold"
+                >
+                  {activePlatform.primaryLabel}
+                </a>
+                <a
+                  href={activePlatform.secondaryHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-2.5 rounded-lg border border-white/15 bg-[#171622] hover:bg-[#1E1D2D] text-xs font-semibold text-[#F4F1EE] transition-colors"
+                >
+                  {activePlatform.secondaryLabel}
+                </a>
+                {platform === 'windows' && (
                   <button
                     type="button"
                     onClick={handleDownloadInstaller}
                     disabled={downloadingInstaller}
-                    className="rd-btn-primary px-4 py-2.5 rounded-lg text-xs font-semibold disabled:opacity-60 cursor-pointer"
+                    className="px-3.5 py-2.5 rounded-lg border border-white/10 text-xs font-medium text-[#A7A6B8] hover:text-[#F4F1EE] transition-colors disabled:opacity-60 cursor-pointer"
                   >
-                    Télécharger le kit Windows (.zip)
+                    Kit PowerShell (.zip)
                   </button>
-                ) : (
-                  <a
-                    href="https://github.com/t12lve/Rdownloader/releases/latest"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rd-btn-primary px-4 py-2.5 rounded-lg text-xs font-semibold"
-                  >
-                    Télécharger depuis GitHub Releases
-                  </a>
                 )}
               </div>
             </div>

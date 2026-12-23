@@ -1,10 +1,10 @@
 namespace blooddownloader
 
-priv const APP_VERSION: str = "2.1.0"
+priv const APP_VERSION: str = "2.2.0"
 
 priv fn print_help() needs { std.sys.Stdio } fails { std.sys.IoError } {
     let text = """
-BloodDownloader v2.1.0 — Gestionnaire de téléchargements natif en Blood
+BloodDownloader v2.2.0 — Gestionnaire de téléchargements natif en Blood
 
 USAGE:
   blooddownloader <commande> [options]

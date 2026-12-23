@@ -6,6 +6,11 @@ target/
 .blood/
 native/rdownloader
 native/rdownloader.exe
+native/blooddownloader
+native/blooddownloader.exe
+desktop/resource_windows_amd64.syso
+desktop/webdist/*
+!desktop/webdist/index.html
 coverage/
 .DS_Store
 *.log

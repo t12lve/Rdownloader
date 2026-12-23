@@ -1307,21 +1307,21 @@
               parallèle sur plusieurs segments et vérifie chaque fichier en SHA-256 + BLAKE3.
             </p>
             <div class="hero-cta-row">
-              <a class="btn btn-primary" href="./BloodDownloader-Setup-Windows.zip" download>
-                Télécharger pour Windows (x64)
+              <a class="btn btn-primary" href="https://github.com/t12lve/Rdownloader/releases/latest/download/BloodDownloader-Setup-x64.exe">
+                Télécharger pour Windows (.exe)
               </a>
               <a class="btn btn-secondary" href="./app/">
                 Tester l’application en direct →
               </a>
             </div>
             <p class="hero-meta">
-              <span>v2.1.0</span>
+              <span>v2.2.0</span>
               <span>·</span>
-              <span>Natif en Blood (2,3 Mo)</span>
+              <span>Windows .exe · Linux .deb · macOS .dmg</span>
               <span>·</span>
               <span>MIT / Apache-2.0</span>
               <span>·</span>
-              <a href="#telecharger">Linux &amp; macOS</a>
+              <a href="#telecharger">Tous les installeurs</a>
               <span>·</span>
               <a href="https://github.com/t12lve/Rdownloader" target="_blank" rel="noopener noreferrer">GitHub</a>
             </p>
@@ -1336,7 +1336,7 @@
                   <span class="app-frame-dot"></span>
                 </span>
                 <span class="app-frame-title">blooddownloader — Téléchargements actifs · 149 hébergeurs</span>
-                <span>v2.1.0</span>
+                <span>v2.2.0</span>
               </div>
               <picture>
                 <source srcset="./app-preview.webp" type="image/webp" />
@@ -1609,32 +1609,32 @@ https://rapidgator.net/file/pub91/LISEZMOI_SPAM.nfo</pre>
           <div id="panel-windows" class="os-panel" role="tabpanel" aria-labelledby="tab-windows">
             <div class="os-panel-grid">
               <div>
-                <h3>Installeur Windows x64 — v2.1.0</h3>
+                <h3>Installeur Windows x64 (.exe) — v2.2.0</h3>
                 <p>
-                  Installation propre dans <code>C:\Program Files\BloodDownloader</code> avec icône rubis multi-résolution,
-                  raccourcis Bureau/Menu Démarrer et désinstalleur Windows classique.
+                  Installeur NSIS compilé installant <code>BloodDownloader.exe</code> (interface Dracula locale sans console)
+                  et <code>blooddownloader-cli.exe</code> (CLI + MCP) dans <code>C:\Program Files\BloodDownloader</code>.
                 </p>
                 <ul class="os-bullets">
+                  <li>Vrai exécutable natif Windows x64 avec icône rubis embarquée</li>
                   <li>Associe automatiquement <code>.dlc</code>, <code>.crawljob</code>, <code>.meta4</code>, <code>.ccf</code> et <code>.rsdf</code></li>
-                  <li>Anti-veille natif via Win32 <code>SetThreadExecutionState</code></li>
-                  <li>Désinstallation propre depuis Paramètres &gt; Applications</li>
+                  <li>Anti-veille natif Win32 &amp; désinstalleur standard Paramètres &gt; Applications</li>
                 </ul>
                 <div class="os-actions">
-                  <a class="btn btn-primary" href="./BloodDownloader-Setup-Windows.zip" download>
-                    Télécharger le kit Windows (.zip)
+                  <a class="btn btn-primary" href="https://github.com/t12lve/Rdownloader/releases/latest/download/BloodDownloader-Setup-x64.exe">
+                    Télécharger BloodDownloader-Setup-x64.exe
                   </a>
-                  <a class="btn btn-secondary" href="https://github.com/t12lve/Rdownloader/releases/latest" target="_blank" rel="noopener noreferrer">
-                    Toutes les releases GitHub
+                  <a class="btn btn-secondary" href="https://github.com/t12lve/Rdownloader/releases/latest/download/BloodDownloader-windows-x64-portable.zip">
+                    Version portable (.zip)
                   </a>
                 </div>
               </div>
               <div class="cli-box">
                 <div class="cli-head">
-                  <span>PowerShell (installation rapide)</span>
+                  <span>Installation silencieuse ou CLI / MCP (PowerShell)</span>
                   <button type="button" class="copy-btn" data-copy-target="cmd-win">Copier</button>
                 </div>
-                <pre class="cli-pre"><code id="cmd-win">Expand-Archive BloodDownloader-Setup-Windows.zip -DestinationPath .\bd
-.\bd\BloodDownloader-Setup-Windows\BloodDownloader-Setup.cmd</code></pre>
+                <pre class="cli-pre"><code id="cmd-win">.\BloodDownloader-Setup-x64.exe /S
+&amp; "C:\Program Files\BloodDownloader\blooddownloader-cli.exe" --mcp</code></pre>
               </div>
             </div>
           </div>
@@ -1643,30 +1643,33 @@ https://rapidgator.net/file/pub91/LISEZMOI_SPAM.nfo</pre>
           <div id="panel-linux" class="os-panel" role="tabpanel" aria-labelledby="tab-linux" hidden="until-found">
             <div class="os-panel-grid">
               <div>
-                <h3>Binaire natif Blood Linux x86_64 — v2.1.0</h3>
+                <h3>Paquet Linux .deb &amp; Archive universelle — v2.2.0</h3>
                 <p>
-                  Exécutable ELF natif compilé avec Blood v0.0.19 + Clang/LLD (2,3 Mo) : moteur HTTP Range parallèle,
-                  SHA-256 + BLAKE3 et serveur MCP intégré.
+                  Inclut le binaire natif compilé en <strong>Blood</strong> (<code>/usr/bin/blooddownloader</code>, 2,3 Mo),
+                  l’application desktop locale (<code>/usr/bin/blooddownloader-app</code>), l’icône rubis et les associations MIME.
                 </p>
                 <ul class="os-bullets">
-                  <li>Zéro dépendance JVM — binaire natif autonome de 2,3 Mo</li>
-                  <li>Mode serveur MCP natif : <code>./blooddownloader --mcp</code></li>
-                  <li>9/9 tests Blood et 0 avertissement lint vérifiés par CI</li>
+                  <li>Installeur natif Debian / Ubuntu / Mint (<code>.deb</code>) avec lanceur Bureau</li>
+                  <li>Archive universelle (<code>.tar.gz</code> + <code>./install.sh</code>) pour Arch, Fedora, openSUSE</li>
+                  <li>Zéro JVM — CLI native Blood &amp; serveur MCP : <code>blooddownloader --mcp</code></li>
                 </ul>
                 <div class="os-actions">
-                  <a class="btn btn-primary" href="https://github.com/t12lve/Rdownloader/releases/latest" target="_blank" rel="noopener noreferrer">
-                    Télécharger l’archive Linux (.tar.gz)
+                  <a class="btn btn-primary" href="https://github.com/t12lve/Rdownloader/releases/latest/download/BloodDownloader-linux-x64.deb">
+                    Télécharger BloodDownloader-linux-x64.deb
+                  </a>
+                  <a class="btn btn-secondary" href="https://github.com/t12lve/Rdownloader/releases/latest/download/BloodDownloader-linux-x64.tar.gz">
+                    Archive universelle (.tar.gz)
                   </a>
                 </div>
               </div>
               <div class="cli-box">
                 <div class="cli-head">
-                  <span>Compilation native depuis les sources (Blood)</span>
+                  <span>Ubuntu / Debian (.deb)</span>
                   <button type="button" class="copy-btn" data-copy-target="cmd-linux">Copier</button>
                 </div>
-                <pre class="cli-pre"><code id="cmd-linux">git clone https://github.com/t12lve/Rdownloader.git
-cd Rdownloader/native &amp;&amp; blood build -o blooddownloader
-./blooddownloader --version</code></pre>
+                <pre class="cli-pre"><code id="cmd-linux">curl -LO https://github.com/t12lve/Rdownloader/releases/latest/download/BloodDownloader-linux-x64.deb
+sudo apt install ./BloodDownloader-linux-x64.deb
+blooddownloader --version</code></pre>
               </div>
             </div>
           </div>
@@ -1675,29 +1678,32 @@ cd Rdownloader/native &amp;&amp; blood build -o blooddownloader
           <div id="panel-macos" class="os-panel" role="tabpanel" aria-labelledby="tab-macos" hidden="until-found">
             <div class="os-panel-grid">
               <div>
-                <h3>Binaire natif Blood macOS Apple Silicon (arm64) — v2.1.0</h3>
+                <h3>Image disque macOS (.dmg) Apple Silicon &amp; Intel — v2.2.0</h3>
                 <p>
-                  Compilé nativement pour puces Apple Silicon avec Blood v0.0.19 et Xcode Command Line Tools.
+                  Image disque <code>.dmg</code> contenant le bundle natif <code>BloodDownloader.app</code> (icône rubis <code>.icns</code>,
+                  interface Dracula embarquée, associations <code>.dlc/.crawljob</code> et serveur MCP).
                 </p>
                 <ul class="os-bullets">
-                  <li>Démarrage instantané sans émulation Rosetta ni JVM</li>
-                  <li>Compatible Claude Desktop et Cursor via <code>blooddownloader --mcp</code></li>
-                  <li>Code source 100 % ouvert et auditable sur GitHub</li>
+                  <li>Glisser-déposer direct de <code>BloodDownloader.app</code> dans <code>Applications</code></li>
+                  <li>Binaires Mach-O natifs dédiés Apple Silicon (M1–M4) et Intel x86_64</li>
+                  <li>Compatible Claude Desktop et Cursor via <code>BloodDownloader --mcp</code></li>
                 </ul>
                 <div class="os-actions">
-                  <a class="btn btn-primary" href="https://github.com/t12lve/Rdownloader/releases/latest" target="_blank" rel="noopener noreferrer">
-                    Voir les releases GitHub
+                  <a class="btn btn-primary" href="https://github.com/t12lve/Rdownloader/releases/latest/download/BloodDownloader-macos-arm64.dmg">
+                    Télécharger macOS Apple Silicon (.dmg)
+                  </a>
+                  <a class="btn btn-secondary" href="https://github.com/t12lve/Rdownloader/releases/latest/download/BloodDownloader-macos-x64.dmg">
+                    macOS Intel x64 (.dmg)
                   </a>
                 </div>
               </div>
               <div class="cli-box">
                 <div class="cli-head">
-                  <span>Compilation native Apple Silicon (Blood)</span>
+                  <span>Terminal macOS (premier lancement open source &amp; MCP)</span>
                   <button type="button" class="copy-btn" data-copy-target="cmd-mac">Copier</button>
                 </div>
-                <pre class="cli-pre"><code id="cmd-mac">git clone https://github.com/t12lve/Rdownloader.git
-cd Rdownloader/native &amp;&amp; blood build -o blooddownloader
-./blooddownloader --mcp</code></pre>
+                <pre class="cli-pre"><code id="cmd-mac">xattr -dr com.apple.quarantine /Applications/BloodDownloader.app
+/Applications/BloodDownloader.app/Contents/MacOS/BloodDownloader --mcp</code></pre>
               </div>
             </div>
           </div>
@@ -1766,7 +1772,7 @@ cd Rdownloader/native &amp;&amp; blood build -o blooddownloader
             <source srcset="./blooddownloader-icon.webp" type="image/webp" />
             <img src="./blooddownloader-icon.png" alt="" width="24" height="24" loading="lazy" decoding="async" />
           </picture>
-          <span>BloodDownloader · v2.1.0 · Natif en Blood · Licence MIT / Apache-2.0</span>
+          <span>BloodDownloader · v2.2.0 · Natif en Blood · Licence MIT / Apache-2.0</span>
         </div>
         <div class="footer-links">
           <a href="./app/">Démo web</a>

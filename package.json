@@ -1,7 +1,7 @@
 {
   "name": "blooddownloader",
   "private": true,
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Gestionnaire de téléchargements multiplateforme natif en Blood (Windows, Linux, macOS) avec interface web interactive, collecteur de liens intelligent, Packagizer et serveur MCP.",
   "type": "module",
   "scripts": {

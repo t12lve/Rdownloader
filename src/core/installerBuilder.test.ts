@@ -10,10 +10,12 @@ import {
 } from './installerBuilder';
 import { BLOODDOWNLOADER_ICO_BASE64 } from './installerIconData';
 
-test('NSIS installer targets Program Files, embeds logo .ico, and writes classic Windows uninstaller', () => {
-  const nsi = buildNsisInstallerScript('2.1.0');
+test('NSIS installer targets Program Files, bundles GUI + CLI .exe, embeds logo .ico, and writes classic Windows uninstaller', () => {
+  const nsi = buildNsisInstallerScript('2.2.0');
   assert.ok(nsi.includes('$PROGRAMFILES64\\${APP_NAME}'));
   assert.ok(nsi.includes('!define APP_NAME "BloodDownloader"'));
+  assert.ok(nsi.includes('!define APP_EXE "BloodDownloader.exe"'));
+  assert.ok(nsi.includes('!define APP_CLI "blooddownloader-cli.exe"'));
   assert.ok(nsi.includes('!define MUI_ICON "${APP_ICON}"'));
   assert.ok(nsi.includes('!define MUI_UNICON "${APP_ICON}"'));
   assert.ok(nsi.includes('WriteUninstaller "$INSTDIR\\Uninstall.exe"'));
@@ -25,7 +27,7 @@ test('NSIS installer targets Program Files, embeds logo .ico, and writes classic
 });
 
 test('PowerShell installer supports Program Files installation, logo icon, and classic uninstall', () => {
-  const ps1 = buildWindowsPowerShellInstaller('2.1.0');
+  const ps1 = buildWindowsPowerShellInstaller('2.2.0');
   assert.ok(ps1.includes('$env:ProgramFiles'));
   assert.ok(ps1.includes('blooddownloader.ico'));
   assert.ok(ps1.includes('Uninstall.cmd'));
@@ -46,8 +48,8 @@ test('Generated Windows .ico binary has valid ICO header signature', () => {
   assert.ok(bytes[4] >= 4);
 });
 
-test('GitHub Pages HTML presents BloodDownloader Dracula crimson design, Nano Banana visuals, preview screenshot, and zero slop', () => {
-  const html = buildGitHubPagesHtml('2.1.0');
+test('GitHub Pages HTML presents BloodDownloader Dracula crimson design, Nano Banana visuals, and direct multi-OS installers', () => {
+  const html = buildGitHubPagesHtml('2.2.0');
   // Core branding, dark color-scheme & Nano Banana art
   assert.ok(html.includes('BloodDownloader'));
   assert.ok(html.includes('<meta name="color-scheme" content="dark" />'));
@@ -60,13 +62,18 @@ test('GitHub Pages HTML presents BloodDownloader Dracula crimson design, Nano Ba
   assert.ok(html.includes('fetchpriority="high"'));
   assert.ok(html.includes('width="1440"'));
   assert.ok(html.includes('height="860"'));
-  // Real features, comparison & multi-OS downloads
+  // Real features, comparison & direct multi-OS installers (.exe, .deb, .dmg)
   assert.ok(html.includes('149 hébergeurs'));
   assert.ok(html.includes('JDownloader 2'));
   assert.ok(html.includes('blooddownloader --mcp'));
   assert.ok(html.includes('role="tablist"'));
   assert.ok(html.includes('hidden="until-found"'));
-  assert.ok(html.includes('BloodDownloader-Setup-Windows.zip'));
+  assert.ok(html.includes('BloodDownloader-Setup-x64.exe'));
+  assert.ok(html.includes('BloodDownloader-windows-x64-portable.zip'));
+  assert.ok(html.includes('BloodDownloader-linux-x64.deb'));
+  assert.ok(html.includes('BloodDownloader-linux-x64.tar.gz'));
+  assert.ok(html.includes('BloodDownloader-macos-arm64.dmg'));
+  assert.ok(html.includes('BloodDownloader-macos-x64.dmg'));
   assert.ok(html.includes('./app/'));
   // Zero obsolete slop
   assert.ok(!html.includes('Charte dérivée'));
@@ -74,16 +81,21 @@ test('GitHub Pages HTML presents BloodDownloader Dracula crimson design, Nano Ba
   assert.ok(!html.includes('POLARITÉ'));
 });
 
-test('GitHub Actions workflows avoid fragile macos-latest runners and deprecated Node 20 actions', () => {
+test('GitHub Actions workflows build all OS installers reliably on ubuntu-latest without macos-latest or deprecated Node 20 actions', () => {
   const releaseYml = buildGitHubActionsReleaseYml();
   const pagesYml = buildGitHubActionsPagesYml();
 
   assert.ok(!releaseYml.includes('macos-latest'), 'Release workflow must not block on fragile macos-latest runner');
   assert.ok(!releaseYml.includes('@v4'), 'Release workflow must use Node 24-compatible action versions');
   assert.ok(releaseYml.includes('actions/checkout@v7'));
+  assert.ok(releaseYml.includes('actions/setup-go@v6'));
   assert.ok(releaseYml.includes('actions/upload-artifact@v7'));
   assert.ok(releaseYml.includes('actions/download-artifact@v8'));
-  assert.ok(releaseYml.includes('blood build -o blooddownloader'));
+  assert.ok(releaseYml.includes('scripts/build-installers.sh'));
+  assert.ok(releaseYml.includes('BloodDownloader-Setup-x64.exe'));
+  assert.ok(releaseYml.includes('BloodDownloader-linux-x64.deb'));
+  assert.ok(releaseYml.includes('BloodDownloader-macos-arm64.dmg'));
+  assert.ok(releaseYml.includes('BloodDownloader-macos-x64.dmg'));
   assert.ok(releaseYml.includes('if: always()'));
 
   assert.ok(!pagesYml.includes('@v4'), 'Pages workflow must use Node 24-compatible action versions');

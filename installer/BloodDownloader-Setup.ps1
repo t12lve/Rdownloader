@@ -1,4 +1,4 @@
-# BloodDownloader 2.1.0 — Installeur Rapide & Léger Windows (Program Files + Uninstaller classique)
+# BloodDownloader 2.2.0 — Installeur Rapide & Léger Windows (Program Files + Uninstaller classique)
 param(
   [switch]$Uninstall,
   [switch]$Silent
@@ -6,7 +6,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $AppName = "BloodDownloader"
-$AppVersion = "2.1.0"
+$AppVersion = "2.2.0"
 $Publisher = "BloodDownloader Contributors"
 $InstallDir = Join-Path $env:ProgramFiles $AppName
 $UninstRegPath = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\$AppName"

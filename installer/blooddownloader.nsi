@@ -1,18 +1,28 @@
-; BloodDownloader — Fast & Lightweight Native Windows Installer (NSIS 3+)
-; Target: C:\Program Files\BloodDownloader + Classic Windows Uninstaller + Embedded Logo (.ico)
+; BloodDownloader — Native Windows Installer (NSIS 3+)
+; Target: C:\Program Files\BloodDownloader + Classic Windows Uninstaller + Embedded Ruby Icon (.ico)
 Unicode True
 !include "MUI2.nsh"
 !include "x64.nsh"
 
+!ifndef APP_VERSION
+  !define APP_VERSION "2.2.0"
+!endif
+!ifndef WIN_STAGE_DIR
+  !define WIN_STAGE_DIR "../dist-installer/.stage/win"
+!endif
+!ifndef OUT_FILE
+  !define OUT_FILE "../dist-installer/BloodDownloader-Setup-x64.exe"
+!endif
+
 !define APP_NAME "BloodDownloader"
-!define APP_VERSION "2.1.0"
 !define APP_PUBLISHER "BloodDownloader Contributors"
-!define APP_EXE "blooddownloader.exe"
+!define APP_EXE "BloodDownloader.exe"
+!define APP_CLI "blooddownloader-cli.exe"
 !define APP_ICON "blooddownloader.ico"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\BloodDownloader"
 
 Name "${APP_NAME} ${APP_VERSION}"
-OutFile "..\dist-installer\BloodDownloader-Setup-x64.exe"
+OutFile "${OUT_FILE}"
 InstallDir "$PROGRAMFILES64\${APP_NAME}"
 InstallDirRegKey HKLM "${UNINSTALL_KEY}" "InstallLocation"
 RequestExecutionLevel admin
@@ -21,7 +31,7 @@ SetCompressorDictSize 32
 ShowInstDetails show
 ShowUninstDetails show
 
-; Embed BloodDownloader Logo in Installer, Uninstaller & Window Header
+; Embed BloodDownloader Ruby Crest in Installer, Uninstaller & Window Header
 !define MUI_ICON "${APP_ICON}"
 !define MUI_UNICON "${APP_ICON}"
 !define MUI_ABORTWARNING
@@ -39,12 +49,13 @@ ShowUninstDetails show
 !insertmacro MUI_LANGUAGE "French"
 !insertmacro MUI_LANGUAGE "English"
 
-Section "BloodDownloader (Natif Blood x64)" SecMain
+Section "BloodDownloader (Natif Windows x64)" SecMain
   SectionIn RO
   SetOutPath "$INSTDIR"
 
-  ; Core native binary + multi-resolution ruby crest icon
-  File "..\native\${APP_EXE}"
+  ; Core native GUI + CLI/MCP binaries + multi-resolution ruby crest icon
+  File "${WIN_STAGE_DIR}/${APP_EXE}"
+  File "${WIN_STAGE_DIR}/${APP_CLI}"
   File "${APP_ICON}"
   File "blooddownloader-logo.svg"
 
@@ -67,12 +78,12 @@ Section "BloodDownloader (Natif Blood x64)" SecMain
   WriteRegStr HKLM "${UNINSTALL_KEY}" "QuietUninstallString" '"$INSTDIR\Uninstall.exe" /S'
   WriteRegDWORD HKLM "${UNINSTALL_KEY}" "NoModify" 1
   WriteRegDWORD HKLM "${UNINSTALL_KEY}" "NoRepair" 1
-  WriteRegDWORD HKLM "${UNINSTALL_KEY}" "EstimatedSize" 4800
+  WriteRegDWORD HKLM "${UNINSTALL_KEY}" "EstimatedSize" 16500
 
   ; JDownloader-compatible file associations (.dlc, .ccf, .rsdf, .crawljob, .meta4, .metalink)
   WriteRegStr HKCR "BloodDownloader.Container" "" "Conteneur de liens BloodDownloader"
   WriteRegStr HKCR "BloodDownloader.Container\DefaultIcon" "" "$INSTDIR\${APP_ICON},0"
-  WriteRegStr HKCR "BloodDownloader.Container\shell\open\command" "" '"$INSTDIR\${APP_EXE}" --open-container "%1"'
+  WriteRegStr HKCR "BloodDownloader.Container\shell\open\command" "" '"$INSTDIR\${APP_CLI}" --open-container "%1"'
   WriteRegStr HKCR ".dlc" "" "BloodDownloader.Container"
   WriteRegStr HKCR ".ccf" "" "BloodDownloader.Container"
   WriteRegStr HKCR ".rsdf" "" "BloodDownloader.Container"
@@ -92,6 +103,7 @@ Section "Uninstall"
 
   ; Remove installed files & directory from Program Files
   Delete "$INSTDIR\${APP_EXE}"
+  Delete "$INSTDIR\${APP_CLI}"
   Delete "$INSTDIR\${APP_ICON}"
   Delete "$INSTDIR\blooddownloader-logo.svg"
   Delete "$INSTDIR\Uninstall.exe"

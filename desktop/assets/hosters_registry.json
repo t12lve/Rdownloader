@@ -1,0 +1,2060 @@
+[
+  {
+    "id": "1fichier",
+    "name": "1Fichier",
+    "domains": [
+      "1fichier.com",
+      "alterupload.com",
+      "cjoint.net",
+      "desfichiers.com",
+      "dfichiers.com",
+      "megadl.fr",
+      "mesfichiers.org",
+      "piecejointe.net",
+      "pjointe.com",
+      "tenvoi.com"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "rapidgator",
+    "name": "Rapidgator",
+    "domains": [
+      "rapidgator.net",
+      "rg.to"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "mega",
+    "name": "MEGA",
+    "domains": [
+      "mega.nz",
+      "mega.co.nz"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "gofile",
+    "name": "Gofile",
+    "domains": [
+      "gofile.io"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "mediafire",
+    "name": "MediaFire",
+    "domains": [
+      "mediafire.com",
+      "mfi.re"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "pixeldrain",
+    "name": "Pixeldrain",
+    "domains": [
+      "pixeldrain.com",
+      "pixeldrain.net"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "buzzheavier",
+    "name": "Buzzheavier",
+    "domains": [
+      "buzzheavier.com",
+      "bzzhr.co",
+      "fuckingfast.co"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 12,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "turbobit",
+    "name": "Turbobit",
+    "domains": [
+      "turbobit.net",
+      "turbobit.pw",
+      "tbit.to"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "nitroflare",
+    "name": "NitroFlare",
+    "domains": [
+      "nitroflare.com",
+      "nitro.download"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "katfile",
+    "name": "KatFile",
+    "domains": [
+      "katfile.com",
+      "katfile.cloud"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "ddownload",
+    "name": "DDownload",
+    "domains": [
+      "ddownload.com",
+      "ddl.to"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "fikper",
+    "name": "Fikper",
+    "domains": [
+      "fikper.com"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "uploadgig",
+    "name": "UploadGig",
+    "domains": [
+      "uploadgig.com",
+      "ufile.io"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "keep2share",
+    "name": "Keep2Share",
+    "domains": [
+      "k2s.cc",
+      "keep2share.cc",
+      "tezfiles.com"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "filejoker",
+    "name": "FileJoker",
+    "domains": [
+      "filejoker.net"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "filefactory",
+    "name": "FileFactory",
+    "domains": [
+      "filefactory.com"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "hitfile",
+    "name": "Hitfile",
+    "domains": [
+      "hitfile.net",
+      "hil.to"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "mexashare",
+    "name": "MexaShare",
+    "domains": [
+      "mexa.sh",
+      "mexashare.com"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "filecat",
+    "name": "FileCat",
+    "domains": [
+      "filecat.net"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "alfafile",
+    "name": "AlfaFile",
+    "domains": [
+      "alfafile.net"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "depositfiles",
+    "name": "DepositFiles",
+    "domains": [
+      "depositfiles.com",
+      "dfiles.eu",
+      "dfiles.ru"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "uploaded_legacy",
+    "name": "Upstore / Uploaded",
+    "domains": [
+      "upstore.net",
+      "upsto.re"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "sendcm",
+    "name": "Send.cm",
+    "domains": [
+      "send.cm",
+      "send.now"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "krakenfiles",
+    "name": "KrakenFiles",
+    "domains": [
+      "krakenfiles.com"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "workupload",
+    "name": "Workupload",
+    "domains": [
+      "workupload.com"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "bunkr",
+    "name": "Bunkr",
+    "domains": [
+      "bunkr.si",
+      "bunkr.sk",
+      "bunkr.cr",
+      "bunkr.ac"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "cyberfile",
+    "name": "CyberFile",
+    "domains": [
+      "cyberfile.me"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "filebin",
+    "name": "Filebin",
+    "domains": [
+      "filebin.net"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "catbox",
+    "name": "Catbox / Litterbox",
+    "domains": [
+      "catbox.moe",
+      "files.catbox.moe",
+      "litterbox.catbox.moe"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "uploadhaven",
+    "name": "UploadHaven",
+    "domains": [
+      "uploadhaven.com"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "qiwi",
+    "name": "Qiwi.gg",
+    "domains": [
+      "qiwi.gg"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "datanodes",
+    "name": "DataNodes",
+    "domains": [
+      "datanodes.to"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "vikingfile",
+    "name": "VikingFile",
+    "domains": [
+      "vikingfile.com"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "rootz",
+    "name": "Rootz / Sendspace",
+    "domains": [
+      "sendspace.com"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "solidfiles",
+    "name": "Solidfiles",
+    "domains": [
+      "solidfiles.com"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "zippyshare_mirrors",
+    "name": "DropAPK / Drop.download",
+    "domains": [
+      "drop.download",
+      "dropapk.to"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "filesfly",
+    "name": "FilesFly / Hexupload",
+    "domains": [
+      "hexload.com",
+      "hexupload.net",
+      "filesfly.cc"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "userscloud",
+    "name": "UsersCloud / UsersDrive",
+    "domains": [
+      "userscloud.com",
+      "usersdrive.com"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "dailyuploads",
+    "name": "DailyUploads",
+    "domains": [
+      "dailyuploads.net"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "douploads",
+    "name": "Uploady / FilePV",
+    "domains": [
+      "uploady.io",
+      "filepv.com"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "rapidfileshare",
+    "name": "RapidFileShare",
+    "domains": [
+      "rapidfileshare.net"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "flashbit",
+    "name": "FlashBit / Bowfile",
+    "domains": [
+      "bowfile.com",
+      "flashbit.cc"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "wdfiles",
+    "name": "WDFiles / OxyCloud",
+    "domains": [
+      "wdfiles.ru",
+      "oxy.cloud",
+      "oxy.st"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "terabox",
+    "name": "TeraBox",
+    "domains": [
+      "terabox.com",
+      "1024tera.com",
+      "teraboxapp.com"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "easybytez",
+    "name": "EasyBytez",
+    "domains": [
+      "easybytez.com",
+      "easybytez.eu"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "clicknupload",
+    "name": "ClicknUpload",
+    "domains": [
+      "clicknupload.click",
+      "clicknupload.space",
+      "clicknupload.vip"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "worldbytez",
+    "name": "WorldBytez",
+    "domains": [
+      "worldbytez.com"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "nelion",
+    "name": "Nelion / Rosefile",
+    "domains": [
+      "nelion.me",
+      "rosefile.net"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "filedot",
+    "name": "FileDot / Frdl",
+    "domains": [
+      "filedot.to",
+      "frdl.to",
+      "freedl.ink"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "swisstransfer",
+    "name": "SwissTransfer",
+    "domains": [
+      "swisstransfer.com"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "wetransfer",
+    "name": "WeTransfer",
+    "domains": [
+      "wetransfer.com",
+      "we.tl"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "smash",
+    "name": "Smash (fromsmash)",
+    "domains": [
+      "fromsmash.com"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "transfernow",
+    "name": "TransferNow",
+    "domains": [
+      "transfernow.net"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "grosfichiers",
+    "name": "GrosFichiers",
+    "domains": [
+      "grosfichiers.com"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "gdrive",
+    "name": "Google Drive",
+    "domains": [
+      "drive.google.com",
+      "docs.google.com",
+      "drive.usercontent.google.com"
+    ],
+    "category": "Cloud & Stockage",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "dropbox",
+    "name": "Dropbox",
+    "domains": [
+      "dropbox.com",
+      "dl.dropboxusercontent.com"
+    ],
+    "category": "Cloud & Stockage",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "onedrive",
+    "name": "Microsoft OneDrive",
+    "domains": [
+      "onedrive.live.com",
+      "1drv.ms",
+      "sharepoint.com"
+    ],
+    "category": "Cloud & Stockage",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "box",
+    "name": "Box.com",
+    "domains": [
+      "box.com",
+      "app.box.com"
+    ],
+    "category": "Cloud & Stockage",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "pcloud",
+    "name": "pCloud",
+    "domains": [
+      "u.pcloud.link",
+      "e.pcloud.link",
+      "my.pcloud.com"
+    ],
+    "category": "Cloud & Stockage",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "icloud",
+    "name": "iCloud Drive",
+    "domains": [
+      "icloud.com"
+    ],
+    "category": "Cloud & Stockage",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "protondrive",
+    "name": "Proton Drive",
+    "domains": [
+      "drive.proton.me"
+    ],
+    "category": "Cloud & Stockage",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "kdrive",
+    "name": "Infomaniak kDrive",
+    "domains": [
+      "kdrive.infomaniak.com"
+    ],
+    "category": "Cloud & Stockage",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "nextcloud",
+    "name": "Nextcloud / ownCloud",
+    "domains": [
+      "nextcloud.com",
+      "owncloud.org"
+    ],
+    "category": "Cloud & Stockage",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "yandexdisk",
+    "name": "Yandex Disk",
+    "domains": [
+      "disk.yandex.com",
+      "disk.yandex.ru",
+      "yadi.sk"
+    ],
+    "category": "Cloud & Stockage",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "mailru",
+    "name": "Cloud Mail.ru",
+    "domains": [
+      "cloud.mail.ru"
+    ],
+    "category": "Cloud & Stockage",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "icedrive",
+    "name": "Icedrive",
+    "domains": [
+      "icedrive.net"
+    ],
+    "category": "Cloud & Stockage",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "filen",
+    "name": "Filen.io",
+    "domains": [
+      "filen.io"
+    ],
+    "category": "Cloud & Stockage",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "backblaze",
+    "name": "Backblaze B2",
+    "domains": [
+      "backblazeb2.com",
+      "f000.backblazeb2.com"
+    ],
+    "category": "Cloud & Stockage",
+    "supports_resume": true,
+    "max_chunks": 12,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "s3",
+    "name": "Amazon S3 / CloudFront",
+    "domains": [
+      "amazonaws.com",
+      "cloudfront.net"
+    ],
+    "category": "Cloud & Stockage",
+    "supports_resume": true,
+    "max_chunks": 16,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "r2",
+    "name": "Cloudflare R2",
+    "domains": [
+      "r2.dev",
+      "r2.cloudflarestorage.com"
+    ],
+    "category": "Cloud & Stockage",
+    "supports_resume": true,
+    "max_chunks": 16,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "youtube",
+    "name": "YouTube",
+    "domains": [
+      "youtube.com",
+      "youtu.be",
+      "music.youtube.com"
+    ],
+    "category": "Vidéo & Streaming",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": false,
+    "is_decrypter": true,
+    "enabled": true
+  },
+  {
+    "id": "vimeo",
+    "name": "Vimeo",
+    "domains": [
+      "vimeo.com",
+      "player.vimeo.com"
+    ],
+    "category": "Vidéo & Streaming",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "dailymotion",
+    "name": "Dailymotion",
+    "domains": [
+      "dailymotion.com",
+      "dai.ly"
+    ],
+    "category": "Vidéo & Streaming",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "twitch",
+    "name": "Twitch VOD & Clips",
+    "domains": [
+      "twitch.tv",
+      "clips.twitch.tv"
+    ],
+    "category": "Vidéo & Streaming",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "tiktok",
+    "name": "TikTok",
+    "domains": [
+      "tiktok.com",
+      "vm.tiktok.com"
+    ],
+    "category": "Vidéo & Streaming",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "instagram",
+    "name": "Instagram",
+    "domains": [
+      "instagram.com",
+      "instagr.am"
+    ],
+    "category": "Vidéo & Streaming",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": false,
+    "is_decrypter": true,
+    "enabled": true
+  },
+  {
+    "id": "x_twitter",
+    "name": "X / Twitter Media",
+    "domains": [
+      "x.com",
+      "twitter.com",
+      "t.co"
+    ],
+    "category": "Vidéo & Streaming",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": false,
+    "is_decrypter": true,
+    "enabled": true
+  },
+  {
+    "id": "reddit",
+    "name": "Reddit Video & Media",
+    "domains": [
+      "reddit.com",
+      "v.redd.it",
+      "i.redd.it"
+    ],
+    "category": "Vidéo & Streaming",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": false,
+    "is_decrypter": true,
+    "enabled": true
+  },
+  {
+    "id": "facebook",
+    "name": "Facebook Video",
+    "domains": [
+      "facebook.com",
+      "fb.watch"
+    ],
+    "category": "Vidéo & Streaming",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "arte",
+    "name": "ARTE.tv Médiathèque",
+    "domains": [
+      "arte.tv"
+    ],
+    "category": "Vidéo & Streaming",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "francetv",
+    "name": "France.tv",
+    "domains": [
+      "france.tv"
+    ],
+    "category": "Vidéo & Streaming",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "peertube",
+    "name": "PeerTube / Framatube",
+    "domains": [
+      "framatube.org",
+      "peertube.tv"
+    ],
+    "category": "Vidéo & Streaming",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "odysee",
+    "name": "Odysee / LBRY",
+    "domains": [
+      "odysee.com"
+    ],
+    "category": "Vidéo & Streaming",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "rumble",
+    "name": "Rumble",
+    "domains": [
+      "rumble.com"
+    ],
+    "category": "Vidéo & Streaming",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "bilibili",
+    "name": "Bilibili",
+    "domains": [
+      "bilibili.com",
+      "b23.tv"
+    ],
+    "category": "Vidéo & Streaming",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "streamtape",
+    "name": "Streamtape",
+    "domains": [
+      "streamtape.com",
+      "streamtape.to"
+    ],
+    "category": "Vidéo & Streaming",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "doodstream",
+    "name": "DoodStream",
+    "domains": [
+      "dood.yt",
+      "doodstream.com",
+      "ds2play.com"
+    ],
+    "category": "Vidéo & Streaming",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "voe",
+    "name": "VOE.sx",
+    "domains": [
+      "voe.sx"
+    ],
+    "category": "Vidéo & Streaming",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "filemoon",
+    "name": "FileMoon",
+    "domains": [
+      "filemoon.sx",
+      "filemoon.to"
+    ],
+    "category": "Vidéo & Streaming",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "mixdrop",
+    "name": "MixDrop",
+    "domains": [
+      "mixdrop.co",
+      "mixdrop.ag",
+      "mixdrop.to"
+    ],
+    "category": "Vidéo & Streaming",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "uqload",
+    "name": "Uqload",
+    "domains": [
+      "uqload.net",
+      "uqload.to",
+      "uqload.ws"
+    ],
+    "category": "Vidéo & Streaming",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "sibnet",
+    "name": "Sibnet / OK.ru",
+    "domains": [
+      "ok.ru",
+      "video.sibnet.ru"
+    ],
+    "category": "Vidéo & Streaming",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "vk",
+    "name": "VK Video",
+    "domains": [
+      "vk.com",
+      "vkvideo.ru"
+    ],
+    "category": "Vidéo & Streaming",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "soundcloud",
+    "name": "SoundCloud",
+    "domains": [
+      "soundcloud.com",
+      "on.soundcloud.com"
+    ],
+    "category": "Audio & Musique",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": false,
+    "is_decrypter": true,
+    "enabled": true
+  },
+  {
+    "id": "bandcamp",
+    "name": "Bandcamp",
+    "domains": [
+      "bandcamp.com"
+    ],
+    "category": "Audio & Musique",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": true,
+    "enabled": true
+  },
+  {
+    "id": "mixcloud",
+    "name": "Mixcloud",
+    "domains": [
+      "mixcloud.com"
+    ],
+    "category": "Audio & Musique",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "audiomack",
+    "name": "Audiomack",
+    "domains": [
+      "audiomack.com"
+    ],
+    "category": "Audio & Musique",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "freesound",
+    "name": "Freesound.org",
+    "domains": [
+      "freesound.org"
+    ],
+    "category": "Audio & Musique",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "radiofrance",
+    "name": "Radio France Podcasts",
+    "domains": [
+      "radiofrance.fr"
+    ],
+    "category": "Audio & Musique",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "jamendo",
+    "name": "Jamendo Music",
+    "domains": [
+      "jamendo.com"
+    ],
+    "category": "Audio & Musique",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "github",
+    "name": "GitHub Releases",
+    "domains": [
+      "github.com",
+      "githubusercontent.com",
+      "objects.githubusercontent.com"
+    ],
+    "category": "Développement & OS",
+    "supports_resume": true,
+    "max_chunks": 12,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "gitlab",
+    "name": "GitLab Artifacts",
+    "domains": [
+      "gitlab.com"
+    ],
+    "category": "Développement & OS",
+    "supports_resume": true,
+    "max_chunks": 12,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "codeberg",
+    "name": "Codeberg / Forgejo",
+    "domains": [
+      "codeberg.org"
+    ],
+    "category": "Développement & OS",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "bitbucket",
+    "name": "Bitbucket Downloads",
+    "domains": [
+      "bitbucket.org"
+    ],
+    "category": "Développement & OS",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "sourceforge",
+    "name": "SourceForge",
+    "domains": [
+      "sourceforge.net",
+      "downloads.sourceforge.net"
+    ],
+    "category": "Développement & OS",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "rustlang",
+    "name": "Rust Forge / Crates",
+    "domains": [
+      "static.rust-lang.org",
+      "crates.io",
+      "releases.rs"
+    ],
+    "category": "Développement & OS",
+    "supports_resume": true,
+    "max_chunks": 12,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "ubuntu",
+    "name": "Ubuntu Mirrors",
+    "domains": [
+      "releases.ubuntu.com",
+      "cdimage.ubuntu.com"
+    ],
+    "category": "Développement & OS",
+    "supports_resume": true,
+    "max_chunks": 16,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "debian",
+    "name": "Debian CD Mirrors",
+    "domains": [
+      "cdimage.debian.org",
+      "deb.debian.org"
+    ],
+    "category": "Développement & OS",
+    "supports_resume": true,
+    "max_chunks": 16,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "fedora",
+    "name": "Fedora Project",
+    "domains": [
+      "download.fedoraproject.org",
+      "fedoraproject.org"
+    ],
+    "category": "Développement & OS",
+    "supports_resume": true,
+    "max_chunks": 16,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "archlinux",
+    "name": "Arch Linux Mirrors",
+    "domains": [
+      "archlinux.org",
+      "geo.mirror.pkgbuild.com"
+    ],
+    "category": "Développement & OS",
+    "supports_resume": true,
+    "max_chunks": 12,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "kernelorg",
+    "name": "Kernel.org",
+    "domains": [
+      "cdn.kernel.org",
+      "kernel.org"
+    ],
+    "category": "Développement & OS",
+    "supports_resume": true,
+    "max_chunks": 12,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "archiveorg",
+    "name": "Internet Archive",
+    "domains": [
+      "archive.org",
+      "ia800100.us.archive.org"
+    ],
+    "category": "Développement & OS",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": false,
+    "is_decrypter": true,
+    "enabled": true
+  },
+  {
+    "id": "pypi",
+    "name": "PyPI / Python Files",
+    "domains": [
+      "files.pythonhosted.org",
+      "pypi.org"
+    ],
+    "category": "Développement & OS",
+    "supports_resume": true,
+    "max_chunks": 12,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "npm",
+    "name": "npm Registry",
+    "domains": [
+      "registry.npmjs.org"
+    ],
+    "category": "Développement & OS",
+    "supports_resume": true,
+    "max_chunks": 12,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "dockerhub",
+    "name": "Docker / GHCR",
+    "domains": [
+      "registry-1.docker.io",
+      "ghcr.io"
+    ],
+    "category": "Développement & OS",
+    "supports_resume": true,
+    "max_chunks": 12,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "nexusmods",
+    "name": "Nexus Mods",
+    "domains": [
+      "nexusmods.com"
+    ],
+    "category": "Développement & OS",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "modrinth",
+    "name": "Modrinth",
+    "domains": [
+      "modrinth.com",
+      "cdn.modrinth.com"
+    ],
+    "category": "Développement & OS",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "curseforge",
+    "name": "CurseForge",
+    "domains": [
+      "curseforge.com",
+      "edge.forgecdn.net"
+    ],
+    "category": "Développement & OS",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "itchio",
+    "name": "itch.io",
+    "domains": [
+      "itch.io"
+    ],
+    "category": "Développement & OS",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "huggingface",
+    "name": "HuggingFace Hub",
+    "domains": [
+      "huggingface.co",
+      "hf.co"
+    ],
+    "category": "IA & Datasets",
+    "supports_resume": true,
+    "max_chunks": 16,
+    "supports_debrid": false,
+    "is_decrypter": true,
+    "enabled": true
+  },
+  {
+    "id": "civitai",
+    "name": "Civitai Models",
+    "domains": [
+      "civitai.com"
+    ],
+    "category": "IA & Datasets",
+    "supports_resume": true,
+    "max_chunks": 12,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "kaggle",
+    "name": "Kaggle Datasets",
+    "domains": [
+      "kaggle.com"
+    ],
+    "category": "IA & Datasets",
+    "supports_resume": true,
+    "max_chunks": 12,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "ollama",
+    "name": "Ollama Registry",
+    "domains": [
+      "registry.ollama.ai",
+      "ollama.com"
+    ],
+    "category": "IA & Datasets",
+    "supports_resume": true,
+    "max_chunks": 12,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "zenodo",
+    "name": "Zenodo Open Science",
+    "domains": [
+      "zenodo.org"
+    ],
+    "category": "IA & Datasets",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "figshare",
+    "name": "Figshare Research",
+    "domains": [
+      "figshare.com"
+    ],
+    "category": "IA & Datasets",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "realdebrid",
+    "name": "Real-Debrid",
+    "domains": [
+      "real-debrid.com",
+      "rdeb.io"
+    ],
+    "category": "Débrideurs & Multi-Hôtes",
+    "supports_resume": true,
+    "max_chunks": 16,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "alldebrid",
+    "name": "AllDebrid",
+    "domains": [
+      "alldebrid.com",
+      "alldebrid.fr"
+    ],
+    "category": "Débrideurs & Multi-Hôtes",
+    "supports_resume": true,
+    "max_chunks": 16,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "debridlink",
+    "name": "Debrid-Link",
+    "domains": [
+      "debrid-link.com",
+      "debrid-link.fr"
+    ],
+    "category": "Débrideurs & Multi-Hôtes",
+    "supports_resume": true,
+    "max_chunks": 16,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "premiumize",
+    "name": "Premiumize.me",
+    "domains": [
+      "premiumize.me"
+    ],
+    "category": "Débrideurs & Multi-Hôtes",
+    "supports_resume": true,
+    "max_chunks": 16,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "torbox",
+    "name": "TorBox",
+    "domains": [
+      "torbox.app"
+    ],
+    "category": "Débrideurs & Multi-Hôtes",
+    "supports_resume": true,
+    "max_chunks": 16,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "offcloud",
+    "name": "Offcloud",
+    "domains": [
+      "offcloud.com"
+    ],
+    "category": "Débrideurs & Multi-Hôtes",
+    "supports_resume": true,
+    "max_chunks": 12,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "linksnappy",
+    "name": "LinkSnappy",
+    "domains": [
+      "linksnappy.com"
+    ],
+    "category": "Débrideurs & Multi-Hôtes",
+    "supports_resume": true,
+    "max_chunks": 12,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "deepbrid",
+    "name": "Deepbrid",
+    "domains": [
+      "deepbrid.com"
+    ],
+    "category": "Débrideurs & Multi-Hôtes",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "mega_debrid",
+    "name": "Mega-Debrid",
+    "domains": [
+      "mega-debrid.eu"
+    ],
+    "category": "Débrideurs & Multi-Hôtes",
+    "supports_resume": true,
+    "max_chunks": 12,
+    "supports_debrid": true,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "imgur",
+    "name": "Imgur Albums",
+    "domains": [
+      "imgur.com",
+      "i.imgur.com"
+    ],
+    "category": "Galeries & Images",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": true,
+    "enabled": true
+  },
+  {
+    "id": "flickr",
+    "name": "Flickr Galleries",
+    "domains": [
+      "flickr.com",
+      "flic.kr"
+    ],
+    "category": "Galeries & Images",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": true,
+    "enabled": true
+  },
+  {
+    "id": "deviantart",
+    "name": "DeviantArt",
+    "domains": [
+      "deviantart.com",
+      "fav.me"
+    ],
+    "category": "Galeries & Images",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": false,
+    "is_decrypter": true,
+    "enabled": true
+  },
+  {
+    "id": "artstation",
+    "name": "ArtStation",
+    "domains": [
+      "artstation.com"
+    ],
+    "category": "Galeries & Images",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": true,
+    "enabled": true
+  },
+  {
+    "id": "pixiv",
+    "name": "Pixiv",
+    "domains": [
+      "pixiv.net"
+    ],
+    "category": "Galeries & Images",
+    "supports_resume": true,
+    "max_chunks": 4,
+    "supports_debrid": false,
+    "is_decrypter": true,
+    "enabled": true
+  },
+  {
+    "id": "wikimedia",
+    "name": "Wikimedia Commons",
+    "domains": [
+      "commons.wikimedia.org",
+      "upload.wikimedia.org"
+    ],
+    "category": "Galeries & Images",
+    "supports_resume": true,
+    "max_chunks": 8,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  },
+  {
+    "id": "behance",
+    "name": "Behance Projects",
+    "domains": [
+      "behance.net"
+    ],
+    "category": "Galeries & Images",
+    "supports_resume": true,
+    "max_chunks": 6,
+    "supports_debrid": false,
+    "is_decrypter": true,
+    "enabled": true
+  },
+  {
+    "id": "filecrypt",
+    "name": "FileCrypt (Conteneur)",
+    "domains": [
+      "filecrypt.cc",
+      "filecrypt.co"
+    ],
+    "category": "Conteneurs & Pastes",
+    "supports_resume": true,
+    "max_chunks": 1,
+    "supports_debrid": false,
+    "is_decrypter": true,
+    "enabled": true
+  },
+  {
+    "id": "keeplinks",
+    "name": "KeepLinks (Conteneur)",
+    "domains": [
+      "keeplinks.org",
+      "keeplinks.co"
+    ],
+    "category": "Conteneurs & Pastes",
+    "supports_resume": true,
+    "max_chunks": 1,
+    "supports_debrid": false,
+    "is_decrypter": true,
+    "enabled": true
+  },
+  {
+    "id": "safelinking",
+    "name": "SafeLinking / Linkvertise",
+    "domains": [
+      "safelinking.net",
+      "link-to.net"
+    ],
+    "category": "Conteneurs & Pastes",
+    "supports_resume": true,
+    "max_chunks": 1,
+    "supports_debrid": false,
+    "is_decrypter": true,
+    "enabled": true
+  },
+  {
+    "id": "pastebin",
+    "name": "Pastebin (Extracteur)",
+    "domains": [
+      "pastebin.com"
+    ],
+    "category": "Conteneurs & Pastes",
+    "supports_resume": true,
+    "max_chunks": 1,
+    "supports_debrid": false,
+    "is_decrypter": true,
+    "enabled": true
+  },
+  {
+    "id": "rentry",
+    "name": "Rentry.co / PrivateBin",
+    "domains": [
+      "rentry.co",
+      "rentry.org",
+      "privatebin.net"
+    ],
+    "category": "Conteneurs & Pastes",
+    "supports_resume": true,
+    "max_chunks": 1,
+    "supports_debrid": false,
+    "is_decrypter": true,
+    "enabled": true
+  },
+  {
+    "id": "pastee",
+    "name": "Paste.ee / ControlC",
+    "domains": [
+      "paste.ee",
+      "controlc.com",
+      "justpaste.it"
+    ],
+    "category": "Conteneurs & Pastes",
+    "supports_resume": true,
+    "max_chunks": 1,
+    "supports_debrid": false,
+    "is_decrypter": true,
+    "enabled": true
+  },
+  {
+    "id": "dlc_container",
+    "name": "Conteneurs DLC / RSDF / CCF",
+    "domains": [
+      "dcrypt.it"
+    ],
+    "category": "Conteneurs & Pastes",
+    "supports_resume": true,
+    "max_chunks": 1,
+    "supports_debrid": false,
+    "is_decrypter": true,
+    "enabled": true
+  },
+  {
+    "id": "direct_http",
+    "name": "HTTP / HTTPS / FTP Direct",
+    "domains": [
+      "direct.local"
+    ],
+    "category": "Hébergeurs de fichiers",
+    "supports_resume": true,
+    "max_chunks": 12,
+    "supports_debrid": false,
+    "is_decrypter": false,
+    "enabled": true
+  }
+]
