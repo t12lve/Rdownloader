@@ -7,9 +7,17 @@ import {
   FolderArchive,
   Laptop,
   Monitor,
+  PackageCheck,
+  PanelTop,
   Terminal,
 } from 'lucide-react';
 import type { TranslationDictionary } from '../core/i18n';
+import {
+  RDOWNLOADER_VERSION,
+  base64ToUint8Array,
+  downloadWindowsInstallerZip,
+} from '../core/installerBuilder';
+import { RDOWNLOADER_ICO_BASE64, RDOWNLOADER_ICO_BYTES } from '../core/installerIconData';
 import type { HosterPlugin, OsPlatform, PackagizerRule } from '../core/types';
 import { buildRustProjectFiles, downloadRustProjectZip } from '../rustExport/rustProjectFiles';
 import { RDOWNLOADER_LOGO_SVG, RDownloaderLogo } from './RDownloaderLogo';
@@ -20,6 +28,8 @@ interface RustNativeViewProps {
   t: TranslationDictionary;
   hosters: HosterPlugin[];
   rules: PackagizerRule[];
+  onOpenLanding?: () => void;
+  onNotify?: (message: string) => void;
 }
 
 const TARGET_SPECS: Record<
@@ -62,12 +72,19 @@ const TARGET_SPECS: Record<
   },
 };
 
-export const RustNativeView: React.FC<RustNativeViewProps> = ({ t, hosters, rules }) => {
+export const RustNativeView: React.FC<RustNativeViewProps> = ({
+  t,
+  hosters,
+  rules,
+  onOpenLanding,
+  onNotify,
+}) => {
   const files = useMemo(() => buildRustProjectFiles(hosters, rules), [hosters, rules]);
   const [selectedPath, setSelectedPath] = useState<string>(files[0].path);
-  const [targetOs, setTargetOs] = useState<OsPlatform>('linux');
+  const [targetOs, setTargetOs] = useState<OsPlatform>('windows');
   const [copiedPath, setCopiedPath] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [exportingInstaller, setExportingInstaller] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
 
   const activeFile = files.find((f) => f.path === selectedPath) ?? files[0];
@@ -87,9 +104,34 @@ export const RustNativeView: React.FC<RustNativeViewProps> = ({ t, hosters, rule
     setExporting(true);
     try {
       await downloadRustProjectZip(hosters, rules);
+      onNotify?.('Projet Rust complet + installeur exportés');
     } finally {
       setExporting(false);
     }
+  };
+
+  const handleDownloadWindowsInstaller = async () => {
+    setExportingInstaller(true);
+    try {
+      await downloadWindowsInstallerZip(RDOWNLOADER_VERSION);
+      onNotify?.(`Installeur Windows v${RDOWNLOADER_VERSION} téléchargé`);
+    } finally {
+      setExportingInstaller(false);
+    }
+  };
+
+  const handleDownloadIco = () => {
+    const bytes = base64ToUint8Array(RDOWNLOADER_ICO_BASE64);
+    const blob = new Blob([bytes.buffer as ArrayBuffer], { type: 'image/x-icon' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'rdownloader.ico';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    onNotify?.('Icône Windows rdownloader.ico téléchargée');
   };
 
   const handleDownloadSvgLogo = () => {
@@ -228,13 +270,88 @@ export const RustNativeView: React.FC<RustNativeViewProps> = ({ t, hosters, rule
           </div>
         </section>
 
+        {/* Fast & Lightweight Windows Installer Kit (Program Files + Classic Uninstaller + Embedded Logo) */}
+        <section className="rd-surface rounded-xl p-5">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div className="space-y-1.5 min-w-0">
+              <div className="flex items-center gap-2">
+                <PackageCheck className="w-4 h-4 text-[#D9531E] shrink-0" />
+                <h3 className="text-[15px] font-semibold text-slate-900 dark:text-white tracking-tight">
+                  Installeur Windows rapide &amp; léger (Program Files + Uninstaller classique)
+                </h3>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed">
+                Installe RDownloader dans <code className="font-mono text-slate-900 dark:text-slate-200">C:\Program Files\RDownloader</code>, embarque l’icône multi-résolution <code className="font-mono">rdownloader.ico</code> ({Math.round(RDOWNLOADER_ICO_BYTES / 1024)} Ko, 16–256 px), crée les raccourcis Bureau/Menu Démarrer, associe <code className="font-mono">.dlc/.crawljob/.meta4</code> et enregistre le désinstalleur dans <strong className="text-slate-900 dark:text-slate-100">Paramètres &gt; Applications</strong>.
+              </p>
+              <div className="flex flex-wrap items-center gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={handleDownloadWindowsInstaller}
+                  disabled={exportingInstaller}
+                  className="rd-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg disabled:opacity-60 whitespace-nowrap"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  {exportingInstaller
+                    ? 'Préparation…'
+                    : `Télécharger l’installeur Windows (v${RDOWNLOADER_VERSION})`}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadIco}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-white/10 bg-white dark:bg-[#171E2E] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.06] whitespace-nowrap transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Icône Windows (.ico)
+                </button>
+                {onOpenLanding && (
+                  <button
+                    type="button"
+                    onClick={onOpenLanding}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-white/10 bg-white dark:bg-[#171E2E] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.06] whitespace-nowrap transition-colors"
+                  >
+                    <PanelTop className="w-3.5 h-3.5" />
+                    Prévisualiser GitHub Pages
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-xs lg:border-l lg:border-slate-200/80 lg:dark:border-white/[0.08] lg:pl-6 shrink-0">
+              <div>
+                <p className="text-slate-500 dark:text-slate-400">Dossier cible</p>
+                <p className="font-mono font-semibold text-slate-900 dark:text-slate-100">
+                  Program Files\RDownloader
+                </p>
+              </div>
+              <div>
+                <p className="text-slate-500 dark:text-slate-400">Désinstalleur</p>
+                <p className="font-mono font-semibold text-slate-900 dark:text-slate-100">
+                  Uninstall.exe + HKLM
+                </p>
+              </div>
+              <div>
+                <p className="text-slate-500 dark:text-slate-400">Empaquetage</p>
+                <p className="font-mono font-semibold text-slate-900 dark:text-slate-100">
+                  NSIS LZMA + Setup.cmd
+                </p>
+              </div>
+              <div>
+                <p className="text-slate-500 dark:text-slate-400">Icône embarquée</p>
+                <p className="font-mono font-semibold text-slate-900 dark:text-slate-100">
+                  rdownloader.ico (6 tailles)
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Interactive Rust Workspace File Explorer */}
         <section className="rd-surface rounded-xl overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[500px]">
             {/* File Tree */}
             <nav
               aria-label="Fichiers du projet Rust RDownloader"
-              className="lg:col-span-4 xl:col-span-3 border-b lg:border-b-0 lg:border-r border-slate-200/80 dark:border-white/[0.08] bg-[#F8FAFC] dark:bg-[#0D111A] p-3 space-y-1"
+              className="lg:col-span-4 xl:col-span-3 border-b lg:border-b-0 lg:border-r border-slate-200/80 dark:border-white/[0.08] bg-[#F8FAFC] dark:bg-[#0D111A] p-3 space-y-1 max-h-[620px] overflow-y-auto"
             >
               <p className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Arborescence Cargo ({files.length} fichiers)
@@ -292,7 +409,7 @@ export const RustNativeView: React.FC<RustNativeViewProps> = ({ t, hosters, rule
                   )}
                 </button>
               </div>
-              <pre className="flex-1 p-4 overflow-auto bg-[#0B0F17] text-slate-200 font-mono text-xs leading-relaxed max-h-[540px]">
+              <pre className="flex-1 p-4 overflow-auto bg-[#0B0F17] text-slate-200 font-mono text-xs leading-relaxed max-h-[568px]">
                 <code>{activeFile.content}</code>
               </pre>
             </div>

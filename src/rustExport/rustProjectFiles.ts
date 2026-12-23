@@ -1,11 +1,24 @@
 import JSZip from 'jszip';
 import { RDOWNLOADER_LOGO_SVG } from '../components/RDownloaderLogo';
 import { SUPPORTED_LANGUAGES, TRANSLATIONS } from '../core/i18n';
+import {
+  RDOWNLOADER_VERSION,
+  base64ToUint8Array,
+  buildGitHubActionsPagesYml,
+  buildGitHubActionsReleaseYml,
+  buildGitHubPagesHtml,
+  buildNsisInstallerScript,
+  buildRustWinresBuildRs,
+  buildWindowsBuildScript,
+  buildWindowsCmdLauncher,
+  buildWindowsPowerShellInstaller,
+} from '../core/installerBuilder';
+import { RDOWNLOADER_ICO_BASE64 } from '../core/installerIconData';
 import type { HosterPlugin, PackagizerRule } from '../core/types';
 
 export interface RustProjectFile {
   path: string;
-  language: 'toml' | 'rust' | 'json' | 'yaml' | 'markdown' | 'svg';
+  language: 'toml' | 'rust' | 'json' | 'yaml' | 'markdown' | 'svg' | 'nsis' | 'powershell' | 'html';
   summary: string;
   content: string;
 }
@@ -79,12 +92,21 @@ arboard = "3.4"
 tracing = "0.1"
 tracing-subscriber = "0.3"
 
+[target.'cfg(windows)'.build-dependencies]
+winres = "0.1"
+
 [profile.release]
 opt-level = 3
 lto = "thin"
 codegen-units = 1
 strip = true
 `,
+    },
+    {
+      path: 'build.rs',
+      language: 'rust',
+      summary: 'Intègre automatiquement installer/rdownloader.ico dans l’exécutable rdownloader.exe Windows',
+      content: buildRustWinresBuildRs(),
     },
     {
       path: 'src/main.rs',
@@ -1525,6 +1547,48 @@ jobs:
 `,
     },
     {
+      path: 'installer/rdownloader.nsi',
+      language: 'nsis',
+      summary: 'Installeur Windows NSIS LZMA solide (Program Files, Uninstall.exe classique, logo .ico, .dlc/.crawljob)',
+      content: buildNsisInstallerScript(RDOWNLOADER_VERSION),
+    },
+    {
+      path: 'installer/RDownloader-Setup.ps1',
+      language: 'powershell',
+      summary: 'Installeur natif PowerShell sans dépendance (Program Files + raccourcis logo + désinstalleur Windows)',
+      content: buildWindowsPowerShellInstaller(RDOWNLOADER_VERSION),
+    },
+    {
+      path: 'installer/RDownloader-Setup.cmd',
+      language: 'powershell',
+      summary: 'Lanceur double-clic Windows avec élévation UAC pour RDownloader-Setup.ps1',
+      content: buildWindowsCmdLauncher(),
+    },
+    {
+      path: 'installer/build-installer.ps1',
+      language: 'powershell',
+      summary: 'Compile Cargo Release et génère RDownloader-Setup-x64.exe en une commande Windows',
+      content: buildWindowsBuildScript(RDOWNLOADER_VERSION),
+    },
+    {
+      path: '.github/workflows/release-installer.yml',
+      language: 'yaml',
+      summary: 'GitHub Actions : compile rdownloader.exe et l’installeur NSIS x64 sur windows-latest',
+      content: buildGitHubActionsReleaseYml(),
+    },
+    {
+      path: '.github/workflows/deploy-pages.yml',
+      language: 'yaml',
+      summary: 'GitHub Actions : déploie automatiquement docs/ sur GitHub Pages',
+      content: buildGitHubActionsPagesYml(),
+    },
+    {
+      path: 'docs/index.html',
+      language: 'html',
+      summary: 'Landing page Hero Desktop.fm prête pour GitHub Pages (charte logo #EA580C + Cobalt/Ambre)',
+      content: buildGitHubPagesHtml(RDOWNLOADER_VERSION),
+    },
+    {
       path: 'README.md',
       language: 'markdown',
       summary: 'Guide de compilation natif Rust pour Windows, Linux et macOS',
@@ -1537,17 +1601,14 @@ Gestionnaire de téléchargements natif inspiré de JDownloader, écrit en Rust 
 - **Catalogue complet de ${hosters.length} hébergeurs** embarqué dans \`assets/hosters_registry.json\` + import dynamique de nouveaux domaines.
 - **Moteur Packagizer** : routage automatique vers des sous-dossiers, priorités, vérification SHA-256 et filtrage des fichiers indésirables.
 - **Téléchargement asynchrone multi-segments (HTTP Range)** avec bascule automatique sur miroir en cas d'échec.
-- **Anti-veille & anti-verrouillage à la demande** (\`src/engine/power.rs\`) : Win32 \`SetThreadExecutionState\`, macOS \`caffeinate\`, Linux \`systemd-inhibit\`.
-- **Compatibilité fichiers JDownloader** (\`src/engine/containers.rs\`) : \`.dlc\`, \`.crawljob\`, \`.ccf\`, \`.rsdf\`, \`.jdc\`, \`.metalink\`, \`.meta4\` avec ouverture OS \`--open-container\`.
+- **Installeur Windows rapide & léger** (\`installer/rdownloader.nsi\` & \`installer/RDownloader-Setup.cmd\`) : installation dans \`C:\\Program Files\\RDownloader\`, icône multi-résolution \`rdownloader.ico\` et désinstalleur Windows classique.
+- **Landing page GitHub Pages** (\`docs/index.html\`) + workflow \`.github/workflows/deploy-pages.yml\`.
 
-## Compilation native
+## Compilation native & Installeur Windows
 
-\`\`\`bash
-# Compiler pour votre système actuel
-cargo build --release
-
-# Exécuter
-cargo run --release
+\`\`\`powershell
+# Compiler rdownloader.exe + générer l'installeur NSIS (dist-installer/RDownloader-Setup-x64.exe)
+.\\installer\\build-installer.ps1
 \`\`\`
 
 ### Cibles multiplateformes
@@ -1571,6 +1632,9 @@ export async function downloadRustProjectZip(
   for (const file of files) {
     root.file(file.path, file.content);
   }
+  // Embed real compiled multi-resolution Windows .ico (16..256px)
+  root.file('installer/rdownloader.ico', base64ToUint8Array(RDOWNLOADER_ICO_BASE64));
+  root.file('docs/favicon.ico', base64ToUint8Array(RDOWNLOADER_ICO_BASE64));
 
   const blob = await zip.generateAsync({ type: 'blob' });
   const url = URL.createObjectURL(blob);

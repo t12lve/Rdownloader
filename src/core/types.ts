@@ -31,6 +31,7 @@ export type AppView =
   | 'hosters'
   | 'mcp'
   | 'rust-native'
+  | 'landing'
   | 'settings';
 
 export type HosterCategory =

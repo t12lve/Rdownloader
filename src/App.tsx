@@ -10,6 +10,7 @@ import {
   Link2,
   Menu,
   Moon,
+  PanelTop,
   Plug,
   Plus,
   Settings,
@@ -58,6 +59,7 @@ import type {
 import { AnalyticsWrappedView } from './components/AnalyticsWrappedView';
 import { DownloadsView } from './components/DownloadsView';
 import { HostersView } from './components/HostersView';
+import { LandingPageView } from './components/LandingPageView';
 import { LinkGrabberView } from './components/LinkGrabberView';
 import { McpConnectorView } from './components/McpConnectorView';
 import { PackagizerView } from './components/PackagizerView';
@@ -148,6 +150,7 @@ export default function App() {
     hosters: t.navHosters,
     mcp: t.navMcp,
     'rust-native': t.navRustNative,
+    landing: 'Page GitHub Pages',
     settings: t.navSettings,
   };
 
@@ -735,6 +738,7 @@ export default function App() {
   }[] = [
     { id: 'mcp', label: t.navMcp, icon: Plug, count: MCP_TOOLS.length },
     { id: 'rust-native', label: t.navRustNative, icon: Code2 },
+    { id: 'landing', label: 'Page GitHub Pages', icon: PanelTop },
     { id: 'settings', label: t.navSettings, icon: Settings },
   ];
 
@@ -1180,8 +1184,16 @@ export default function App() {
           )}
 
           {activeView === 'rust-native' && (
-            <RustNativeView t={t} hosters={hosters} rules={rules} />
+            <RustNativeView
+              t={t}
+              hosters={hosters}
+              rules={rules}
+              onOpenLanding={() => setActiveView('landing')}
+              onNotify={flashNotice}
+            />
           )}
+
+          {activeView === 'landing' && <LandingPageView onNotify={flashNotice} />}
 
           {activeView === 'settings' && (
             <SettingsView
