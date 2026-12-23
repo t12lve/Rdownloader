@@ -130,7 +130,12 @@ export default function App() {
   const [speedHistory, setSpeedHistory] = useState<number[]>([
     18_000_000, 24_500_000, 31_200_000, 35_400_000, 33_800_000, 37_200_000,
   ]);
-  const [, setTickCounter] = useState(0);
+  const tickCounterRef = useRef(0);
+  const packagesRef = useRef(packages);
+  packagesRef.current = packages;
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
+  const noticeTimerRef = useRef<number | null>(null);
 
   // LinkGrabber & live OS guards state
   const [rawLinkInput, setRawLinkInput] = useState('');
@@ -156,10 +161,22 @@ export default function App() {
 
   const flashNotice = (msg: string) => {
     setNotification(msg);
-    setTimeout(() => {
+    if (noticeTimerRef.current !== null) {
+      window.clearTimeout(noticeTimerRef.current);
+    }
+    noticeTimerRef.current = window.setTimeout(() => {
       setNotification((prev) => (prev === msg ? null : prev));
+      noticeTimerRef.current = null;
     }, 3500);
   };
+
+  useEffect(() => {
+    return () => {
+      if (noticeTimerRef.current !== null) {
+        window.clearTimeout(noticeTimerRef.current);
+      }
+    };
+  }, []);
 
   // Persist to localStorage + sync HTML theme & RTL/LTR language dir
   useEffect(() => {
@@ -225,72 +242,71 @@ export default function App() {
   useEffect(() => {
     if (!engineRunning) return;
     const timer = window.setInterval(() => {
-      setTickCounter((prevTick) => {
-        const nextTick = prevTick + 1;
-        setPackages((prevPkgs) => {
-          const prevStatusById = new Map<string, string>();
-          let prevTotalBytes = 0;
-          for (const pkg of prevPkgs) {
-            for (const it of pkg.items) {
-              prevStatusById.set(it.id, it.status);
-              prevTotalBytes += it.downloadedBytes;
-            }
-          }
+      tickCounterRef.current += 1;
+      const nextTick = tickCounterRef.current;
+      const prevPkgs = packagesRef.current;
+      const currentSettings = settingsRef.current;
 
-          const { packages: updated, totalSpeedBytesPerSec } = tickDownloadEngine(
-            prevPkgs,
-            settings,
-            true,
-            0.65,
-            nextTick
-          );
+      const prevStatusById = new Map<string, string>();
+      let prevTotalBytes = 0;
+      for (const pkg of prevPkgs) {
+        for (const it of pkg.items) {
+          prevStatusById.set(it.id, it.status);
+          prevTotalBytes += it.downloadedBytes;
+        }
+      }
 
-          let nextTotalBytes = 0;
-          const newlyCompleted: VolumeLogEntry[] = [];
-          for (const pkg of updated) {
-            for (const it of pkg.items) {
-              nextTotalBytes += it.downloadedBytes;
-              const prevStatus = prevStatusById.get(it.id);
-              if (
-                prevStatus &&
-                prevStatus !== 'completed' &&
-                it.status === 'completed' &&
-                !loggedCompletionIdsRef.current.has(it.id)
-              ) {
-                loggedCompletionIdsRef.current.add(it.id);
-                newlyCompleted.push({
-                  id: `log-live-${it.id}-${Date.now()}`,
-                  timestamp: Date.now(),
-                  bytes: it.sizeBytes,
-                  filename: it.filename,
-                  hosterName: it.hosterName,
-                  category: it.category,
-                  avgSpeedBytesPerSec: Math.max(
-                    it.speedBytesPerSec,
-                    Math.round(totalSpeedBytesPerSec / 2),
-                    12_000_000
-                  ),
-                });
-              }
-            }
-          }
+      const { packages: updated, totalSpeedBytesPerSec } = tickDownloadEngine(
+        prevPkgs,
+        currentSettings,
+        true,
+        0.65,
+        nextTick
+      );
 
-          const deltaBytes = Math.max(0, nextTotalBytes - prevTotalBytes);
-          if (deltaBytes > 0) {
-            setLiveSessionBytes((b) => b + deltaBytes);
+      let nextTotalBytes = 0;
+      const newlyCompleted: VolumeLogEntry[] = [];
+      for (const pkg of updated) {
+        for (const it of pkg.items) {
+          nextTotalBytes += it.downloadedBytes;
+          const prevStatus = prevStatusById.get(it.id);
+          if (
+            prevStatus &&
+            prevStatus !== 'completed' &&
+            it.status === 'completed' &&
+            !loggedCompletionIdsRef.current.has(it.id)
+          ) {
+            loggedCompletionIdsRef.current.add(it.id);
+            newlyCompleted.push({
+              id: `log-live-${it.id}-${Date.now()}`,
+              timestamp: Date.now(),
+              bytes: it.sizeBytes,
+              filename: it.filename,
+              hosterName: it.hosterName,
+              category: it.category,
+              avgSpeedBytesPerSec: Math.max(
+                it.speedBytesPerSec,
+                Math.round(totalSpeedBytesPerSec / 2),
+                12_000_000
+              ),
+            });
           }
-          if (newlyCompleted.length > 0) {
-            setVolumeLogs((prev) => [...newlyCompleted, ...prev]);
-          }
+        }
+      }
 
-          setSpeedHistory((hist) => [...hist.slice(-23), totalSpeedBytesPerSec]);
-          return updated;
-        });
-        return nextTick;
-      });
+      const deltaBytes = Math.max(0, nextTotalBytes - prevTotalBytes);
+      packagesRef.current = updated;
+      setPackages(updated);
+      if (deltaBytes > 0) {
+        setLiveSessionBytes((b) => b + deltaBytes);
+      }
+      if (newlyCompleted.length > 0) {
+        setVolumeLogs((prev) => [...newlyCompleted, ...prev]);
+      }
+      setSpeedHistory((hist) => [...hist.slice(-23), totalSpeedBytesPerSec]);
     }, 650);
     return () => window.clearInterval(timer);
-  }, [engineRunning, settings]);
+  }, [engineRunning]);
 
   // Aggregate sidebar counters
   const sidebarMetrics = useMemo(() => {
@@ -707,6 +723,12 @@ export default function App() {
     setHosters(BUILTIN_HOSTER_PLUGINS);
     setSettings(DEFAULT_SETTINGS);
     setBenchmarkMetrics(null);
+    setVolumeLogs(createSeedVolumeLogs());
+    setLiveSessionBytes(0);
+    loggedCompletionIdsRef.current.clear();
+    setAnalysisReport(null);
+    setRawLinkInput('');
+    setClipboardCaptures(0);
     setEngineRunning(true);
     setMcpEnabled(true);
     flashNotice('OK');

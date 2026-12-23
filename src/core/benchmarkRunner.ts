@@ -101,11 +101,12 @@ async function measureNetwork(): Promise<{
   latencyMs: number;
   jitterMs: number;
 }> {
+  const baseUrl = import.meta.env?.BASE_URL ?? '/';
   const rtts: number[] = [];
   for (let i = 0; i < 3; i++) {
     const t0 = performance.now();
     try {
-      await fetch(`/?rdownloader_ping=${Date.now()}_${i}`, { cache: 'no-store' });
+      await fetch(`${baseUrl}?rdownloader_ping=${Date.now()}_${i}`, { cache: 'no-store' });
       rtts.push(Math.max(1, performance.now() - t0));
     } catch {
       rtts.push(35 + i * 4);
@@ -114,7 +115,7 @@ async function measureNetwork(): Promise<{
 
   let measuredBytes = 0;
   let measuredSec = 0;
-  const payloadUrl = '/src/assets/images/rdownloader_app_icon_1797966651680.jpg';
+  const payloadUrl = `${baseUrl}src/assets/images/rdownloader_app_icon_1797966651680.jpg`;
   const tPayload = performance.now();
   try {
     const responses = await Promise.all([

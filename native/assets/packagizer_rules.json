@@ -1,0 +1,72 @@
+[
+  {
+    "id": "rule_iso_systems",
+    "name": "Images ISO & Systèmes",
+    "enabled": true,
+    "match_domain": "",
+    "match_extension": "iso,img,dmg",
+    "match_filename_pattern": "",
+    "only_archives": false,
+    "action_subfolder": "Systèmes",
+    "action_priority": "high",
+    "action_auto_extract": false,
+    "action_verify_sha256": true,
+    "action_ignore": false
+  },
+  {
+    "id": "rule_archives_extract",
+    "name": "Archives multi-parties → Extraction auto",
+    "enabled": true,
+    "match_domain": "",
+    "match_extension": "rar,7z,zip",
+    "match_filename_pattern": "",
+    "only_archives": true,
+    "action_subfolder": "Archives",
+    "action_priority": "normal",
+    "action_auto_extract": true,
+    "action_verify_sha256": false,
+    "action_ignore": false
+  },
+  {
+    "id": "rule_github_dev",
+    "name": "Releases GitHub & Rust Toolchain",
+    "enabled": true,
+    "match_domain": "github.com,rust-lang.org",
+    "match_extension": "",
+    "match_filename_pattern": "",
+    "only_archives": false,
+    "action_subfolder": "Développement",
+    "action_priority": "high",
+    "action_auto_extract": true,
+    "action_verify_sha256": true,
+    "action_ignore": false
+  },
+  {
+    "id": "rule_ai_models",
+    "name": "Modèles IA (GGUF / Safetensors)",
+    "enabled": true,
+    "match_domain": "huggingface.co",
+    "match_extension": "gguf,safetensors,onnx",
+    "match_filename_pattern": "",
+    "only_archives": false,
+    "action_subfolder": "Modèles_IA",
+    "action_priority": "normal",
+    "action_auto_extract": false,
+    "action_verify_sha256": true,
+    "action_ignore": false
+  },
+  {
+    "id": "rule_ignore_junk",
+    "name": "Ignorer fichiers NFO et publicités",
+    "enabled": true,
+    "match_domain": "",
+    "match_extension": "nfo,url,txt",
+    "match_filename_pattern": "(readme|sample|pub|promo|\\.nfo$)",
+    "only_archives": false,
+    "action_subfolder": "",
+    "action_priority": "keep",
+    "action_auto_extract": false,
+    "action_verify_sha256": false,
+    "action_ignore": true
+  }
+]

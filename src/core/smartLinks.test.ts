@@ -125,3 +125,13 @@ test('convertStagedPackagesToDownloads converts only selected items', () => {
   assert.equal(downloads[0].items[0].status, 'queued');
   assert.equal(downloads[0].items[0].mirrors.length, 2);
 });
+
+test('analyzeSmartLinks preserves filenames containing malformed percent sequences', () => {
+  const report = analyzeSmartLinks(
+    'https://example.org/files/backup_100%_final.zip',
+    DEFAULT_PACKAGIZER_RULES,
+    DEFAULT_SETTINGS
+  );
+  assert.equal(report.packages.length, 1);
+  assert.equal(report.packages[0].items[0].filename, 'backup_100%_final.zip');
+});

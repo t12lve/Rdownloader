@@ -7,7 +7,9 @@ import {
 } from '../core/installerBuilder';
 import { RDownloaderLogo } from './RDownloaderLogo';
 
-const HERO_CHROME_DISC_URL = '/src/assets/images/rdownloader_hero_chrome_disc_1798005708605.jpg';
+const BASE_URL = import.meta.env?.BASE_URL ?? '/';
+const HERO_CHROME_DISC_URL = `${BASE_URL}src/assets/images/rdownloader_hero_chrome_disc_1798005708605.jpg`;
+const DOCS_PREVIEW_URL = `${BASE_URL}docs/index.html`;
 
 interface LandingPageViewProps {
   onNotify: (message: string) => void;
@@ -290,7 +292,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ onNotify }) =>
                   {exportingPages ? 'Export…' : 'Exporter GitHub Pages (docs/ ZIP)'}
                 </button>
                 <a
-                  href="/docs/index.html"
+                  href={DOCS_PREVIEW_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-[12px] py-[8px] rounded-[1.5px] bg-[#f1f2f3] hover:bg-[#dddddd] text-[#111111] text-[12px] font-extrabold transition-colors whitespace-nowrap"

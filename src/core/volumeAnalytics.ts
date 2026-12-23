@@ -291,7 +291,7 @@ export function buildShareLinks(
   customCaption?: string
 ): SocialShareLink[] {
   const text = (customCaption?.trim() || buildShareCaption(summary)).trim();
-  const safeUrl = shareUrl.trim() || 'https://rdownloader.app';
+  const safeUrl = shareUrl.trim() || 'https://t12lve.github.io/Rdownloader/';
   const encText = encodeURIComponent(text);
   const encUrl = encodeURIComponent(safeUrl);
   const encCombined = encodeURIComponent(`${text}\n${safeUrl}`);

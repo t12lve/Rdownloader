@@ -276,7 +276,7 @@ if (Test-Path $LocalBin) {
   $LaunchTarget = $BinTarget
 } else {
   $LauncherCmd = Join-Path $InstallDir "RDownloader.cmd"
-  Set-Content -Path $LauncherCmd -Encoding ASCII -Value "@echo off\`r\`nstart \`"\`" \`"https://rdownloader.app\`"\`r\`n"
+  Set-Content -Path $LauncherCmd -Encoding ASCII -Value "@echo off\`r\`nstart \`"\`" \`"https://t12lve.github.io/Rdownloader/app/\`"\`r\`n"
   $LaunchTarget = $LauncherCmd
 }
 
@@ -377,12 +377,17 @@ if (Get-Command makensis -ErrorAction SilentlyContinue) {
 }
 
 export function buildRustWinresBuildRs(): string {
-  return `// Embeds assets/rdownloader.ico directly into rdownloader.exe on Windows
+  return `// Embeds installer/rdownloader.ico directly into rdownloader.exe on Windows
 fn main() {
     #[cfg(windows)]
     {
+        let icon_path = if std::path::Path::new("installer/rdownloader.ico").exists() {
+            "installer/rdownloader.ico"
+        } else {
+            "../installer/rdownloader.ico"
+        };
         let mut res = winres::WindowsResource::new();
-        res.set_icon("installer/rdownloader.ico");
+        res.set_icon(icon_path);
         res.set("ProductName", "RDownloader");
         res.set("FileDescription", "RDownloader — Gestionnaire de téléchargements natif Rust");
         res.set("LegalCopyright", "MIT OR Apache-2.0");
@@ -393,13 +398,16 @@ fn main() {
 }
 
 export function buildGitHubActionsReleaseYml(): string {
-  return `name: Build Native Windows Installer & Releases
+  return `name: Build Native Installers & Releases
 
 on:
   push:
     tags:
       - 'v*'
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   windows-installer:
@@ -412,30 +420,146 @@ jobs:
         with:
           targets: x86_64-pc-windows-msvc
 
+      - name: Run Rust unit tests
+        run: cargo test
+
       - name: Build native Rust release binary (embedded logo icon)
         run: cargo build --release --target x86_64-pc-windows-msvc
 
       - name: Build lightweight NSIS installer (Program Files + Uninstaller)
+        shell: pwsh
         run: |
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) {
+            if (Test-Path "C:\\Program Files (x86)\\NSIS\\makensis.exe") {
+              $env:PATH = "C:\\Program Files (x86)\\NSIS;$env:PATH"
+            } else {
+              choco install nsis -y
+              $env:PATH = "C:\\Program Files (x86)\\NSIS;$env:PATH"
+            }
+          }
           New-Item -ItemType Directory -Path dist-installer -Force | Out-Null
           makensis installer/rdownloader.nsi
 
-      - name: Upload RDownloader-Setup-x64.exe
+      - name: Package Windows ZIP bundle with native binary
+        shell: pwsh
+        run: |
+          $BundleDir = "dist-installer/RDownloader-Setup-Windows"
+          New-Item -ItemType Directory -Path $BundleDir -Force | Out-Null
+          Copy-Item "target/x86_64-pc-windows-msvc/release/rdownloader.exe" $BundleDir -Force
+          Copy-Item "installer/rdownloader.ico" $BundleDir -Force
+          Copy-Item "installer/rdownloader-logo.svg" $BundleDir -Force
+          Copy-Item "installer/RDownloader-Setup.cmd" $BundleDir -Force
+          Copy-Item "installer/RDownloader-Setup.ps1" $BundleDir -Force
+          Copy-Item "installer/rdownloader.nsi" $BundleDir -Force
+          Copy-Item "installer/build-installer.ps1" $BundleDir -Force
+          Copy-Item "installer/README.txt" $BundleDir -Force
+          Compress-Archive -Path $BundleDir -DestinationPath "dist-installer/RDownloader-Windows-x64.zip" -Force
+
+      - name: Upload Windows installer artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: RDownloader-Setup-x64
-          path: dist-installer/RDownloader-Setup-x64.exe
+          name: rdownloader-windows-x64
+          path: |
+            dist-installer/RDownloader-Setup-x64.exe
+            dist-installer/RDownloader-Windows-x64.zip
+
+  linux-binary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-gnu
+
+      - name: Install Linux GUI dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev
+
+      - name: Run Rust unit tests
+        run: cargo test
+
+      - name: Build native Linux binary
+        run: cargo build --release --target x86_64-unknown-linux-gnu
+
+      - name: Package Linux tarball
+        run: |
+          mkdir -p dist-installer
+          tar -czf dist-installer/rdownloader-linux-x64.tar.gz -C target/x86_64-unknown-linux-gnu/release rdownloader
+
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rdownloader-linux-x64
+          path: dist-installer/rdownloader-linux-x64.tar.gz
+
+  macos-binary:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+
+      - name: Run Rust unit tests
+        run: cargo test
+
+      - name: Build native macOS Apple Silicon binary
+        run: cargo build --release --target aarch64-apple-darwin
+
+      - name: Package macOS tarball
+        run: |
+          mkdir -p dist-installer
+          tar -czf dist-installer/rdownloader-macos-arm64.tar.gz -C target/aarch64-apple-darwin/release rdownloader
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rdownloader-macos-arm64
+          path: dist-installer/rdownloader-macos-arm64.tar.gz
+
+  publish-release:
+    needs: [windows-installer, linux-binary, macos-binary]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all built release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Publish or update GitHub Release with native binaries
+        env:
+          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          TAG: \${{ github.ref_name }}
+          REPO: \${{ github.repository }}
+        run: |
+          if ! gh release view "$TAG" -R "$REPO" >/dev/null 2>&1; then
+            gh release create "$TAG" -R "$REPO" --title "RDownloader $TAG" --generate-notes
+          fi
+          gh release upload "$TAG" -R "$REPO" release-assets/* --clobber
 `;
 }
 
 export function buildGitHubActionsPagesYml(): string {
-  return `name: Deploy Landing Page to GitHub Pages
+  return `name: Deploy Landing Page & Web App to GitHub Pages
 
 on:
   push:
     branches: ['main']
     paths:
       - 'docs/**'
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package.json'
+      - 'vite.config.ts'
+      - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
 
 permissions:
@@ -455,10 +579,34 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run typecheck & unit tests
+        run: |
+          npm run lint
+          npm test
+
+      - name: Assemble GitHub Pages bundle (landing page + /app web demo)
+        run: |
+          rm -rf pages-site
+          mkdir -p pages-site
+          cp -a docs/. pages-site/
+          npx vite build --base=/Rdownloader/app/ --outDir=pages-site/app
+
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: 'docs'
+          path: 'pages-site'
+
       - id: deployment
         uses: actions/deploy-pages@v4
 `;
@@ -507,8 +655,12 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
       property="og:description"
       content="Téléchargeur multi-segments natif Rust sans JVM. Installeur rapide et léger avec logo et désinstalleur Windows classique."
     />
-    <meta property="og:image" content="./hero-disc.jpg" />
+    <meta property="og:url" content="https://t12lve.github.io/Rdownloader/" />
+    <meta property="og:image" content="https://t12lve.github.io/Rdownloader/hero-disc.jpg" />
     <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="RDownloader — Natif Rust" />
+    <meta name="twitter:image" content="https://t12lve.github.io/Rdownloader/hero-disc.jpg" />
     <link rel="icon" type="image/x-icon" href="./favicon.ico" />
     <style>
       :root {
@@ -925,6 +1077,15 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
         margin: 0 auto;
       }
 
+      .site-footer a {
+        color: var(--color-graphite);
+        text-decoration: none;
+      }
+
+      .site-footer a:hover {
+        color: var(--color-carbon-black);
+      }
+
       @media (max-width: 768px) {
         .disc-viewport {
           height: min(44vh, 340px);
@@ -955,7 +1116,7 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
           class="disc-render"
           src="./hero-disc.jpg"
           alt="Disque métallique chromé RDownloader avec faisceaux laser orange Rust, reflets bleu cobalt et ambre doré"
-          width="1408"
+          width="1376"
           height="768"
           decoding="async"
         />
@@ -998,7 +1159,9 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
       <div class="hero-meta-cue">
         <span>Rust natif</span>
         <span aria-hidden="true">·</span>
-        <span>Program Files</span>
+        <a href="./app/">Démo Web</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://github.com/t12lve/Rdownloader/releases/latest">Releases</a>
         <span aria-hidden="true">·</span>
         <a href="#details">Spécifications</a>
       </div>
@@ -1081,7 +1244,12 @@ export function buildGitHubPagesHtml(version = RDOWNLOADER_VERSION): string {
 
     <footer class="site-footer">
       <span>RDownloader v${version} · Windows / Linux / macOS</span>
-      <span>MIT / Apache-2.0 · Prêt pour GitHub Pages</span>
+      <span>
+        MIT / Apache-2.0 ·
+        <a href="https://github.com/t12lve/Rdownloader">GitHub</a> ·
+        <a href="https://github.com/t12lve/Rdownloader/releases/latest">Releases</a> ·
+        <a href="./app/">Application Web</a>
+      </span>
     </footer>
 
     <script>
@@ -1167,13 +1335,16 @@ export async function downloadGitHubPagesZip(
 
   // Embed real pre-built Windows installer ZIP inside docs/ so the CTA works immediately on GitHub Pages
   const instZip = new JSZip();
-  instZip.file('rdownloader.ico', base64ToUint8Array(RDOWNLOADER_ICO_BASE64));
-  instZip.file('rdownloader-logo.svg', RDOWNLOADER_LOGO_SVG);
-  instZip.file('RDownloader-Setup.cmd', buildWindowsCmdLauncher());
-  instZip.file('RDownloader-Setup.ps1', buildWindowsPowerShellInstaller(version));
-  instZip.file('rdownloader.nsi', buildNsisInstallerScript(version));
-  instZip.file('build-installer.ps1', buildWindowsBuildScript(version));
-  instZip.file('README.txt', buildInstallerReadme(version));
+  const instRoot = instZip.folder('RDownloader-Setup-Windows');
+  if (instRoot) {
+    instRoot.file('rdownloader.ico', base64ToUint8Array(RDOWNLOADER_ICO_BASE64));
+    instRoot.file('rdownloader-logo.svg', RDOWNLOADER_LOGO_SVG);
+    instRoot.file('RDownloader-Setup.cmd', buildWindowsCmdLauncher());
+    instRoot.file('RDownloader-Setup.ps1', buildWindowsPowerShellInstaller(version));
+    instRoot.file('rdownloader.nsi', buildNsisInstallerScript(version));
+    instRoot.file('build-installer.ps1', buildWindowsBuildScript(version));
+    instRoot.file('README.txt', buildInstallerReadme(version));
+  }
   const instBytes = await instZip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
   docs.file('RDownloader-Setup-Windows.zip', instBytes);
 

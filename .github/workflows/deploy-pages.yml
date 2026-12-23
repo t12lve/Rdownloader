@@ -1,10 +1,16 @@
-name: Deploy Landing Page to GitHub Pages
+name: Deploy Landing Page & Web App to GitHub Pages
 
 on:
   push:
     branches: ['main']
     paths:
       - 'docs/**'
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package.json'
+      - 'vite.config.ts'
+      - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
 
 permissions:
@@ -24,9 +30,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run typecheck & unit tests
+        run: |
+          npm run lint
+          npm test
+
+      - name: Assemble GitHub Pages bundle (landing page + /app web demo)
+        run: |
+          rm -rf pages-site
+          mkdir -p pages-site
+          cp -a docs/. pages-site/
+          npx vite build --base=/Rdownloader/app/ --outDir=pages-site/app
+
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: 'docs'
+          path: 'pages-site'
+
       - id: deployment
         uses: actions/deploy-pages@v4

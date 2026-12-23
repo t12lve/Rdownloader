@@ -77,9 +77,8 @@ license = "MIT OR Apache-2.0"
 [dependencies]
 eframe = { version = "0.31", features = ["persistence", "default_fonts"] }
 egui = "0.31"
-egui_extras = { version = "0.31", features = ["svg"] }
 tokio = { version = "1.44", features = ["full"] }
-reqwest = { version = "0.12", features = ["stream", "rustls-tls", "gzip", "brotli"] }
+reqwest = { version = "0.12", default-features = false, features = ["stream", "rustls-tls", "gzip", "brotli"] }
 futures-util = "0.3"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
@@ -87,8 +86,6 @@ url = "2.5"
 regex = "1.11"
 sha2 = "0.10"
 hex = "0.4"
-directories = "6.0"
-arboard = "3.4"
 tracing = "0.1"
 tracing-subscriber = "0.3"
 
@@ -114,10 +111,14 @@ strip = true
       summary: 'Point d’entrée natif Windows/Linux/macOS, runtime Tokio & surveillance presse-papiers',
       content: `#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+#[allow(dead_code)]
 mod engine;
+#[allow(dead_code)]
 mod i18n;
+#[allow(dead_code)]
 mod linkgrabber;
 mod mcp;
+#[allow(dead_code)]
 mod plugins;
 mod ui;
 
@@ -169,12 +170,76 @@ fn main() -> eframe::Result<()> {
         Box::new(move |cc| Ok(Box::new(ui::app::RDownloaderApp::new(cc, runtime)))),
     )
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn hosters_and_smart_parser_work_end_to_end() {
+        let registry = plugins::hosters::HosterRegistry::load_embedded();
+        assert!(registry.all().len() >= 120);
+        assert!(registry.resolve("https://1fichier.com/?abc123").is_some());
+
+        let packagizer = linkgrabber::packagizer::PackagizerEngine::load_defaults();
+        let input = "
+            https://1fichier.com/?a=1&filename=Pack_4K.part1.rar&utm_source=test
+            https://gofile.io/d/xyz/Pack_4K.part1.rar
+            https://1fichier.com/?a=1&filename=Pack_4K.part1.rar
+            https://releases.ubuntu.com/26.04/ubuntu-26.04.iso
+        ";
+        let report = linkgrabber::smart_parser::analyze_text(input, &registry, &packagizer, true);
+        assert_eq!(report.raw_urls, 4);
+        assert_eq!(report.exact_duplicates_removed, 1);
+        assert_eq!(report.mirrors_merged, 1);
+        assert_eq!(report.packages.len(), 2);
+    }
+
+    #[test]
+    fn i18n_and_analytics_compute_cleanly() {
+        let mut loc = i18n::I18n::load_embedded("fr");
+        assert_eq!(loc.languages().len(), 20);
+        assert!(!loc.is_rtl());
+        loc.set_language("ar");
+        assert!(loc.is_rtl());
+
+        let entries = vec![
+            engine::analytics::VolumeLogEntry {
+                year: 2026,
+                month: 3,
+                filename: "test.iso".into(),
+                hoster: "Ubuntu Mirrors".into(),
+                bytes: 2_000_000_000,
+                avg_speed_bps: 50_000_000,
+            },
+            engine::analytics::VolumeLogEntry {
+                year: 2026,
+                month: 11,
+                filename: "big.mkv".into(),
+                hoster: "1Fichier".into(),
+                bytes: 8_000_000_000,
+                avg_speed_bps: 90_000_000,
+            },
+        ];
+        let wrapped = engine::analytics::compute_annual_wrapped(&entries, 2026);
+        assert_eq!(wrapped.total_files, 2);
+        assert_eq!(wrapped.peak_month, 11);
+        assert_eq!(wrapped.peak_month_bytes, 8_000_000_000);
+    }
+}
+`,
+    },
+    {
+      path: 'src/mcp/mod.rs',
+      language: 'rust',
+      summary: 'Déclaration du module serveur MCP stdio',
+      content: `pub mod server;
 `,
     },
     {
       path: 'src/mcp/server.rs',
       language: 'rust',
-      summary: 'Serveur MCP natif JSON-RPC 2.0 sur stdio (rdownloader --mcp) exposant les 7 outils RDownloader',
+      summary: 'Serveur MCP natif JSON-RPC 2.0 sur stdio (rdownloader --mcp)',
       content: `use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use tokio::io::{self, AsyncBufReadExt, AsyncWriteExt, BufReader};
@@ -241,6 +306,48 @@ pub async fn run_stdio_server() {
                 })),
                 error: None,
             },
+            "resources/list" => JsonRpcRes {
+                jsonrpc: "2.0",
+                id: req.id,
+                result: Some(json!({
+                    "resources": [
+                        {
+                            "uri": "rdownloader://hosters/registry",
+                            "name": "Registre complet des hébergeurs",
+                            "mimeType": "application/json"
+                        }
+                    ]
+                })),
+                error: None,
+            },
+            "resources/read" => {
+                let uri = req.params["uri"].as_str().unwrap_or("");
+                if uri == "rdownloader://hosters/registry" {
+                    let payload = json!({
+                        "total": registry.all().len(),
+                        "hosters": registry.all()
+                    });
+                    JsonRpcRes {
+                        jsonrpc: "2.0",
+                        id: req.id,
+                        result: Some(json!({
+                            "contents": [{
+                                "uri": uri,
+                                "mimeType": "application/json",
+                                "text": payload.to_string()
+                            }]
+                        })),
+                        error: None,
+                    }
+                } else {
+                    JsonRpcRes {
+                        jsonrpc: "2.0",
+                        id: req.id,
+                        result: None,
+                        error: Some(json!({ "code": -32602, "message": format!("Ressource MCP inconnue: {uri}") })),
+                    }
+                }
+            }
             "tools/call" => {
                 let name = req.params["name"].as_str().unwrap_or("");
                 let args = &req.params["arguments"];
@@ -273,6 +380,30 @@ pub async fn run_stdio_server() {
                         let added = registry.import_domains(&domains, "Hébergeurs de fichiers");
                         json!({ "imported": added, "total": registry.all().len() })
                     }
+                    "rdownloader_test_packagizer" => {
+                        let url = args["url"].as_str().unwrap_or("");
+                        let filename = url
+                            .rsplit('/')
+                            .next()
+                            .unwrap_or("fichier.bin")
+                            .split('?')
+                            .next()
+                            .unwrap_or("fichier.bin");
+                        let hoster = registry
+                            .resolve(url)
+                            .map(|h| h.name.clone())
+                            .unwrap_or_else(|| "Direct HTTP".to_string());
+                        let decision = packagizer.evaluate(url, filename, false);
+                        json!({
+                            "hoster": hoster,
+                            "filename": filename,
+                            "subfolder": decision.subfolder,
+                            "priority": decision.priority,
+                            "auto_extract": decision.auto_extract,
+                            "verify_sha256": decision.verify_sha256,
+                            "ignored": decision.ignored
+                        })
+                    }
                     _ => json!({ "error": "Outil MCP inconnu" }),
                 };
                 JsonRpcRes {
@@ -292,11 +423,18 @@ pub async fn run_stdio_server() {
 
         if let Ok(serialized) = serde_json::to_string(&response) {
             let _ = stdout.write_all(serialized.as_bytes()).await;
-            let _ = stdout.write_all(b"\n").await;
+            let _ = stdout.write_all(b"\\n").await;
             let _ = stdout.flush().await;
         }
     }
 }
+`,
+    },
+    {
+      path: 'src/plugins/mod.rs',
+      language: 'rust',
+      summary: 'Déclaration du module registre des hébergeurs',
+      content: `pub mod hosters;
 `,
     },
     {
@@ -390,6 +528,14 @@ impl HosterRegistry {
 `,
     },
     {
+      path: 'src/linkgrabber/mod.rs',
+      language: 'rust',
+      summary: 'Déclaration des modules du collecteur intelligent (smart_parser, packagizer)',
+      content: `pub mod packagizer;
+pub mod smart_parser;
+`,
+    },
+    {
       path: 'src/linkgrabber/smart_parser.rs',
       language: 'rust',
       summary: 'Extraction intelligente, nettoyage trackers, fusion des miroirs & regroupement multi-parties',
@@ -449,9 +595,9 @@ pub fn analyze_text(
     packagizer: &PackagizerEngine,
     merge_mirrors: bool,
 ) -> AnalysisReport {
-    let url_re = Regex::new(r#"(?i)\b(?:https?|ftp)://[^\s<>"{}|\\^\x60\[\]()']+"#).unwrap();
-    let rar_part_re = Regex::new(r"(?i)^(.+?)\.part(\d+)\.rar$").unwrap();
-    let split_num_re = Regex::new(r"(?i)^(.+?)\.(?:7z|zip|tar|rar)\.(\d{2,3})$").unwrap();
+    let url_re = Regex::new(r#"(?i)\\b(?:https?|ftp)://[^\\s<>"{}|\\\\^\x60\\[\\]()']+"#).unwrap();
+    let rar_part_re = Regex::new(r"(?i)^(.+?)\\.part(\\d+)\\.rar$").unwrap();
+    let split_num_re = Regex::new(r"(?i)^(.+?)\\.(?:7z|zip|tar|rar)\\.(\\d{2,3})$").unwrap();
 
     let mut report = AnalysisReport::default();
     let mut seen_urls = HashSet::<String>::new();
@@ -728,6 +874,17 @@ impl PackagizerEngine {
         decision
     }
 }
+`,
+    },
+    {
+      path: 'src/engine/mod.rs',
+      language: 'rust',
+      summary: 'Déclaration des modules moteur (downloader, benchmark, power, containers, analytics)',
+      content: `pub mod analytics;
+pub mod benchmark;
+pub mod containers;
+pub mod downloader;
+pub mod power;
 `,
     },
     {
@@ -1046,13 +1203,20 @@ pub async fn run_hardware_benchmark(target_dir: &Path, probe_url: &str) -> Resul
       path: 'src/engine/power.rs',
       language: 'rust',
       summary: 'Anti-veille & anti-verrouillage natif Windows (Win32), macOS (caffeinate) et Linux (D-Bus ScreenSaver)',
-      content: `use std::process::{Child, Command};
+      content: `#[cfg(any(target_os = "macos", target_os = "linux"))]
+use std::process::{Child, Command};
 
 /// Garde système multiplateforme empêchant la mise en veille et le verrouillage écran à la demande.
 pub struct PowerGuard {
     active: bool,
     #[cfg(any(target_os = "macos", target_os = "linux"))]
     helper: Option<Child>,
+}
+
+impl Default for PowerGuard {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl PowerGuard {
@@ -1084,7 +1248,7 @@ impl PowerGuard {
     fn acquire(&mut self) {
         // ES_CONTINUOUS (0x80000000) | ES_SYSTEM_REQUIRED (0x00000001) | ES_DISPLAY_REQUIRED (0x00000002)
         #[link(name = "kernel32")]
-        extern "system" {
+        unsafe extern "system" {
             fn SetThreadExecutionState(es_flags: u32) -> u32;
         }
         unsafe {
@@ -1096,7 +1260,7 @@ impl PowerGuard {
     #[cfg(target_os = "windows")]
     fn release(&mut self) {
         #[link(name = "kernel32")]
-        extern "system" {
+        unsafe extern "system" {
             fn SetThreadExecutionState(es_flags: u32) -> u32;
         }
         unsafe {
@@ -1176,7 +1340,7 @@ pub fn load_container_file(path: &Path) -> Result<ParsedContainer, String> {
         .unwrap_or("txt")
         .to_lowercase();
 
-    let url_re = Regex::new(r#"(?i)https?://[^\s<>"']+"#).map_err(|e| e.to_string())?;
+    let url_re = Regex::new(r#"(?i)https?://[^\\s<>"']+"#).map_err(|e| e.to_string())?;
     let mut urls: Vec<String> = url_re.find_iter(&raw).map(|m| m.as_str().to_string()).collect();
 
     let mut package_name = None;
@@ -1272,6 +1436,13 @@ pub fn compute_annual_wrapped(entries: &[VolumeLogEntry], year: i32) -> AnnualWr
         peak_month_bytes,
     }
 }
+`,
+    },
+    {
+      path: 'src/ui/mod.rs',
+      language: 'rust',
+      summary: 'Déclaration du module interface graphique native egui',
+      content: `pub mod app;
 `,
     },
     {
@@ -1632,9 +1803,12 @@ export async function downloadRustProjectZip(
   for (const file of files) {
     root.file(file.path, file.content);
   }
-  // Embed real compiled multi-resolution Windows .ico (16..256px)
+  // Embed real compiled multi-resolution Windows .ico (16..256px) and SVG logo assets
   root.file('installer/rdownloader.ico', base64ToUint8Array(RDOWNLOADER_ICO_BASE64));
+  root.file('installer/rdownloader-logo.svg', RDOWNLOADER_LOGO_SVG);
   root.file('docs/favicon.ico', base64ToUint8Array(RDOWNLOADER_ICO_BASE64));
+  root.file('docs/rdownloader-logo.svg', RDOWNLOADER_LOGO_SVG);
+  root.file('docs/.nojekyll', '');
 
   const blob = await zip.generateAsync({ type: 'blob' });
   const url = URL.createObjectURL(blob);

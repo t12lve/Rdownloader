@@ -98,7 +98,7 @@ export const AnalyticsWrappedView: React.FC<AnalyticsWrappedViewProps> = ({
   const shareUrl =
     typeof window !== 'undefined' && window.location.origin.startsWith('http')
       ? window.location.origin
-      : 'https://rdownloader.app';
+      : 'https://t12lve.github.io/Rdownloader/';
 
   const shareLinks = useMemo(
     () => buildShareLinks(summary, shareUrl, customCaption),

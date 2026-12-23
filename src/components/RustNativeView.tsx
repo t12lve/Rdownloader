@@ -22,7 +22,7 @@ import type { HosterPlugin, OsPlatform, PackagizerRule } from '../core/types';
 import { buildRustProjectFiles, downloadRustProjectZip } from '../rustExport/rustProjectFiles';
 import { RDOWNLOADER_LOGO_SVG, RDownloaderLogo } from './RDownloaderLogo';
 
-const APP_ICON_IMG = '/src/assets/images/rdownloader_app_icon_1797966651680.jpg';
+const APP_ICON_IMG = `${import.meta.env?.BASE_URL ?? '/'}src/assets/images/rdownloader_app_icon_1797966651680.jpg`;
 
 interface RustNativeViewProps {
   t: TranslationDictionary;

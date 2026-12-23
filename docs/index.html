@@ -13,8 +13,12 @@
       property="og:description"
       content="Téléchargeur multi-segments natif Rust sans JVM. Installeur rapide et léger avec logo et désinstalleur Windows classique."
     />
-    <meta property="og:image" content="./hero-disc.jpg" />
+    <meta property="og:url" content="https://t12lve.github.io/Rdownloader/" />
+    <meta property="og:image" content="https://t12lve.github.io/Rdownloader/hero-disc.jpg" />
     <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="RDownloader — Natif Rust" />
+    <meta name="twitter:image" content="https://t12lve.github.io/Rdownloader/hero-disc.jpg" />
     <link rel="icon" type="image/x-icon" href="./favicon.ico" />
     <style>
       :root {
@@ -431,6 +435,15 @@
         margin: 0 auto;
       }
 
+      .site-footer a {
+        color: var(--color-graphite);
+        text-decoration: none;
+      }
+
+      .site-footer a:hover {
+        color: var(--color-carbon-black);
+      }
+
       @media (max-width: 768px) {
         .disc-viewport {
           height: min(44vh, 340px);
@@ -461,7 +474,7 @@
           class="disc-render"
           src="./hero-disc.jpg"
           alt="Disque métallique chromé RDownloader avec faisceaux laser orange Rust, reflets bleu cobalt et ambre doré"
-          width="1408"
+          width="1376"
           height="768"
           decoding="async"
         />
@@ -504,7 +517,9 @@
       <div class="hero-meta-cue">
         <span>Rust natif</span>
         <span aria-hidden="true">·</span>
-        <span>Program Files</span>
+        <a href="./app/">Démo Web</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://github.com/t12lve/Rdownloader/releases/latest">Releases</a>
         <span aria-hidden="true">·</span>
         <a href="#details">Spécifications</a>
       </div>
@@ -587,7 +602,12 @@
 
     <footer class="site-footer">
       <span>RDownloader v1.0.0 · Windows / Linux / macOS</span>
-      <span>MIT / Apache-2.0 · Prêt pour GitHub Pages</span>
+      <span>
+        MIT / Apache-2.0 ·
+        <a href="https://github.com/t12lve/Rdownloader">GitHub</a> ·
+        <a href="https://github.com/t12lve/Rdownloader/releases/latest">Releases</a> ·
+        <a href="./app/">Application Web</a>
+      </span>
     </footer>
 
     <script>

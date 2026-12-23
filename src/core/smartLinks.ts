@@ -122,6 +122,14 @@ export function detectHoster(urlStr: string, customRegistry?: HosterPlugin[]): H
   }
 }
 
+function safeDecodeURIComponent(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
 export function extractFilenameFromUrl(urlStr: string, hoster: HosterInfo): string {
   try {
     const parsed = new URL(urlStr);
@@ -130,7 +138,7 @@ export function extractFilenameFromUrl(urlStr: string, hoster: HosterInfo): stri
       parsed.searchParams.get('file') ||
       parsed.searchParams.get('name');
     if (queryFilename && queryFilename.trim().length > 0) {
-      return sanitizeFilename(decodeURIComponent(queryFilename));
+      return sanitizeFilename(safeDecodeURIComponent(queryFilename));
     }
 
     if (hoster.id === 'youtube' || hoster.id === 'youtu_be') {
@@ -140,12 +148,12 @@ export function extractFilenameFromUrl(urlStr: string, hoster: HosterInfo): stri
 
     const segments = parsed.pathname.split('/').filter(Boolean);
     if (segments.length > 0) {
-      const last = decodeURIComponent(segments[segments.length - 1]);
+      const last = safeDecodeURIComponent(segments[segments.length - 1]);
       if (last.includes('.') && last.length > 2) {
         return sanitizeFilename(last);
       }
       if (segments.length >= 2) {
-        return sanitizeFilename(`${segments[segments.length - 2]}_${last}.bin`);
+        return sanitizeFilename(`${safeDecodeURIComponent(segments[segments.length - 2])}_${last}.bin`);
       }
       return sanitizeFilename(`${last}.bin`);
     }

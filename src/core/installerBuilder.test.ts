@@ -7,6 +7,9 @@ import {
   buildWindowsPowerShellInstaller,
   base64ToUint8Array,
 } from './installerBuilder';
+import { BUILTIN_HOSTER_PLUGINS } from './hosterRegistry';
+import { DEFAULT_PACKAGIZER_RULES } from './seedData';
+import { buildRustProjectFiles } from '../rustExport/rustProjectFiles';
 import { RDOWNLOADER_ICO_BASE64 } from './installerIconData';
 
 test('NSIS installer targets Program Files, embeds logo .ico, and writes classic Windows uninstaller', () => {
@@ -29,6 +32,8 @@ test('PowerShell installer supports Program Files installation, logo icon, and c
   assert.ok(ps1.includes('Uninstall.cmd'));
   assert.ok(ps1.includes('Microsoft\\Windows\\CurrentVersion\\Uninstall'));
   assert.ok(ps1.includes('[switch]$Uninstall'));
+  assert.ok(ps1.includes('https://t12lve.github.io/Rdownloader/app/'));
+  assert.ok(!ps1.includes('https://rdownloader.app'));
 });
 
 test('Brand color charter pairs logo accent (#EA580C) with 2 strictly opposite colors (180° apart)', () => {
@@ -62,4 +67,30 @@ test('GitHub Pages HTML adheres to Desktop.fm tokens and RDownloader brand chart
   assert.ok(html.includes('#d99b06'));
   assert.ok(html.includes('RDownloader-Setup-Windows.zip'));
   assert.ok(html.includes('./hero-disc.jpg'));
+  assert.ok(html.includes('width="1376"'));
+  assert.ok(html.includes('https://t12lve.github.io/Rdownloader/'));
+});
+
+test('Exported Rust project includes all module declarations and Rust 2024 safe FFI syntax', () => {
+  const files = buildRustProjectFiles(BUILTIN_HOSTER_PLUGINS, DEFAULT_PACKAGIZER_RULES);
+  const paths = new Set(files.map((f) => f.path));
+  for (const required of [
+    'Cargo.toml',
+    'build.rs',
+    'src/main.rs',
+    'src/engine/mod.rs',
+    'src/linkgrabber/mod.rs',
+    'src/mcp/mod.rs',
+    'src/plugins/mod.rs',
+    'src/ui/mod.rs',
+    'assets/hosters_registry.json',
+    'assets/packagizer_rules.json',
+    'assets/locales.json',
+  ]) {
+    assert.ok(paths.has(required), `Missing required Rust project file: ${required}`);
+  }
+  const powerRs = files.find((f) => f.path === 'src/engine/power.rs')!;
+  assert.ok(powerRs.content.includes('unsafe extern "system"'));
+  const mcpRs = files.find((f) => f.path === 'src/mcp/server.rs')!;
+  assert.ok(mcpRs.content.includes('"rdownloader_test_packagizer" =>'));
 });

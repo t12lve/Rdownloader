@@ -66,7 +66,7 @@ if (Test-Path $LocalBin) {
   $LaunchTarget = $BinTarget
 } else {
   $LauncherCmd = Join-Path $InstallDir "RDownloader.cmd"
-  Set-Content -Path $LauncherCmd -Encoding ASCII -Value "@echo off`r`nstart `"`" `"https://rdownloader.app`"`r`n"
+  Set-Content -Path $LauncherCmd -Encoding ASCII -Value "@echo off`r`nstart `"`" `"https://t12lve.github.io/Rdownloader/app/`"`r`n"
   $LaunchTarget = $LauncherCmd
 }
 
