@@ -1756,7 +1756,7 @@ jobs:
     {
       path: 'docs/index.html',
       language: 'html',
-      summary: 'Landing page Hero Desktop.fm prête pour GitHub Pages (charte logo #EA580C + Cobalt/Ambre)',
+      summary: 'Landing page produit RDownloader prête pour GitHub Pages (capture réelle, comparatif et téléchargements multi-OS)',
       content: buildGitHubPagesHtml(RDOWNLOADER_VERSION),
     },
     {

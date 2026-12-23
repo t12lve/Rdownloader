@@ -64,7 +64,7 @@ npm run build    # Build de production dans dist/
 ├── Cargo.toml                 # Workspace Cargo racine
 ├── native/                    # Application native Rust (eframe/egui, tokio, reqwest, MCP stdio)
 ├── src/                       # Application Web interactive React + TypeScript + Tailwind CSS
-├── docs/                      # Landing page statique GitHub Pages (Desktop.fm)
+├── docs/                      # Landing page statique GitHub Pages
 ├── installer/                 # Kit d'installation Windows (NSIS .nsi, PowerShell, .ico)
 └── .github/workflows/         # CI, déploiement GitHub Pages et releases multiplateformes
 ```

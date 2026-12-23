@@ -99,6 +99,13 @@ async function main(): Promise<void> {
   writeFileEnsureDir('public/docs/rdownloader-logo.svg', logoSvg);
   writeFileEnsureDir('public/docs/favicon.ico', icoBytes);
 
+  for (const imgName of ['app-preview.png', 'app-preview.webp']) {
+    const srcImg = path.join(ROOT, 'docs', imgName);
+    if (fs.existsSync(srcImg)) {
+      writeFileEnsureDir(path.join('public/docs', imgName), fs.readFileSync(srcImg));
+    }
+  }
+
   // 5. Synchronize GitHub Actions workflows
   writeFileEnsureDir('.github/workflows/deploy-pages.yml', buildGitHubActionsPagesYml());
   writeFileEnsureDir('.github/workflows/release-installer.yml', buildGitHubActionsReleaseYml());

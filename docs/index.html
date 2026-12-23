@@ -3,56 +3,70 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>RDownloader — Gestionnaire de téléchargements natif Rust</title>
+    <title>RDownloader — Gestionnaire de téléchargements natif en Rust</title>
     <meta
       name="description"
-      content="RDownloader — Alternative native Rust à JDownloader pour Windows, Linux et macOS. Installeur rapide et léger dans Program Files avec désinstalleur classique."
+      content="Téléchargez à plein débit sans Java ni publicité. RDownloader est un gestionnaire de téléchargements natif en Rust : collecteur intelligent, 149 hébergeurs, fusion de miroirs, conteneurs .dlc/.crawljob et serveur MCP."
     />
-    <meta property="og:title" content="RDownloader — Natif Rust" />
+    <meta property="og:title" content="RDownloader — Gestionnaire de téléchargements natif en Rust" />
     <meta
       property="og:description"
-      content="Téléchargeur multi-segments natif Rust sans JVM. Installeur rapide et léger avec logo et désinstalleur Windows classique."
+      content="L'alternative rapide, libre et sans JVM à JDownloader pour Windows, Linux et macOS."
     />
     <meta property="og:url" content="https://t12lve.github.io/Rdownloader/" />
-    <meta property="og:image" content="https://t12lve.github.io/Rdownloader/hero-disc.jpg" />
+    <meta property="og:image" content="https://t12lve.github.io/Rdownloader/app-preview.png" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="RDownloader — Natif Rust" />
-    <meta name="twitter:image" content="https://t12lve.github.io/Rdownloader/hero-disc.jpg" />
+    <meta name="twitter:title" content="RDownloader — Gestionnaire de téléchargements natif en Rust" />
+    <meta
+      name="twitter:description"
+      content="Téléchargements multi-segments, 149 hébergeurs, fusion de miroirs, conteneurs JDownloader et serveur MCP."
+    />
+    <meta name="twitter:image" content="https://t12lve.github.io/Rdownloader/app-preview.png" />
     <link rel="icon" type="image/x-icon" href="./favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
     <style>
       :root {
-        /* Desktop.fm Monochrome System */
-        --color-canvas-mist: #f1f2f3;
-        --color-carbon-black: #111111;
-        --color-pure-white: #ffffff;
-        --color-graphite: #2d2d2d;
-        --color-pale-stone: #dddddd;
-        --color-silver-mist: #b4b4b4;
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --surface-muted: #f1f5f9;
+        --border: #e2e8f0;
+        --border-strong: #cbd5e1;
 
-        /* RDownloader Logo-Derived Brand Polarity */
-        --color-logo-accent: #ea580c;
-        --color-pole-cobalt: #1d4ed8;
-        --color-pole-amber: #d99b06;
+        --ink: #0f172a;
+        --ink-muted: #475569;
+        --ink-subtle: #64748b;
 
-        /* Typography */
-        --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-        --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+        --accent: #ea580c;
+        --accent-btn: #c2410c;
+        --accent-btn-hover: #9a3412;
+        --accent-tint: #fff7ed;
+        --accent-border: #fed7aa;
 
-        /* Spacing & Radii */
-        --space-5: 5px;
-        --space-8: 8px;
-        --space-10: 10px;
-        --space-20: 20px;
-        --space-30: 30px;
+        --success: #15803d;
+        --success-tint: #f0fdf4;
+        --danger: #b91c1c;
 
-        --radius-default: 1.5px;
-        --radius-window-chrome: 13px;
-        --radius-buttons: 20px;
-        --radius-cards: 25px;
+        --code-bg: #0b0e14;
+        --code-surface: #131822;
+        --code-border: #1e2636;
+        --code-ink: #e2e8f0;
+        --code-muted: #94a3b8;
 
-        /* Elevation */
-        --shadow-window: 0 1px 3px rgba(17, 17, 17, 0.08), 0 4px 12px rgba(17, 17, 17, 0.06);
+        --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+        --shadow-frame: 0 24px 60px -18px rgba(15, 23, 42, 0.28), 0 4px 16px -4px rgba(15, 23, 42, 0.12);
+        --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05);
       }
 
       *,
@@ -63,394 +77,1047 @@
 
       html {
         scroll-behavior: smooth;
-        background: var(--color-canvas-mist);
-        color: var(--color-carbon-black);
+        background: var(--bg);
+        color: var(--ink);
       }
 
       body {
         margin: 0;
         font-family: var(--font-sans);
-        font-weight: 700;
-        line-height: 1.25;
-        background: var(--color-canvas-mist);
-        color: var(--color-carbon-black);
+        font-size: 16px;
+        line-height: 1.6;
+        color: var(--ink);
+        background: var(--bg);
         -webkit-font-smoothing: antialiased;
-        overflow-x: hidden;
+        overflow-x: clip;
       }
 
-      /* ─── HERO RENDER STAGE (Full-bleed Desktop.fm single-screen composition) ─── */
-      .hero-stage {
-        min-height: 100svh;
-        width: 100%;
-        background: var(--color-canvas-mist);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        padding: var(--space-30) var(--space-20);
-        position: relative;
+      img {
+        max-width: 100%;
+        height: auto;
       }
 
-      .disc-viewport {
-        width: min(860px, 94vw);
-        height: min(56vh, 490px);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        position: relative;
-        perspective: 1100px;
+      a {
+        color: inherit;
       }
 
-      .disc-render {
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-        display: block;
-        user-select: none;
-        pointer-events: none;
-        /* Seamless edge feather into #F1F2F3 Canvas Mist — zero visible box border */
-        -webkit-mask-image: radial-gradient(ellipse 62% 70% at 50% 50%, #000 66%, transparent 98%);
-        mask-image: radial-gradient(ellipse 62% 70% at 50% 50%, #000 66%, transparent 98%);
-        transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
-        will-change: transform;
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
       }
 
-      /* ─── APP WINDOW CARD (25px radius, 10px padding, macOS traffic dots, 1 CTA) ─── */
-      .window-card {
-        margin-top: var(--space-30);
-        width: 248px;
-        background: var(--color-pure-white);
-        border-radius: var(--radius-cards);
-        padding: var(--space-10);
-        box-shadow: var(--shadow-window);
-        display: flex;
-        flex-direction: column;
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
       }
 
-      .window-titlebar {
+      .skip-link {
+        position: absolute;
+        left: 16px;
+        top: -64px;
+        background: var(--ink);
+        color: #ffffff;
+        padding: 10px 16px;
+        border-radius: var(--radius-sm);
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        z-index: 100;
+      }
+
+      .skip-link:focus {
+        top: 12px;
+      }
+
+      .container {
+        width: min(1120px, 100% - 40px);
+        margin-inline: auto;
+      }
+
+      /* ─── HEADER & NAVIGATION ─── */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: rgba(248, 250, 252, 0.9);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .header-inner {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 4px 8px 10px 8px;
-        border-bottom: 2px solid var(--color-pale-stone);
+        gap: 20px;
+        min-height: 64px;
       }
 
-      .traffic-lights {
+      .brand-link {
         display: inline-flex;
         align-items: center;
-        gap: 5px;
-      }
-
-      .traffic-dot {
-        width: 6px;
-        height: 6px;
-        border-radius: var(--radius-default);
-        display: inline-block;
-      }
-
-      .traffic-dot.muted {
-        background: var(--color-silver-mist);
-      }
-
-      .traffic-dot.dark {
-        background: var(--color-graphite);
-      }
-
-      .window-serial {
-        font-family: var(--font-mono);
-        font-size: 12px;
+        gap: 10px;
+        text-decoration: none;
+        font-family: var(--font-display);
+        font-size: 17px;
         font-weight: 800;
-        line-height: 1.25;
-        color: var(--color-graphite);
-        letter-spacing: 0;
+        letter-spacing: -0.025em;
+        color: var(--ink);
+        white-space: nowrap;
       }
 
-      .window-body {
-        padding: 18px 10px 10px 10px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 16px;
-      }
-
-      .brand-lockup {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-      }
-
-      .brand-logo {
+      .brand-link img {
         width: 26px;
         height: 26px;
         display: block;
-        flex-shrink: 0;
       }
 
-      .brand-wordmark {
-        margin: 0;
-        font-size: 28px;
-        font-weight: 800;
-        line-height: 1.25;
-        letter-spacing: -0.036em;
-        color: var(--color-carbon-black);
-        white-space: nowrap;
-      }
-
-      .cta-button {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 5px;
-        background: var(--color-carbon-black);
-        color: var(--color-pure-white);
-        text-decoration: none;
-        font-family: var(--font-sans);
-        font-size: 12px;
-        font-weight: 800;
-        line-height: 1.25;
-        letter-spacing: 0;
-        padding: 10px 20px;
-        border-radius: var(--radius-buttons);
-        border: 0;
-        cursor: pointer;
-        white-space: nowrap;
-        transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
-      }
-
-      .cta-button:hover {
-        transform: translateY(-1px);
-      }
-
-      .cta-button:focus-visible {
-        outline: 2px solid var(--color-logo-accent);
-        outline-offset: 3px;
-      }
-
-      .cta-chevron {
-        font-size: 12px;
-        font-weight: 800;
-        line-height: 1;
-        margin-left: 2px;
-      }
-
-      .hero-meta-cue {
-        margin-top: var(--space-20);
-        font-family: var(--font-mono);
-        font-size: 12px;
-        font-weight: 800;
-        color: var(--color-graphite);
+      .nav-links {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 24px;
       }
 
-      .hero-meta-cue a {
-        color: var(--color-graphite);
+      .nav-links a {
         text-decoration: none;
-      }
-
-      .hero-meta-cue a:hover {
-        color: var(--color-carbon-black);
-      }
-
-      /* ─── BELOW-THE-FOLD ARCHITECTURAL SPEC SHEET (Quiet Desktop.fm Dossier) ─── */
-      .spec-sheet {
-        width: 100%;
-        border-top: 2px solid var(--color-pale-stone);
-        padding: 64px 20px 56px 20px;
-      }
-
-      .spec-inner {
-        max-width: 920px;
-        margin: 0 auto;
-        display: flex;
-        flex-direction: column;
-        gap: 48px;
-      }
-
-      .spec-header {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 16px;
-        padding-bottom: 16px;
-        border-bottom: 2px solid var(--color-pale-stone);
-      }
-
-      .spec-title {
-        margin: 0;
-        font-size: 28px;
-        font-weight: 800;
-        letter-spacing: -0.036em;
-        line-height: 1.25;
-        color: var(--color-carbon-black);
-      }
-
-      .spec-serial {
-        font-family: var(--font-mono);
-        font-size: 12px;
-        font-weight: 800;
-        color: var(--color-graphite);
-      }
-
-      .spec-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 30px;
-      }
-
-      .spec-item {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
-
-      .spec-label {
-        font-family: var(--font-mono);
-        font-size: 12px;
-        font-weight: 800;
-        color: var(--color-graphite);
-      }
-
-      .spec-value {
-        margin: 0;
-        font-size: 18px;
-        font-weight: 800;
-        letter-spacing: -0.016em;
-        color: var(--color-carbon-black);
-      }
-
-      .spec-copy {
-        margin: 0;
         font-size: 14px;
         font-weight: 500;
-        line-height: 1.45;
-        color: var(--color-graphite);
+        color: var(--ink-muted);
+        transition: color 140ms ease;
       }
 
-      /* ─── LOGO-DERIVED CHROMATIC CHARTER (Accent + 2 Opposite Poles 180°) ─── */
-      .charter-row {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 20px;
+      .nav-links a:hover {
+        color: var(--ink);
       }
 
-      .swatch-block {
-        background: var(--color-pure-white);
-        border-radius: var(--radius-window-chrome);
-        padding: 16px;
-        box-shadow: var(--shadow-window);
+      .nav-actions {
         display: flex;
-        flex-direction: column;
+        align-items: center;
         gap: 10px;
       }
 
-      .swatch-bar {
-        height: 10px;
-        width: 100%;
-        border-radius: var(--radius-default);
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-family: var(--font-sans);
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.2;
+        text-decoration: none;
+        padding: 12px 20px;
+        border-radius: var(--radius-md);
+        border: 1px solid transparent;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
       }
 
-      .swatch-head {
+      .btn-sm {
+        font-size: 13.5px;
+        padding: 8px 14px;
+        border-radius: var(--radius-sm);
+      }
+
+      .btn-primary {
+        background: var(--accent-btn);
+        color: #ffffff;
+      }
+
+      .btn-primary:hover {
+        background: var(--accent-btn-hover);
+        transform: translateY(-1px);
+      }
+
+      .btn-secondary {
+        background: var(--surface);
+        color: var(--ink);
+        border-color: var(--border-strong);
+      }
+
+      .btn-secondary:hover {
+        background: var(--surface-muted);
+        border-color: var(--ink-subtle);
+      }
+
+      /* ─── HERO ─── */
+      .hero {
+        padding-block: 64px 56px;
+      }
+
+      .hero-copy {
+        max-width: 780px;
+        margin-inline: auto;
+        text-align: center;
+      }
+
+      .hero-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(2.15rem, 4.6vw, 3.35rem);
+        font-weight: 800;
+        line-height: 1.09;
+        letter-spacing: -0.035em;
+        color: var(--ink);
+        text-wrap: balance;
+      }
+
+      .hero-lead {
+        margin: 20px auto 0;
+        max-width: 660px;
+        font-size: clamp(1rem, 1.5vw, 1.125rem);
+        line-height: 1.62;
+        color: var(--ink-muted);
+        text-wrap: pretty;
+      }
+
+      .hero-cta-row {
+        margin-top: 28px;
         display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+      }
+
+      .hero-meta {
+        margin: 16px 0 0;
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        color: var(--ink-subtle);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 8px 14px;
+      }
+
+      .hero-meta a {
+        color: var(--ink-muted);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      .hero-meta a:hover {
+        color: var(--ink);
+      }
+
+      .app-showcase {
+        margin: 44px auto 0;
+        max-width: 1080px;
+      }
+
+      .app-frame {
+        border-radius: var(--radius-lg);
+        background: var(--code-bg);
+        border: 1px solid #1f2937;
+        box-shadow: var(--shadow-frame);
+        overflow: hidden;
+      }
+
+      .app-frame-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 16px;
+        background: #111622;
+        border-bottom: 1px solid #1e2636;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--code-muted);
+      }
+
+      .app-frame-title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        min-width: 0;
+      }
+
+      .app-frame-dots {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .app-frame-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #2b3548;
+      }
+
+      .app-frame picture,
+      .app-frame img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .app-caption {
+        margin-top: 14px;
+        text-align: center;
+        font-size: 13.5px;
+        color: var(--ink-subtle);
+      }
+
+      /* ─── PROOF METRICS STRIP ─── */
+      .metrics-section {
+        border-block: 1px solid var(--border);
+        background: var(--surface);
+      }
+
+      .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .metric-item {
+        padding: 26px 24px;
+        border-right: 1px solid var(--border);
+      }
+
+      .metric-item:first-child {
+        padding-left: 0;
+      }
+
+      .metric-item:last-child {
+        padding-right: 0;
+        border-right: 0;
+      }
+
+      .metric-value {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        color: var(--ink);
+      }
+
+      .metric-desc {
+        margin: 6px 0 0;
+        font-size: 13.5px;
+        line-height: 1.45;
+        color: var(--ink-muted);
+      }
+
+      /* ─── SECTION HEADERS ─── */
+      .section {
+        padding-block: 76px;
+      }
+
+      .section-alt {
+        background: var(--surface);
+        border-block: 1px solid var(--border);
+      }
+
+      .section-head {
+        max-width: 680px;
+        margin-bottom: 40px;
+      }
+
+      .section-kicker {
+        margin: 0 0 8px;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--accent-btn);
+      }
+
+      .section-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(1.6rem, 3vw, 2.2rem);
+        font-weight: 800;
+        line-height: 1.16;
+        letter-spacing: -0.03em;
+        color: var(--ink);
+        text-wrap: balance;
+      }
+
+      .section-lead {
+        margin: 12px 0 0;
+        font-size: 16px;
+        color: var(--ink-muted);
+      }
+
+      /* ─── FEATURES EDITORIAL GRID ─── */
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        border-top: 1px solid var(--border);
+      }
+
+      .feature-item {
+        padding: 28px 28px 28px 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .feature-item:nth-child(even) {
+        padding-left: 32px;
+        padding-right: 0;
+        border-left: 1px solid var(--border);
+      }
+
+      .feature-num {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--accent-btn);
+        margin-bottom: 8px;
+      }
+
+      .feature-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        color: var(--ink);
+      }
+
+      .feature-copy {
+        margin: 8px 0 0;
+        font-size: 14.5px;
+        line-height: 1.6;
+        color: var(--ink-muted);
+      }
+
+      .feature-copy code {
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        background: var(--surface-muted);
+        padding: 1px 5px;
+        border-radius: 4px;
+        color: var(--ink);
+      }
+
+      /* ─── INTERACTIVE LINKGRABBER BEFORE / AFTER ─── */
+      .demo-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .scenario-group {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .scenario-btn {
+        font-family: var(--font-sans);
+        font-size: 13.5px;
+        font-weight: 600;
+        padding: 8px 14px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-strong);
+        background: var(--surface);
+        color: var(--ink-muted);
+        cursor: pointer;
+        transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+      }
+
+      .scenario-btn:hover {
+        color: var(--ink);
+        border-color: var(--ink-subtle);
+      }
+
+      .scenario-btn[aria-pressed='true'] {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: #ffffff;
+      }
+
+      .pipeline-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+        gap: 20px;
+        align-items: stretch;
+      }
+
+      .pipeline-card {
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+        background: var(--bg);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .pipeline-card-dark {
+        background: var(--code-bg);
+        border-color: var(--code-border);
+        color: var(--code-ink);
+      }
+
+      .pipeline-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink-muted);
+      }
+
+      .pipeline-card-dark .pipeline-head {
+        border-bottom-color: var(--code-border);
+        color: var(--code-muted);
+        background: var(--code-surface);
+      }
+
+      .raw-pre {
+        margin: 0;
+        padding: 18px 16px;
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        line-height: 1.7;
+        color: var(--code-ink);
+        overflow-x: auto;
+        white-space: pre-wrap;
+        word-break: break-all;
+        flex: 1;
+      }
+
+      .parsed-body {
+        padding: 18px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        flex: 1;
+        background: var(--surface);
+      }
+
+      .parsed-pkg-head {
+        display: flex;
+        flex-wrap: wrap;
         align-items: baseline;
         justify-content: space-between;
         gap: 8px;
       }
 
-      .swatch-name {
-        font-size: 16px;
-        font-weight: 800;
-        letter-spacing: -0.016em;
-        color: var(--color-carbon-black);
-      }
-
-      .swatch-hex {
-        font-family: var(--font-mono);
-        font-size: 12px;
-        font-weight: 800;
-        color: var(--color-graphite);
-      }
-
-      .swatch-role {
+      .parsed-pkg-name {
         margin: 0;
-        font-size: 12px;
-        font-weight: 500;
-        line-height: 1.35;
-        color: var(--color-graphite);
+        font-family: var(--font-display);
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--ink);
       }
 
-      /* ─── QUICK INSTALL COMMAND STRIP ─── */
-      .cmd-bar {
-        background: var(--color-pure-white);
-        border-radius: var(--radius-window-chrome);
-        padding: 14px 16px;
-        box-shadow: var(--shadow-window);
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-      }
-
-      .cmd-code {
+      .parsed-route {
         font-family: var(--font-mono);
         font-size: 12px;
-        font-weight: 800;
-        color: var(--color-carbon-black);
-        overflow-x: auto;
+        color: var(--accent-btn);
+        background: var(--accent-tint);
+        border: 1px solid var(--accent-border);
+        padding: 2px 8px;
+        border-radius: 4px;
       }
 
-      .cmd-copy {
-        background: var(--color-canvas-mist);
-        color: var(--color-carbon-black);
-        border: 0;
-        border-radius: var(--radius-default);
-        padding: 8px 12px;
-        font-family: var(--font-sans);
-        font-size: 12px;
-        font-weight: 800;
-        cursor: pointer;
-        white-space: nowrap;
+      .parsed-files {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
       }
 
-      .cmd-copy:hover {
-        background: var(--color-pale-stone);
-      }
-
-      .site-footer {
-        border-top: 2px solid var(--color-pale-stone);
-        padding: 24px 20px;
-        font-size: 12px;
-        font-weight: 700;
-        color: var(--color-graphite);
+      .parsed-file {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
-        max-width: 960px;
-        margin: 0 auto;
+        gap: 8px;
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        background: var(--bg);
+        font-size: 13.5px;
       }
 
-      .site-footer a {
-        color: var(--color-graphite);
-        text-decoration: none;
+      .parsed-file-name {
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--ink);
       }
 
-      .site-footer a:hover {
-        color: var(--color-carbon-black);
+      .parsed-file-meta {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--ink-muted);
       }
 
-      @media (max-width: 768px) {
-        .disc-viewport {
-          height: min(44vh, 340px);
+      .parsed-summary {
+        margin: 0;
+        padding-top: 10px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--success);
+      }
+
+      /* ─── COMPARISON TABLE (Responsive @container pattern) ─── */
+      .table-wrap {
+        container-type: inline-size;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        overflow-x: auto;
+        box-shadow: var(--shadow-card);
+      }
+
+      .compare-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 14.5px;
+      }
+
+      .compare-table th,
+      .compare-table td {
+        padding: 15px 18px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+
+      .compare-table tbody tr:last-child th,
+      .compare-table tbody tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .compare-table thead th {
+        font-family: var(--font-display);
+        font-size: 13.5px;
+        font-weight: 700;
+        background: var(--surface-muted);
+        color: var(--ink);
+      }
+
+      .compare-table thead th.col-rd {
+        color: var(--accent-btn);
+      }
+
+      .compare-table tbody th {
+        font-weight: 600;
+        color: var(--ink);
+        width: 26%;
+      }
+
+      .compare-table td.cell-rd {
+        font-weight: 500;
+        color: var(--ink);
+        background: rgba(255, 247, 237, 0.45);
+      }
+
+      .compare-table td.cell-jd {
+        color: var(--ink-muted);
+      }
+
+      @container (width < 640px) {
+        .compare-table thead {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip: rect(0, 0, 0, 0);
         }
-        .spec-grid,
-        .charter-row {
+
+        .compare-table,
+        .compare-table tbody,
+        .compare-table tr,
+        .compare-table th,
+        .compare-table td {
+          display: block;
+          width: 100%;
+        }
+
+        .compare-table tbody tr {
+          padding: 14px 16px;
+          border-bottom: 1px solid var(--border);
+        }
+
+        .compare-table tbody tr:last-child {
+          border-bottom: 0;
+        }
+
+        .compare-table tbody th {
+          width: 100%;
+          padding: 0 0 8px;
+          border-bottom: 0;
+          font-family: var(--font-display);
+          font-size: 15px;
+        }
+
+        .compare-table td {
+          padding: 6px 0;
+          border-bottom: 0;
+          background: transparent;
+        }
+
+        .compare-table td.cell-rd {
+          background: transparent;
+        }
+
+        .compare-table td::before {
+          content: attr(data-label) ' : ';
+          font-family: var(--font-mono);
+          font-size: 12px;
+          font-weight: 600;
+          color: var(--ink-subtle);
+        }
+
+        .compare-table td.cell-rd::before {
+          color: var(--accent-btn);
+        }
+      }
+
+      /* ─── MULTI-PLATFORM DOWNLOAD TABS ─── */
+      .download-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+        overflow: hidden;
+      }
+
+      .tablist {
+        display: flex;
+        flex-wrap: wrap;
+        border-bottom: 1px solid var(--border);
+        background: var(--bg);
+        padding-inline: 12px;
+      }
+
+      .tab-btn {
+        appearance: none;
+        background: transparent;
+        border: 0;
+        border-block-end: 2px solid transparent;
+        margin-bottom: -1px;
+        padding: 15px 18px;
+        font-family: var(--font-display);
+        font-size: 14.5px;
+        font-weight: 600;
+        color: var(--ink-muted);
+        cursor: pointer;
+        transition: color 140ms ease, border-color 140ms ease;
+      }
+
+      .tab-btn:hover {
+        color: var(--ink);
+      }
+
+      .tab-btn[aria-selected='true'] {
+        color: var(--ink);
+        font-weight: 700;
+        border-block-end-color: var(--accent);
+      }
+
+      .tab-panel {
+        padding: 0;
+      }
+
+      .tab-panel-inner {
+        padding: 28px;
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        gap: 28px;
+        align-items: start;
+      }
+
+      .dl-heading {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .dl-copy {
+        margin: 8px 0 0;
+        font-size: 14.5px;
+        color: var(--ink-muted);
+      }
+
+      .dl-list {
+        margin: 16px 0 0;
+        padding-left: 18px;
+        font-size: 14px;
+        color: var(--ink-muted);
+      }
+
+      .dl-list li + li {
+        margin-top: 6px;
+      }
+
+      .dl-actions {
+        margin-top: 22px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .cmd-box {
+        background: var(--code-bg);
+        border: 1px solid var(--code-border);
+        border-radius: var(--radius-md);
+        padding: 16px;
+        color: var(--code-ink);
+      }
+
+      .cmd-box-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .cmd-box-label {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        color: var(--code-muted);
+      }
+
+      .copy-btn {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        background: #1e293b;
+        color: #f8fafc;
+        border: 1px solid #334155;
+        border-radius: 5px;
+        padding: 5px 10px;
+        cursor: pointer;
+      }
+
+      .copy-btn:hover {
+        background: #334155;
+      }
+
+      .cmd-box pre {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        line-height: 1.6;
+        overflow-x: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      /* ─── FAQ NATIVE ACCORDION ─── */
+      .faq-list {
+        border-top: 1px solid var(--border);
+        max-width: 820px;
+      }
+
+      .faq-item {
+        border-bottom: 1px solid var(--border);
+      }
+
+      .faq-item summary {
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 20px 0;
+        font-family: var(--font-display);
+        font-size: 16.5px;
+        font-weight: 700;
+        color: var(--ink);
+        cursor: pointer;
+      }
+
+      .faq-item summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .faq-item summary::after {
+        content: '+';
+        font-family: var(--font-mono);
+        font-size: 20px;
+        font-weight: 500;
+        color: var(--ink-subtle);
+        flex-shrink: 0;
+      }
+
+      .faq-item[open] summary::after {
+        content: '−';
+        color: var(--accent-btn);
+      }
+
+      .faq-answer {
+        margin: 0 0 20px;
+        font-size: 15px;
+        line-height: 1.65;
+        color: var(--ink-muted);
+      }
+
+      .faq-answer code {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        background: var(--surface-muted);
+        padding: 1px 5px;
+        border-radius: 4px;
+        color: var(--ink);
+      }
+
+      /* ─── FOOTER ─── */
+      .site-footer {
+        border-top: 1px solid var(--border);
+        background: var(--surface);
+        padding-block: 28px;
+      }
+
+      .footer-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        font-size: 13.5px;
+        color: var(--ink-muted);
+      }
+
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+      }
+
+      .footer-links a {
+        text-decoration: none;
+        color: var(--ink-muted);
+      }
+
+      .footer-links a:hover {
+        color: var(--ink);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      /* ─── RESPONSIVE ─── */
+      @media (max-width: 900px) {
+        .metrics-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .metric-item:nth-child(odd) {
+          padding-left: 0;
+        }
+
+        .metric-item:nth-child(even) {
+          padding-right: 0;
+          border-right: 0;
+        }
+
+        .metric-item:nth-child(1),
+        .metric-item:nth-child(2) {
+          border-bottom: 1px solid var(--border);
+        }
+
+        .pipeline-grid,
+        .tab-panel-inner {
           grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .nav-links {
+          display: none;
+        }
+
+        .hero {
+          padding-block: 44px 40px;
+        }
+
+        .section {
+          padding-block: 54px;
+        }
+
+        .features-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .feature-item,
+        .feature-item:nth-child(even) {
+          padding: 22px 0;
+          border-left: 0;
+        }
+
+        .metrics-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .metric-item,
+        .metric-item:nth-child(odd),
+        .metric-item:nth-child(even) {
+          border-right: 0;
+          border-bottom: 1px solid var(--border);
+          padding: 20px 0;
+        }
+
+        .metric-item:last-child {
+          border-bottom: 0;
+        }
+
+        .tab-panel-inner {
+          padding: 20px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .container {
+          width: calc(100% - 28px);
+        }
+
+        .header-inner {
+          gap: 10px;
+        }
+
+        .brand-link {
+          font-size: 15.5px;
+          gap: 7px;
+        }
+
+        .brand-link img {
+          width: 22px;
+          height: 22px;
+        }
+
+        .nav-actions {
+          gap: 6px;
+        }
+
+        .btn-sm {
+          font-size: 12.5px;
+          padding: 7px 11px;
         }
       }
 
@@ -458,188 +1125,736 @@
         html {
           scroll-behavior: auto;
         }
-        .disc-render,
-        .cta-button {
+
+        .btn {
           transition: none;
+        }
+
+        .btn-primary:hover {
+          transform: none;
         }
       }
     </style>
   </head>
   <body>
-    <!-- HERO RENDER STAGE — Pure Desktop.fm composition -->
-    <main class="hero-stage">
-      <div class="disc-viewport" aria-label="Disque optique chromé RDownloader 3D">
-        <img
-          id="hero-disc"
-          class="disc-render"
-          src="./hero-disc.jpg"
-          alt="Disque métallique chromé RDownloader avec faisceaux laser orange Rust, reflets bleu cobalt et ambre doré"
-          width="1376"
-          height="768"
-          decoding="async"
-        />
-      </div>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
 
-      <!-- Single Elevated App Window Card (25px radius, macOS traffic dots, 1 Carbon Black CTA) -->
-      <section class="window-card" aria-label="Télécharger RDownloader">
-        <div class="window-titlebar">
-          <div class="traffic-lights" aria-hidden="true">
-            <span class="traffic-dot muted"></span>
-            <span class="traffic-dot dark"></span>
-            <span class="traffic-dot dark"></span>
-          </div>
-          <span class="window-serial">v1.0.0</span>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-link" href="#">
+          <img src="./rdownloader-logo.svg" alt="" width="26" height="26" />
+          <span>RDownloader</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Navigation principale">
+          <a href="#fonctionnalites">Fonctionnalités</a>
+          <a href="#exemple">Collecteur</a>
+          <a href="#comparatif">vs JDownloader</a>
+          <a href="#telecharger">Télécharger</a>
+          <a href="https://github.com/t12lve/Rdownloader">GitHub</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a class="btn btn-secondary btn-sm" href="./app/">Démo Web</a>
+          <a class="btn btn-primary btn-sm" href="#telecharger">Installer</a>
         </div>
+      </div>
+    </header>
 
-        <div class="window-body">
-          <div class="brand-lockup">
-            <img
-              class="brand-logo"
-              src="./rdownloader-logo.svg"
-              alt=""
-              width="26"
-              height="26"
-            />
-            <h1 class="brand-wordmark">RDownloader</h1>
+    <main id="contenu">
+      <!-- HERO -->
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="container">
+          <div class="hero-copy">
+            <h1 id="hero-title" class="hero-title">
+              Téléchargez à plein débit. Sans Java, sans pub, sans lourdeur.
+            </h1>
+            <p class="hero-lead">
+              RDownloader est un gestionnaire de téléchargements natif écrit en Rust pour Windows, Linux et macOS.
+              Collez vos liens en vrac ou ouvrez un fichier <code>.dlc</code> : il nettoie les traqueurs, fusionne les
+              miroirs de secours, télécharge en parallèle sur plusieurs segments et extrait vos archives tout seul.
+            </p>
+            <div class="hero-cta-row">
+              <a
+                class="btn btn-primary"
+                href="./RDownloader-Setup-Windows.zip"
+                download="RDownloader-Setup-Windows.zip"
+              >
+                Télécharger pour Windows (x64)
+              </a>
+              <a class="btn btn-secondary" href="./app/">
+                Tester la démo interactive →
+              </a>
+            </div>
+            <p class="hero-meta">
+              <span>v1.0.0</span>
+              <span>·</span>
+              <span>Gratuit &amp; Open Source (MIT / Apache-2.0)</span>
+              <span>·</span>
+              <a href="#telecharger">Linux &amp; macOS</a>
+              <span>·</span>
+              <a href="https://github.com/t12lve/Rdownloader/releases/latest">Notes de version</a>
+            </p>
           </div>
 
-          <a
-            class="cta-button"
-            href="./RDownloader-Setup-Windows.zip"
-            download="RDownloader-Setup-Windows.zip"
-          >
-            <span>Installer · Win x64</span>
-            <span class="cta-chevron" aria-hidden="true">›</span>
-          </a>
+          <figure class="app-showcase">
+            <div class="app-frame">
+              <div class="app-frame-bar" aria-hidden="true">
+                <span class="app-frame-dots">
+                  <span class="app-frame-dot"></span>
+                  <span class="app-frame-dot"></span>
+                  <span class="app-frame-dot"></span>
+                </span>
+                <span class="app-frame-title">rdownloader — Téléchargements actifs · 149 hébergeurs</span>
+                <span>v1.0.0</span>
+              </div>
+              <picture>
+                <source srcset="./app-preview.webp" type="image/webp" />
+                <img
+                  src="./app-preview.png"
+                  alt="Capture réelle de l'interface RDownloader téléchargeant Ubuntu 26.04 ISO sur 8 segments et Blender 4.4 Assets sur 1Fichier à 42,7 Mo/s avec vérification SHA-256 et extraction automatique."
+                  width="1440"
+                  height="860"
+                  fetchpriority="high"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+            <figcaption class="app-caption">
+              Interface réelle de RDownloader : téléchargements multi-segments en parallèle, miroirs de secours,
+              détection presse-papiers et règles Packagizer actives.
+            </figcaption>
+          </figure>
         </div>
       </section>
 
-      <div class="hero-meta-cue">
-        <span>Rust natif</span>
-        <span aria-hidden="true">·</span>
-        <a href="./app/">Démo Web</a>
-        <span aria-hidden="true">·</span>
-        <a href="https://github.com/t12lve/Rdownloader/releases/latest">Releases</a>
-        <span aria-hidden="true">·</span>
-        <a href="#details">Spécifications</a>
-      </div>
+      <!-- KEY NUMBERS -->
+      <section class="metrics-section" aria-label="Repères techniques">
+        <div class="container">
+          <div class="metrics-grid">
+            <div class="metric-item">
+              <p class="metric-value">0 Mo de JVM</p>
+              <p class="metric-desc">Binaire Rust natif. Démarre instantanément sans Java, sans pub et sans installeur sponsorisé.</p>
+            </div>
+            <div class="metric-item">
+              <p class="metric-value">149 hébergeurs</p>
+              <p class="metric-desc">1Fichier, Gofile, MEGA, Pixeldrain, Real-Debrid, Hugging Face, GitHub Releases et import de domaines.</p>
+            </div>
+            <div class="metric-item">
+              <p class="metric-value">Multi-segments</p>
+              <p class="metric-desc">Connexions HTTP Range parallèles par fichier, contrôle de bande passante et bascule auto sur miroir.</p>
+            </div>
+            <div class="metric-item">
+              <p class="metric-value">20 langues &amp; MCP</p>
+              <p class="metric-desc">Interface traduite (dont RTL complet) et serveur MCP intégré pour piloter la file depuis un assistant IA.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WHAT IT ACTUALLY DOES -->
+      <section id="fonctionnalites" class="section" aria-labelledby="features-heading">
+        <div class="container">
+          <div class="section-head">
+            <p class="section-kicker">Ce que fait le logiciel</p>
+            <h2 id="features-heading" class="section-title">
+              Conçu pour récupérer des fichiers vite, proprement et sans surveillance.
+            </h2>
+            <p class="section-lead">
+              Tout ce qui fait la force d'un gestionnaire de téléchargements avancé, débarrassé de la lourdeur Java et
+              des fenêtres parasites.
+            </p>
+          </div>
+
+          <div class="features-grid">
+            <article class="feature-item">
+              <span class="feature-num">01</span>
+              <h3 class="feature-title">Collecteur de liens intelligent</h3>
+              <p class="feature-copy">
+                Copiez un message entier de forum ou une page HTML : RDownloader extrait les URLs valides, supprime les
+                paramètres de pistage (<code>utm_*</code>, <code>fbclid</code>, <code>gclid</code>), retire les doublons
+                et rassemble les archives découpées (<code>.part1.rar</code>, <code>.7z.001</code>) en un seul paquet.
+              </p>
+            </article>
+
+            <article class="feature-item">
+              <span class="feature-num">02</span>
+              <h3 class="feature-title">Fusion automatique des miroirs</h3>
+              <p class="feature-copy">
+                Le même fichier est proposé sur 1Fichier et sur Gofile ? RDownloader les fusionne sur une seule ligne. Si
+                un hébergeur coupe la connexion ou atteint son quota, le téléchargement bascule tout seul sur le miroir
+                de secours.
+              </p>
+            </article>
+
+            <article class="feature-item">
+              <span class="feature-num">03</span>
+              <h3 class="feature-title">Moteur HTTP Range, SHA-256 &amp; anti-veille</h3>
+              <p class="feature-copy">
+                Chaque transfert est découpé en segments parallèles calibrés sur votre disque et votre connexion grâce au
+                benchmark intégré (profils <em>Discret</em>, <em>Moyen</em> ou <em>Max</em>). L'anti-veille natif
+                empêche Windows, Linux ou macOS de couper un gros transfert nocturne.
+              </p>
+            </article>
+
+            <article class="feature-item">
+              <span class="feature-num">04</span>
+              <h3 class="feature-title">Règles Packagizer &amp; extraction automatique</h3>
+              <p class="feature-copy">
+                Automatisez votre rangement : envoyez les images <code>.iso</code> dans un dossier système, donnez la
+                priorité haute aux releases GitHub, ignorez les fichiers <code>.nfo</code> inutiles et déclenchez
+                l'extraction des archives dès la fin du téléchargement.
+              </p>
+            </article>
+
+            <article class="feature-item">
+              <span class="feature-num">05</span>
+              <h3 class="feature-title">Compatibilité conteneurs JDownloader</h3>
+              <p class="feature-copy">
+                Importez et exportez vos listes <code>.dlc</code>, <code>.crawljob</code>, <code>.meta4</code>,
+                <code>.metalink</code>, <code>.ccf</code>, <code>.rsdf</code> et <code>.jdc</code>. Sous Windows,
+                l'installeur associe ces extensions automatiquement pour un double-clic direct.
+              </p>
+            </article>
+
+            <article class="feature-item">
+              <span class="feature-num">06</span>
+              <h3 class="feature-title">Serveur MCP &amp; statistiques de volume</h3>
+              <p class="feature-copy">
+                Lancez <code>rdownloader --mcp</code> pour exposer 7 outils JSON-RPC en <code>stdio</code> à Claude
+                Desktop, Cursor ou VS Code (ajout de liens, pause, limite de débit, test de règles). Suivez aussi vos
+                volumes téléchargés mois par mois avec export PNG.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE BEFORE / AFTER LINKGRABBER -->
+      <section id="exemple" class="section section-alt" aria-labelledby="demo-heading">
+        <div class="container">
+          <div class="section-head">
+            <p class="section-kicker">En pratique</p>
+            <h2 id="demo-heading" class="section-title">
+              Collez du texte en vrac. Obtenez un paquet propre et prêt à partir.
+            </h2>
+            <p class="section-lead">
+              Exemple réel du traitement effectué par le collecteur avant même le démarrage du premier octet.
+            </p>
+          </div>
+
+          <div class="demo-toolbar">
+            <div class="scenario-group" role="group" aria-label="Choisir un exemple de liens">
+              <button type="button" class="scenario-btn" data-scenario="archive" aria-pressed="true">
+                Archive multi-miroirs (.rar)
+              </button>
+              <button type="button" class="scenario-btn" data-scenario="iso" aria-pressed="false">
+                Image ISO + SHA-256
+              </button>
+            </div>
+            <a class="btn btn-secondary btn-sm" href="./app/">Essayer avec vos propres liens →</a>
+          </div>
+
+          <div class="pipeline-grid">
+            <div class="pipeline-card pipeline-card-dark">
+              <div class="pipeline-head">
+                <span>ENTRÉE PRESSE-PAPIERS (BRUTE)</span>
+                <span id="demo-in-count">6 lignes copiées</span>
+              </div>
+              <pre id="demo-raw" class="raw-pre">https://1fichier.com/?b44p1&amp;utm_source=forum&amp;fbclid=99a#top
+https://gofile.io/d/b44p1/Blender_4.4_Studio_Assets.part1.rar
+https://1fichier.com/?b44p1&amp;utm_source=forum
+https://1fichier.com/?b44p2&amp;utm_medium=share
+https://gofile.io/d/b44p2/Blender_4.4_Studio_Assets.part2.rar
+https://rapidgator.net/file/pub91/LISEZMOI_SPAM.nfo</pre>
+            </div>
+
+            <div class="pipeline-card">
+              <div class="pipeline-head">
+                <span>PAQUET GÉNÉRÉ PAR RDOWNLOADER</span>
+                <span id="demo-out-badge">Extraction auto · 6 segments</span>
+              </div>
+              <div class="parsed-body">
+                <div class="parsed-pkg-head">
+                  <h3 id="demo-pkg-name" class="parsed-pkg-name">Blender 4.4 Studio Assets</h3>
+                  <span id="demo-route" class="parsed-route">Dossier : Archives multi-parties/</span>
+                </div>
+                <ul id="demo-files" class="parsed-files">
+                  <li class="parsed-file">
+                    <span class="parsed-file-name">Blender_4.4_Studio_Assets.part1.rar</span>
+                    <span class="parsed-file-meta">1Fichier + Gofile (2 miroirs) · 610 Mo</span>
+                  </li>
+                  <li class="parsed-file">
+                    <span class="parsed-file-name">Blender_4.4_Studio_Assets.part2.rar</span>
+                    <span class="parsed-file-meta">1Fichier + Gofile (2 miroirs) · 610 Mo</span>
+                  </li>
+                </ul>
+                <p id="demo-summary" class="parsed-summary">
+                  <span>✓ 2 traqueurs retirés</span>
+                  <span>✓ 1 doublon supprimé</span>
+                  <span>✓ 2 miroirs fusionnés</span>
+                  <span>✓ LISEZMOI_SPAM.nfo filtré</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COMPARISON TABLE -->
+      <section id="comparatif" class="section" aria-labelledby="compare-heading">
+        <div class="container">
+          <div class="section-head">
+            <p class="section-kicker">Comparatif concret</p>
+            <h2 id="compare-heading" class="section-title">
+              Pourquoi passer de JDownloader 2 à RDownloader ?
+            </h2>
+            <p class="section-lead">
+              Même confort sur les gros paquets et les miroirs, sans les compromis techniques d'une application Java de
+              2009.
+            </p>
+          </div>
+
+          <div class="table-wrap" tabindex="0" role="region" aria-labelledby="compare-heading">
+            <table class="compare-table">
+              <caption class="sr-only">
+                Comparaison technique entre RDownloader et JDownloader 2
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Critère</th>
+                  <th scope="col" class="col-rd">RDownloader (Rust natif)</th>
+                  <th scope="col">JDownloader 2 (Java)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Runtime &amp; démarrage</th>
+                  <td class="cell-rd" data-label="RDownloader">Binaire natif Rust, ouverture instantanée</td>
+                  <td class="cell-jd" data-label="JDownloader 2">Machine virtuelle Java (JVM) obligatoire</td>
+                </tr>
+                <tr>
+                  <th scope="row">Mémoire vive</th>
+                  <td class="cell-rd" data-label="RDownloader">Empreinte légère, pensé pour tourner en fond sans ralentir le PC</td>
+                  <td class="cell-jd" data-label="JDownloader 2">Plusieurs centaines de Mo de RAM occupés par la JVM</td>
+                </tr>
+                <tr>
+                  <th scope="row">Installeur &amp; transparence</th>
+                  <td class="cell-rd" data-label="RDownloader">100 % open source (MIT / Apache-2.0), zéro adware, zéro télémétrie</td>
+                  <td class="cell-jd" data-label="JDownloader 2">Installeur principal livré avec offres tierces (sauf build sans pub)</td>
+                </tr>
+                <tr>
+                  <th scope="row">Conteneurs &amp; migration</th>
+                  <td class="cell-rd" data-label="RDownloader">.dlc, .crawljob, .meta4, .metalink, .ccf, .rsdf, .jdc</td>
+                  <td class="cell-jd" data-label="JDownloader 2">.dlc, .crawljob, .ccf, .rsdf</td>
+                </tr>
+                <tr>
+                  <th scope="row">Automatisation IA (MCP)</th>
+                  <td class="cell-rd" data-label="RDownloader">Serveur MCP stdio intégré (7 outils JSON-RPC 2.0)</td>
+                  <td class="cell-jd" data-label="JDownloader 2">Absent nativement</td>
+                </tr>
+                <tr>
+                  <th scope="row">Désinstallation Windows</th>
+                  <td class="cell-rd" data-label="RDownloader">Entrée native Paramètres &gt; Applications + nettoyage complet du registre</td>
+                  <td class="cell-jd" data-label="JDownloader 2">Désinstalleur Java dédié</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MULTI-PLATFORM DOWNLOAD TABS -->
+      <section id="telecharger" class="section section-alt" aria-labelledby="download-heading">
+        <div class="container">
+          <div class="section-head">
+            <p class="section-kicker">Installation</p>
+            <h2 id="download-heading" class="section-title">
+              Installez RDownloader en moins d'une minute.
+            </h2>
+            <p class="section-lead">
+              Choisissez votre système ou testez directement l'interface complète dans votre navigateur avant
+              d'installer.
+            </p>
+          </div>
+
+          <div class="download-card">
+            <div class="tablist" role="tablist" aria-label="Système d'exploitation">
+              <button
+                id="tab-windows"
+                class="tab-btn"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                aria-controls="panel-windows"
+                tabindex="0"
+              >
+                Windows (x64)
+              </button>
+              <button
+                id="tab-linux"
+                class="tab-btn"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="panel-linux"
+                tabindex="-1"
+              >
+                Linux (x64)
+              </button>
+              <button
+                id="tab-macos"
+                class="tab-btn"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="panel-macos"
+                tabindex="-1"
+              >
+                macOS (Apple Silicon)
+              </button>
+            </div>
+
+            <div id="panel-windows" class="tab-panel" role="tabpanel" aria-labelledby="tab-windows">
+              <div class="tab-panel-inner">
+                <div>
+                  <h3 class="dl-heading">Installeur Windows x64 — v1.0.0</h3>
+                  <p class="dl-copy">
+                    Installation propre dans <code>C:\Program Files\RDownloader</code> avec raccourcis Menu Démarrer et
+                    Bureau, icône native multi-résolution et désinstalleur Windows standard.
+                  </p>
+                  <ul class="dl-list">
+                    <li>Associe automatiquement <code>.dlc</code>, <code>.crawljob</code>, <code>.meta4</code>, <code>.ccf</code> et <code>.rsdf</code></li>
+                    <li>Anti-veille natif via Win32 <code>SetThreadExecutionState</code></li>
+                    <li>Désinstallation propre depuis <em>Paramètres &gt; Applications</em></li>
+                  </ul>
+                  <div class="dl-actions">
+                    <a
+                      class="btn btn-primary"
+                      href="./RDownloader-Setup-Windows.zip"
+                      download="RDownloader-Setup-Windows.zip"
+                    >
+                      Télécharger le kit Windows (.zip)
+                    </a>
+                    <a class="btn btn-secondary" href="https://github.com/t12lve/Rdownloader/releases/latest">
+                      Installeur .exe sur Releases
+                    </a>
+                  </div>
+                </div>
+
+                <div class="cmd-box">
+                  <div class="cmd-box-head">
+                    <span class="cmd-box-label">PowerShell (installation rapide)</span>
+                    <button type="button" class="copy-btn" data-copy-target="cmd-win">Copier</button>
+                  </div>
+                  <pre id="cmd-win">powershell -ExecutionPolicy Bypass -File .\RDownloader-Setup.ps1</pre>
+                </div>
+              </div>
+            </div>
+
+            <div
+              id="panel-linux"
+              class="tab-panel"
+              role="tabpanel"
+              aria-labelledby="tab-linux"
+              hidden="until-found"
+            >
+              <div class="tab-panel-inner">
+                <div>
+                  <h3 class="dl-heading">Binaire natif Linux x86_64 — v1.0.0</h3>
+                  <p class="dl-copy">
+                    Archive statique légère compilée avec Cargo Release. Gère l'anti-veille via
+                    <code>systemd-inhibit</code> et les associations MIME <code>.desktop</code>.
+                  </p>
+                  <ul class="dl-list">
+                    <li>Zéro dépendance JVM — binaire autonome</li>
+                    <li>Mode serveur MCP natif : <code>./rdownloader --mcp</code></li>
+                    <li>Compilable localement depuis <code>native/</code> avec Rust stable</li>
+                  </ul>
+                  <div class="dl-actions">
+                    <a class="btn btn-primary" href="https://github.com/t12lve/Rdownloader/releases/latest">
+                      Télécharger sur GitHub Releases
+                    </a>
+                    <a class="btn btn-secondary" href="./app/">Ouvrir la démo Web</a>
+                  </div>
+                </div>
+
+                <div class="cmd-box">
+                  <div class="cmd-box-head">
+                    <span class="cmd-box-label">Compilation depuis les sources (Cargo)</span>
+                    <button type="button" class="copy-btn" data-copy-target="cmd-linux">Copier</button>
+                  </div>
+                  <pre id="cmd-linux">git clone https://github.com/t12lve/Rdownloader.git
+cd Rdownloader &amp;&amp; cargo build --release</pre>
+                </div>
+              </div>
+            </div>
+
+            <div
+              id="panel-macos"
+              class="tab-panel"
+              role="tabpanel"
+              aria-labelledby="tab-macos"
+              hidden="until-found"
+            >
+              <div class="tab-panel-inner">
+                <div>
+                  <h3 class="dl-heading">Binaire natif macOS Apple Silicon (arm64) — v1.0.0</h3>
+                  <p class="dl-copy">
+                    Compilé nativement pour puces Apple Silicon (M1/M2/M3/M4), avec anti-veille intégré via
+                    <code>caffeinate</code> et prise en charge UTI pour vos conteneurs.
+                  </p>
+                  <ul class="dl-list">
+                    <li>Démarrage instantané, aucune émulation Rosetta ni JVM</li>
+                    <li>Compatible Claude Desktop &amp; Cursor via <code>rdownloader --mcp</code></li>
+                    <li>Code source ouvert vérifiable sur GitHub</li>
+                  </ul>
+                  <div class="dl-actions">
+                    <a class="btn btn-primary" href="https://github.com/t12lve/Rdownloader/releases/latest">
+                      Télécharger sur GitHub Releases
+                    </a>
+                    <a class="btn btn-secondary" href="./app/">Ouvrir la démo Web</a>
+                  </div>
+                </div>
+
+                <div class="cmd-box">
+                  <div class="cmd-box-head">
+                    <span class="cmd-box-label">Compilation native Apple Silicon</span>
+                    <button type="button" class="copy-btn" data-copy-target="cmd-mac">Copier</button>
+                  </div>
+                  <pre id="cmd-mac">git clone https://github.com/t12lve/Rdownloader.git
+cd Rdownloader &amp;&amp; cargo build --release --target aarch64-apple-darwin</pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section id="faq" class="section" aria-labelledby="faq-heading">
+        <div class="container">
+          <div class="section-head">
+            <p class="section-kicker">Questions fréquentes</p>
+            <h2 id="faq-heading" class="section-title">Avant de l'installer</h2>
+          </div>
+
+          <div class="faq-list">
+            <details class="faq-item" name="faq" open>
+              <summary>Est-ce vraiment gratuit et sans logiciel publicitaire ?</summary>
+              <p class="faq-answer">
+                Oui. RDownloader est publié sous double licence libre MIT / Apache-2.0. Le code Rust, l'interface Web et
+                les scripts d'installation sont publics sur GitHub : aucun programme sponsorisé, aucune bannière et
+                aucune télémétrie.
+              </p>
+            </details>
+
+            <details class="faq-item" name="faq">
+              <summary>Puis-je importer mes fichiers .dlc ou .crawljob venant de JDownloader ?</summary>
+              <p class="faq-answer">
+                Oui. RDownloader lit et exporte directement les formats <code>.dlc</code>, <code>.crawljob</code>,
+                <code>.meta4</code>, <code>.metalink</code>, <code>.ccf</code>, <code>.rsdf</code> et <code>.jdc</code>.
+                Sous Windows, l'installeur enregistre aussi les associations de fichiers pour les ouvrir d'un double-clic.
+              </p>
+            </details>
+
+            <details class="faq-item" name="faq">
+              <summary>À quoi sert le serveur MCP intégré ?</summary>
+              <p class="faq-answer">
+                En lançant <code>rdownloader --mcp</code>, le logiciel parle en JSON-RPC 2.0 sur <code>stdio</code> avec
+                Claude Desktop, Cursor ou VS Code. Votre assistant peut analyser une liste de liens, créer des paquets,
+                mettre en pause la file ou ajuster la limite de bande passante à votre place.
+              </p>
+            </details>
+
+            <details class="faq-item" name="faq">
+              <summary>La désinstallation sous Windows laisse-t-elle des traces ?</summary>
+              <p class="faq-answer">
+                Non. L'installeur crée une entrée standard dans <em>Paramètres &gt; Applications</em>. La désinstallation
+                supprime <code>C:\Program Files\RDownloader</code>, les raccourcis et toutes les clés de registre créées
+                pour les extensions de conteneurs.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
     </main>
 
-    <!-- QUIET BELOW-THE-FOLD SPECIFICATION & BRAND CHARTER -->
-    <section id="details" class="spec-sheet" aria-label="Spécifications installeur et charte">
-      <div class="spec-inner">
-        <div class="spec-header">
-          <h2 class="spec-title">Installeur rapide &amp; léger</h2>
-          <span class="spec-serial">NSIS LZMA · x86_64 · 0 JVM</span>
-        </div>
-
-        <div class="spec-grid">
-          <article class="spec-item">
-            <span class="spec-label">01 · INSTALLATION</span>
-            <h3 class="spec-value">C:\Program Files\RDownloader</h3>
-            <p class="spec-copy">
-              Installation propre dans Program Files avec icône native multi-résolution (16–256 px), raccourcis Bureau et Menu Démarrer.
-            </p>
-          </article>
-
-          <article class="spec-item">
-            <span class="spec-label">02 · DÉSINSTALLEUR CLASSIQUE</span>
-            <h3 class="spec-value">Applications Windows</h3>
-            <p class="spec-copy">
-              Enregistrement complet dans le Panneau de configuration et Paramètres Windows avec Uninstall.exe et nettoyage intégral du registre.
-            </p>
-          </article>
-
-          <article class="spec-item">
-            <span class="spec-label">03 · CONTENEURS &amp; MCP</span>
-            <h3 class="spec-value">.dlc · .crawljob · .meta4</h3>
-            <p class="spec-copy">
-              Association automatique des conteneurs JDownloader, anti-veille natif, 149 hébergeurs, 20 langues et serveur MCP stdio intégré.
-            </p>
-          </article>
-        </div>
-
-        <div class="cmd-bar">
-          <code id="install-cmd" class="cmd-code">powershell -ExecutionPolicy Bypass -File .\RDownloader-Setup.ps1</code>
-          <button id="copy-cmd-btn" type="button" class="cmd-copy">Copier</button>
-        </div>
-
-        <div class="spec-header">
-          <h2 class="spec-title">Charte dérivée du logo</h2>
-          <span class="spec-serial">ACCENT 21° · POLARITÉ 224° ↔ 44° (180°)</span>
-        </div>
-
-        <div class="charter-row">
-          <div class="swatch-block">
-            <div class="swatch-bar" style="background: #ea580c"></div>
-            <div class="swatch-head">
-              <span class="swatch-name">Rust Forge</span>
-              <span class="swatch-hex">#EA580C</span>
-            </div>
-            <p class="swatch-role">Couleur accent du logo RDownloader — faisceaux laser du rendu 3D et anneau de focus.</p>
-          </div>
-
-          <div class="swatch-block">
-            <div class="swatch-bar" style="background: #1d4ed8"></div>
-            <div class="swatch-head">
-              <span class="swatch-name">Cobalt Arctique</span>
-              <span class="swatch-hex">#1D4ED8</span>
-            </div>
-            <p class="swatch-role">Pôle froid (224°) — reflet spéculaire bleu sur le biseau gauche du disque métallique.</p>
-          </div>
-
-          <div class="swatch-block">
-            <div class="swatch-bar" style="background: #d99b06"></div>
-            <div class="swatch-head">
-              <span class="swatch-name">Ambre Doré</span>
-              <span class="swatch-hex">#D99B06</span>
-            </div>
-            <p class="swatch-role">Pôle chaud opposé à 180° (44°) — reflet doré sur le biseau droit du disque.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <footer class="site-footer">
-      <span>RDownloader v1.0.0 · Windows / Linux / macOS</span>
-      <span>
-        MIT / Apache-2.0 ·
-        <a href="https://github.com/t12lve/Rdownloader">GitHub</a> ·
-        <a href="https://github.com/t12lve/Rdownloader/releases/latest">Releases</a> ·
-        <a href="./app/">Application Web</a>
-      </span>
+      <div class="container footer-inner">
+        <span>RDownloader v1.0.0 · Open source (MIT / Apache-2.0)</span>
+        <nav class="footer-links" aria-label="Liens utiles">
+          <a href="./app/">Démo Web</a>
+          <a href="https://github.com/t12lve/Rdownloader">Code source</a>
+          <a href="https://github.com/t12lve/Rdownloader/releases/latest">Releases</a>
+          <a href="https://github.com/t12lve/Rdownloader/issues">Signaler un bug</a>
+        </nav>
+      </div>
     </footer>
 
     <script>
       (function () {
-        var copyBtn = document.getElementById('copy-cmd-btn');
-        var cmdEl = document.getElementById('install-cmd');
-        if (copyBtn && cmdEl) {
-          copyBtn.addEventListener('click', function () {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(cmdEl.textContent || '');
-            }
-            copyBtn.textContent = 'Copié';
-            setTimeout(function () {
-              copyBtn.textContent = 'Copier';
-            }, 1800);
+        // 1. Interactive LinkGrabber scenario switcher
+        var scenarios = {
+          archive: {
+            inCount: '6 lignes copiées',
+            raw:
+              'https://1fichier.com/?b44p1&utm_source=forum&fbclid=99a#top\n' +
+              'https://gofile.io/d/b44p1/Blender_4.4_Studio_Assets.part1.rar\n' +
+              'https://1fichier.com/?b44p1&utm_source=forum\n' +
+              'https://1fichier.com/?b44p2&utm_medium=share\n' +
+              'https://gofile.io/d/b44p2/Blender_4.4_Studio_Assets.part2.rar\n' +
+              'https://rapidgator.net/file/pub91/LISEZMOI_SPAM.nfo',
+            outBadge: 'Extraction auto · 6 segments',
+            pkgName: 'Blender 4.4 Studio Assets',
+            route: 'Dossier : Archives multi-parties/',
+            files: [
+              { name: 'Blender_4.4_Studio_Assets.part1.rar', meta: '1Fichier + Gofile (2 miroirs) · 610 Mo' },
+              { name: 'Blender_4.4_Studio_Assets.part2.rar', meta: '1Fichier + Gofile (2 miroirs) · 610 Mo' }
+            ],
+            summary: ['✓ 2 traqueurs retirés', '✓ 1 doublon supprimé', '✓ 2 miroirs fusionnés', '✓ LISEZMOI_SPAM.nfo filtré']
+          },
+          iso: {
+            inCount: '4 lignes copiées',
+            raw:
+              'https://releases.ubuntu.com/26.04/ubuntu-26.04-desktop-amd64.iso?ref=newsletter\n' +
+              'https://mirror.eu.ubuntu.com/26.04/ubuntu-26.04-desktop-amd64.iso\n' +
+              'https://releases.ubuntu.com/26.04/SHA256SUMS.gpg\n' +
+              'https://releases.ubuntu.com/26.04/ubuntu-26.04-desktop-amd64.iso?ref=newsletter',
+            outBadge: 'Priorité haute · 8 segments · SHA-256',
+            pkgName: 'Ubuntu 26.04 LTS Desktop',
+            route: 'Dossier : Images ISO & Systèmes/',
+            files: [
+              { name: 'ubuntu-26.04-desktop-amd64.iso', meta: 'Ubuntu Mirrors (2 miroirs) · 3,2 Go' },
+              { name: 'SHA256SUMS.gpg', meta: 'Ubuntu Mirrors · 813 Ko · Vérif. SHA-256' }
+            ],
+            summary: ['✓ Paramètre ref= retiré', '✓ 1 doublon supprimé', '✓ Miroir UE fusionné', '✓ Règle ISO appliquée']
+          }
+        };
+
+        var scenarioBtns = document.querySelectorAll('.scenario-btn');
+        var rawEl = document.getElementById('demo-raw');
+        var inCountEl = document.getElementById('demo-in-count');
+        var outBadgeEl = document.getElementById('demo-out-badge');
+        var pkgNameEl = document.getElementById('demo-pkg-name');
+        var routeEl = document.getElementById('demo-route');
+        var filesEl = document.getElementById('demo-files');
+        var summaryEl = document.getElementById('demo-summary');
+
+        function renderScenario(key) {
+          var data = scenarios[key];
+          if (!data || !rawEl || !filesEl || !summaryEl) return;
+          inCountEl.textContent = data.inCount;
+          rawEl.textContent = data.raw;
+          outBadgeEl.textContent = data.outBadge;
+          pkgNameEl.textContent = data.pkgName;
+          routeEl.textContent = data.route;
+
+          filesEl.textContent = '';
+          data.files.forEach(function (f) {
+            var li = document.createElement('li');
+            li.className = 'parsed-file';
+            var nameSpan = document.createElement('span');
+            nameSpan.className = 'parsed-file-name';
+            nameSpan.textContent = f.name;
+            var metaSpan = document.createElement('span');
+            metaSpan.className = 'parsed-file-meta';
+            metaSpan.textContent = f.meta;
+            li.appendChild(nameSpan);
+            li.appendChild(metaSpan);
+            filesEl.appendChild(li);
+          });
+
+          summaryEl.textContent = '';
+          data.summary.forEach(function (item) {
+            var span = document.createElement('span');
+            span.textContent = item;
+            summaryEl.appendChild(span);
+          });
+
+          scenarioBtns.forEach(function (btn) {
+            btn.setAttribute('aria-pressed', btn.getAttribute('data-scenario') === key ? 'true' : 'false');
           });
         }
 
-        // Subtle keynote parallax tilt on pointer move (respects prefers-reduced-motion)
-        var disc = document.getElementById('hero-disc');
-        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (disc && !reduced) {
-          window.addEventListener(
-            'pointermove',
-            function (e) {
-              var rx = (e.clientY / window.innerHeight - 0.5) * -4.5;
-              var ry = (e.clientX / window.innerWidth - 0.5) * 6;
-              disc.style.transform = 'rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
-            },
-            { passive: true }
-          );
+        scenarioBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            renderScenario(btn.getAttribute('data-scenario'));
+          });
+        });
+
+        // 2. Accessible OS Download Tabs (with hidden="until-found" + beforematch sync)
+        var tablist = document.querySelector('[role="tablist"]');
+        var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+        var panels = Array.prototype.slice.call(document.querySelectorAll('[role="tabpanel"]'));
+
+        function activateTab(targetTab, shouldFocus) {
+          tabs.forEach(function (tab) {
+            var selected = tab === targetTab;
+            tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+            tab.setAttribute('tabindex', selected ? '0' : '-1');
+            var panelId = tab.getAttribute('aria-controls');
+            var panel = panelId ? document.getElementById(panelId) : null;
+            if (panel) {
+              if (selected) {
+                panel.removeAttribute('hidden');
+              } else {
+                panel.setAttribute('hidden', 'until-found');
+              }
+            }
+          });
+          if (shouldFocus) {
+            targetTab.focus();
+          }
         }
+
+        tabs.forEach(function (tab) {
+          tab.addEventListener('click', function () {
+            activateTab(tab, false);
+          });
+        });
+
+        if (tablist) {
+          tablist.addEventListener('keydown', function (e) {
+            var idx = tabs.indexOf(document.activeElement);
+            if (idx === -1) return;
+            var next = idx;
+            if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+            else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+            else if (e.key === 'Home') next = 0;
+            else if (e.key === 'End') next = tabs.length - 1;
+            else return;
+            e.preventDefault();
+            activateTab(tabs[next], true);
+          });
+        }
+
+        panels.forEach(function (panel) {
+          panel.addEventListener('beforematch', function () {
+            var tab = tabs.find(function (t) {
+              return t.getAttribute('aria-controls') === panel.id;
+            });
+            if (tab) activateTab(tab, false);
+          });
+        });
+
+        // 3. Copy CLI command buttons
+        var copyButtons = document.querySelectorAll('[data-copy-target]');
+        copyButtons.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var targetId = btn.getAttribute('data-copy-target');
+            var targetEl = targetId ? document.getElementById(targetId) : null;
+            if (!targetEl) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(targetEl.textContent || '');
+            }
+            var original = btn.textContent;
+            btn.textContent = 'Copié';
+            setTimeout(function () {
+              btn.textContent = original;
+            }, 1800);
+          });
+        });
       })();
     </script>
   </body>

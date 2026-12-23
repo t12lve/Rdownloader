@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  RDOWNLOADER_BRAND_CHARTER,
   buildGitHubPagesHtml,
   buildNsisInstallerScript,
   buildWindowsPowerShellInstaller,
@@ -36,13 +35,6 @@ test('PowerShell installer supports Program Files installation, logo icon, and c
   assert.ok(!ps1.includes('https://rdownloader.app'));
 });
 
-test('Brand color charter pairs logo accent (#EA580C) with 2 strictly opposite colors (180° apart)', () => {
-  assert.equal(RDOWNLOADER_BRAND_CHARTER.logoAccent.hex, '#EA580C');
-  const [poleA, poleB] = RDOWNLOADER_BRAND_CHARTER.oppositePair;
-  assert.ok(poleA.hueDeg !== null && poleB.hueDeg !== null);
-  assert.equal(Math.abs(poleA.hueDeg - poleB.hueDeg), 180);
-});
-
 test('Generated Windows .ico binary has valid ICO header signature', () => {
   const bytes = base64ToUint8Array(RDOWNLOADER_ICO_BASE64);
   assert.ok(bytes.length > 1000);
@@ -54,21 +46,28 @@ test('Generated Windows .ico binary has valid ICO header signature', () => {
   assert.ok(bytes[4] >= 4);
 });
 
-test('GitHub Pages HTML adheres to Desktop.fm tokens and RDownloader brand charter', () => {
+test('GitHub Pages HTML presents real RDownloader product features, preview screenshot, and zero brand-charter slop', () => {
   const html = buildGitHubPagesHtml('1.0.0');
-  assert.ok(html.includes('#f1f2f3'));
-  assert.ok(html.includes('#111111'));
-  assert.ok(html.includes('#ffffff'));
-  assert.ok(html.includes('25px'));
-  assert.ok(html.includes('20px'));
-  assert.ok(html.includes('-0.036em'));
-  assert.ok(html.includes('#ea580c'));
-  assert.ok(html.includes('#1d4ed8'));
-  assert.ok(html.includes('#d99b06'));
+  // Core product messaging & real interface preview
+  assert.ok(html.includes('Téléchargez à plein débit'));
+  assert.ok(html.includes('./app-preview.png'));
+  assert.ok(html.includes('./app-preview.webp'));
+  assert.ok(html.includes('fetchpriority="high"'));
+  assert.ok(html.includes('width="1440"'));
+  assert.ok(html.includes('height="860"'));
+  // Real features, comparison & multi-OS downloads
+  assert.ok(html.includes('149 hébergeurs'));
+  assert.ok(html.includes('JDownloader 2'));
+  assert.ok(html.includes('rdownloader --mcp'));
+  assert.ok(html.includes('role="tablist"'));
+  assert.ok(html.includes('hidden="until-found"'));
   assert.ok(html.includes('RDownloader-Setup-Windows.zip'));
-  assert.ok(html.includes('./hero-disc.jpg'));
-  assert.ok(html.includes('width="1376"'));
   assert.ok(html.includes('https://t12lve.github.io/Rdownloader/'));
+  assert.ok(html.includes('./app/'));
+  // Zero obsolete slop
+  assert.ok(!html.includes('Charte dérivée'));
+  assert.ok(!html.includes('hero-disc.jpg'));
+  assert.ok(!html.includes('POLARITÉ'));
 });
 
 test('Exported Rust project includes all module declarations and Rust 2024 safe FFI syntax', () => {
